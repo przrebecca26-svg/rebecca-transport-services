@@ -25,7 +25,7 @@ export { correspond, sansAccents, categorieDepuisTexte };
 export const idDepuisNom = (nom) => sansAccents(nom).replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 40) || "categorie";
 
 /* ---------- Icônes (dessins fins rose poudré, choisies dans l'admin) ---------- */
-export const ICONES = ["couverts", "chariot", "cle", "ciseaux", "sac", "maison", "bebe", "coeur", "mallette", "fete", "voiture", "chapeau", "grille", "etoile", "fleur", "appareil", "cadeau", "livre", "telephone", "colis", "bijou", "pinceau"];
+export const ICONES = ["couverts", "chariot", "cle", "ciseaux", "sac", "maison", "bebe", "coeur", "mallette", "fete", "voiture", "chapeau", "grille", "etoile", "fleur", "appareil", "cadeau", "livre", "telephone", "colis", "bijou", "pinceau", "camion"];
 
 /* ---------- Univers Rebecca Services ---------- */
 // pages = identifiants de Réglages → Pages du site (ouverte / bientôt / cachée), comme l'accueil actuel
@@ -76,8 +76,12 @@ export const CATEGORIES_V2_DEFAUT = [
   { id: "evenementiel", nom: "Événementiel", icone: "fete", anciens: ["evenements"], specialites: ["Décoration d'événements", "Animation", "DJ et musique", "Photographe", "Location de matériel"] },
   { id: "automobile", nom: "Automobile", icone: "voiture", anciens: [], specialites: ["Garage", "Lavage auto", "Pneus", "Location", "Auto-école"] },
   { id: "formation", nom: "Formation & Éducation", icone: "chapeau", anciens: ["cours"], specialites: ["Soutien scolaire", "Langues", "Musique", "Cours particuliers", "Formations professionnelles"] },
+  // 3 déc. 2026 (Rebecca) : « Conserve la catégorie Coursiers… Même si le recrutement n'est pas encore ouvert… indique « Prochainement » »
+  { id: "coursiers", nom: "Coursiers", icone: "camion", anciens: ["coursiers"], prochainement: true, masquerSiVide: false, specialites: ["Livraison", "Coursier express", "Courses"] },
   { id: "autres", nom: "Autres services", icone: "grille", anciens: ["autres"], specialites: [] },
 ];
+// Catégories ajoutées après coup : présentes même si l'accueil enregistré par Rebecca est plus ancien (placées avant « Autres »)
+export const CATEGORIES_V2_GARANTIES = ["coursiers"];
 
 const specialitesDepuis = (l) => {
   const vus = new Set();
@@ -97,6 +101,7 @@ export function normaliserCategorie(c = {}) {
     visible: c.visible !== false,
     masquerSiVide: c.masquerSiVide !== false,
     restos: c.restos === true,
+    prochainement: c.prochainement === true,
     anciens: Array.isArray(c.anciens) ? c.anciens.filter(idOk).slice(0, 20) : [],
     specialites: specialitesDepuis(c.specialites),
   };
@@ -127,6 +132,11 @@ export function lireAccueil(json) {
   if (!v || typeof v !== "object") return accueilVide();
   const vus = new Set();
   const categories = Array.isArray(v.categories) && v.categories.length ? v.categories.map(normaliserCategorie).filter((c) => !vus.has(c.id) && vus.add(c.id)).slice(0, 30) : categoriesParDefaut();
+  for (const id of CATEGORIES_V2_GARANTIES) {
+    if (categories.some((c) => c.id === id)) continue;
+    const iAutres = categories.findIndex((c) => c.id === "autres");
+    categories.splice(iAutres < 0 ? categories.length : iAutres, 0, normaliserCategorie(CATEGORIES_V2_DEFAUT.find((c) => c.id === id)));
+  }
   const ids = new Set(categories.map((c) => c.id));
   const classement = {};
   for (const [k, x] of Object.entries(v.classement && typeof v.classement === "object" ? v.classement : {})) {

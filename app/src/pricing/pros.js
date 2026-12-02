@@ -50,10 +50,12 @@ export const CATEGORIES_DEFAUT = [
   { id: "garde", nom: "Garde d'enfants", icone: "🧸", visible: false, sensible: true },
   // 3 déc. 2026 (Rebecca : « une vraie catégorie Mode & Boutiques dans l'annuaire complet »)
   { id: "mode", nom: "Mode et boutiques", icone: "👗", visible: true },
+  // 3 déc. 2026 (Rebecca) : catégorie Coursiers conservée dans le réseau, même avant l'ouverture du recrutement
+  { id: "coursiers", nom: "Coursiers (prochainement)", icone: "🛵", visible: true },
   { id: "autres", nom: "Autres métiers", icone: "✨", visible: true },
 ];
 // Catégories ajoutées après coup : présentes même si la liste enregistrée par Rebecca est plus ancienne (placées avant « Autres »)
-const CATEGORIES_GARANTIES = ["mode"];
+const CATEGORIES_GARANTIES = ["mode", "coursiers"];
 
 const txt = (x, n) => String(x == null ? "" : x).trim().slice(0, n);
 const idOk = (x) => typeof x === "string" && /^[a-z0-9_-]{2,40}$/.test(x);

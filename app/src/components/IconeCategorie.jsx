@@ -21,6 +21,7 @@ const D = {
   telephone: <><rect x="7" y="2.5" width="10" height="19" rx="2.2" /><path d="M11 18.5h2" /></>,
   colis: <><path d="M12 3 20 7v10l-8 4-8-4V7z" /><path d="M4 7l8 4 8-4M12 11v10M8 5l8 4" /></>,
   bijou: <><path d="M6 4h12l3 5-9 11L3 9z" /><path d="M3 9h18M9 4 8 9l4 11 4-11-1-5" /></>,
+  camion: <><path d="M2.5 6.5h11v9.5h-11z" /><path d="M13.5 9.5h4l3 3.5v3h-7" /><circle cx="6.5" cy="17.5" r="1.8" /><circle cx="17" cy="17.5" r="1.8" /></>,
   pinceau: <><path d="M18.5 3.5a2 2 0 0 1 2.8 2.8L12 15.5 8.5 12z" /><path d="M8.5 12c-2.5 0-4 1.5-4 4 0 1.5-1 2.5-2 3 3.5 1 7.5 0 8.5-3.5" /></>,
 };
 export default function IconeCategorie({ nom, taille = 30, titre }) {

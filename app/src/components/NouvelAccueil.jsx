@@ -68,7 +68,7 @@ function TuileCategorie({ c, n, onClick }) {
   return (
     <button type="button" className="na-cat" onClick={onClick}>
       {c.photo ? <Photo id={c.photo} className="na-cat-photo" /> : <span className="na-cat-icone"><IconeCategorie nom={c.icone} /></span>}
-      <span className="na-cat-nom">{c.nom}</span>
+      <span className="na-cat-nom">{c.nom}{c.prochainement && !(n > 0) && <small className="na-cat-bientot">Prochainement</small>}</span>
       {n > 0 && <span className="na-cat-n">{n}</span>}
     </button>
   );
@@ -370,7 +370,8 @@ export default function NouvelAccueil({ client, pages, onChoix, onCompte, onMarq
       )}
       <p className="na-mention">Les activités Rebecca Services apparaissent en premier. Les professionnels indépendants réalisent eux-mêmes leurs prestations et fixent leurs prix : vous les contactez directement.</p>
       <div className="na-liste">{listeCat.map((p) => <CartePartenaire key={p.cle} p={p} image={listeCat.length <= 12} nouveau={config.nouveaux.includes(p.cle)} avant={config.misEnAvant.includes(p.cle)} />)}</div>
-      {!listeCat.length && <p className="na-note">Aucun partenaire {vue.specialite || ville ? "pour ce choix" : "pour le moment"}. <a href={lienWhatsApp(WHATSAPP, `Bonjour Rebecca, je cherche un professionnel : ${categorie.nom}.`)} target="_blank" rel="noopener noreferrer">Demandez-moi conseil</a>.</p>}
+      {!listeCat.length && categorie.prochainement && <p className="na-note">Bientôt disponible : le réseau de coursiers partenaires se prépare.{pages.etat("coursierPartenaire") === "ouverte" && <> <a href="#/partenaire">Devenir coursier partenaire</a></>}</p>}
+      {!listeCat.length && !categorie.prochainement && <p className="na-note">Aucun partenaire {vue.specialite || ville ? "pour ce choix" : "pour le moment"}. <a href={lienWhatsApp(WHATSAPP, `Bonjour Rebecca, je cherche un professionnel : ${categorie.nom}.`)} target="_blank" rel="noopener noreferrer">Demandez-moi conseil</a>.</p>}
     </>
   ) : (
     <>

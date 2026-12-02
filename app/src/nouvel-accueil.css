@@ -260,3 +260,6 @@ body.na-corps { padding-bottom: 0 !important; }
 .appli.na-mode main { padding-top: 0 !important; }
 .na-titre-page .na-voir { white-space: normal; display: inline-block; }
 .na-contenu > .na-retour:first-child { margin-top: 10px; }
+
+/* 3 déc. 2026 : catégorie annoncée (Coursiers) */
+.na-cat-bientot { display: block; font-size: 0.72em; font-weight: 500; letter-spacing: 0.04em; text-transform: uppercase; opacity: 0.75; margin-top: 2px; }

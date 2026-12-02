@@ -43,7 +43,7 @@ export default function FicheVolTache({ f, set, date, maison, connues, idBase, o
   const vers = f.volSens === "vers";
   const adresse = vers ? f.prise : f.lieu;
   const route = useTempsDeRoute(maison, adresse);
-  const plan = route.d ? planTacheVol({ sens: f.volSens, date, heure: f.volMoi, heureVol: f.volHeure }, route.d) : null;
+  const plan = route.d ? planTacheVol({ sens: f.volSens, date, heure: f.volMoi, partir: f.volMoi ? "" : f.volPartir, heureVol: f.volHeure }, route.d) : null;
   const cleP = plan ? `${plan.partir}|${plan.prise}|${plan.depose}|${plan.retour}` : "";
   useEffect(() => {
     onPlan(plan);
@@ -74,13 +74,14 @@ export default function FicheVolTache({ f, set, date, maison, connues, idBase, o
 
   return (
     <>
-      <div className="ag-champ">Numéro de vol
+      <p className="tb-note">Le vol est facultatif : remplis seulement ce que tu sais. Il faut juste l'adresse et UNE heure (l'heure où tu la prends, ou l'heure où tu pars de la maison).</p>
+      <div className="ag-champ">Numéro de vol (facultatif)
         <input type="text" maxLength={12} placeholder="LY 316, W6 2811…" value={f.volNumero} onChange={(x) => set("volNumero", x.target.value.toUpperCase())} />
       </div>
       {String(f.volNumero || "").replace(/\D/g, "") && <button type="button" className="ag-modifier" onClick={chercher}>🔎 Retrouver l'heure du vol {f.volNumero}</button>}
       {cherche && <p className="tb-note">{cherche}</p>}
       <div className="ag-heures">
-        <label className="ag-champ">{vers ? "Heure du décollage" : "Heure d'atterrissage"} <input type="time" value={f.volHeure} onChange={(x) => set("volHeure", x.target.value)} /></label>
+        <label className="ag-champ">{vers ? "Heure du décollage (facultatif)" : "Heure d'atterrissage (facultatif)"} <input type="time" value={f.volHeure} onChange={(x) => set("volHeure", x.target.value)} /></label>
         <label className="ag-champ">Terminal
           <select value={f.volTerminal} onChange={(x) => set("volTerminal", x.target.value)}>
             <option value="3">3</option>
@@ -93,7 +94,10 @@ export default function FicheVolTache({ f, set, date, maison, connues, idBase, o
         <AddressField id={idBase + "-ad"} valeur={adresse || null} position={false} onChange={(v) => set(vers ? "prise" : "lieu", v)} />
         {ok(maison) && <button type="button" className="ag-modifier" onClick={() => set(vers ? "prise" : "lieu", maison)}>🏠 Chez moi</button>}
       </div>
-      <label className="ag-champ">{vers ? "Je la prends chez elle à" : "Je la récupère à l'aéroport à"} <input type="time" value={f.volMoi} onChange={(x) => set("volMoi", x.target.value)} /></label>
+      <div className="ag-heures">
+        <label className="ag-champ">{vers ? "Je la prends chez elle à" : "Je la récupère à l'aéroport à"} <input type="time" value={f.volMoi} onChange={(x) => set("volMoi", x.target.value)} /></label>
+        <label className="ag-champ">ou je pars de la maison à <input type="time" value={f.volPartir || ""} disabled={!!f.volMoi} onChange={(x) => set("volPartir", x.target.value)} /></label>
+      </div>
       {!vers && f.volHeure && <p className="tb-note">Conseillé : {apres} min après l'atterrissage, pour les bagages ({h(plan ? plan.conseil : "")}).</p>}
 
       {!ok(maison) && <p className="tb-note">⚠️ Ton adresse de départ (la maison) n'est pas enregistrée dans ta tournée : je ne peux pas calculer l'heure de départ.</p>}

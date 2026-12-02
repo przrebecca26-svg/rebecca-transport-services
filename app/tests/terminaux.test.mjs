@@ -42,3 +42,11 @@ test("la cliente voit toujours « sur devis » au-delà de 50 km, avec estimatio
   const r = calculer({ service: "livraison", date: "2026-12-07", heure: "10:00", aller: { km: 68.6, minutes: 55 }, zoneDepart: "netanya", zoneArrivee: null, details: {} });
   vrai(r.devis === true && r.details.estimation > 200);
 });
+
+// CALENDRIER AÉROPORT (2 déc. 2026) : vol facultatif, « je pars de la maison à 5h » suffit
+import { planTacheVol } from "../src/pricing/planVol.js";
+section("Tâche aéroport : une seule heure suffit");
+const d = { maisonAdresse: 5, adresseAeroport: 35, maisonAeroport: 35 };
+test("je l'amène, je pars à 05:00, sans vol → plan calculé", () => { const p = planTacheVol({ sens: "vers", date: "2026-12-06", partir: "05:00" }, d); vrai(!!p); egal(p.partir, "05:00"); });
+test("je la récupère, je pars à 05:00 → je suis à l'aéroport après la route", () => { const p = planTacheVol({ sens: "depuis", date: "2026-12-06", partir: "05:00" }, d); vrai(!!p && p.prise > "05:00"); });
+test("sans aucune heure → pas de plan (saisie manuelle possible)", () => egal(planTacheVol({ sens: "vers", date: "2026-12-06" }, d), null));

@@ -37,6 +37,7 @@ import AddressField from "./components/AddressField.jsx";
 import ChoixLieu from "./components/MesLieux.jsx";
 import FicheVolTache from "./components/FicheVolTache.jsx";
 import { cleLieu } from "./pricing/tournee.js";
+import { TERMINAUX } from "./pricing/navigation.js";
 import ChoixAge, { libelleAge } from "./components/ChoixAge.jsx";
 import { useRepertoire, enregistrerRepertoire } from "./repertoireBase.js";
 import { listeEnfants, ajouterEnfantDepuisTache, preRemplirRamassage } from "./pricing/familles.js";
@@ -942,7 +943,7 @@ const decaler = (h, minutes) => {
 };
 
 // Champs du formulaire pour la fiche du vol (tâche Transport / aéroport)
-const volDuFormulaire = (v) => ({ volSens: v ? v.sens : "", volNumero: v ? v.numero || "" : "", volHeure: v ? v.heureVol || "" : "", volTerminal: v ? v.terminal || "3" : "3", volMoi: v ? v.prise || "" : "" });
+const volDuFormulaire = (v) => ({ volSens: v ? v.sens : "", volNumero: v ? v.numero || "" : "", volHeure: v ? v.heureVol || "" : "", volTerminal: v ? v.terminal || "3" : "3", volMoi: v ? v.prise || "" : "", volPartir: "" });
 
 function FormTache({ date, journee, initial = null, onFin, occupe = [], aujourdhui = "" }) {
   const rep = useRepertoire();
@@ -999,7 +1000,9 @@ function FormTache({ date, journee, initial = null, onFin, occupe = [], aujourdh
     }));
   };
 
-  const heuresOk = f.debut && f.fin && f.fin > f.debut;
+  // 2 déc. 2026 (Rebecca : « toujours des options obligatoires, sinon je ne peux pas enregistrer ») :
+  // l'heure de fin est facultative (30 min par défaut) et la description aussi (titre selon le type)
+  const heuresOk = !!f.debut && (!f.fin || f.fin > f.debut);
   const quiOk =
     f.type === "ramassage"
       ? estNouvel
@@ -1007,11 +1010,14 @@ function FormTache({ date, journee, initial = null, onFin, occupe = [], aujourdh
         : !!choisi
       : f.type === "perso"
         ? f.pour.trim()
-        : f.quoi.trim();
+        : true;
   const adresseOk = (x) => !!(x && typeof x.lat === "number" && typeof x.lon === "number");
   const allerRetour = f.sens === "allerretour";
   const ponctuelOk = /^\d{2}:\d{2}$/.test(f.heure || "") && adresseOk(f.de) && adresseOk(f.a) && (!allerRetour || (/^\d{2}:\d{2}$/.test(f.heure2 || "") && f.heure2 > f.heure));
-  const ok = aero ? !!planAero && !enCours : !!f.type && (ponctuel ? ponctuelOk : heuresOk) && quiOk && !enCours;
+  // Aéroport sans calcul possible (pas d'adresse maison, itinéraire injoignable) : on enregistre avec les heures tapées
+  const aeroManuel = aero && !planAero;
+  const debutAero = f.debut || f.volPartir || f.volMoi || "";
+  const ok = aero ? (!!planAero || (!!debutAero && (!f.fin || f.fin > debutAero) && adresseOk(f.volSens === "vers" ? f.prise : f.lieu))) && !enCours : !!f.type && (ponctuel ? ponctuelOk : heuresOk) && quiOk && !enCours;
 
   const valider = async () => {
     setMessage("");
@@ -1050,14 +1056,20 @@ function FormTache({ date, journee, initial = null, onFin, occupe = [], aujourdh
           return;
         }
         tache = { type: "ramassage", titre: "Ramassage · " + prenom, pour: prenom, age: estNouvel ? nouvel.age : choisi ? choisi.age : "enfant", enfant: ref, debut: f.debut, fin: f.fin, lieu };
+      } else if (aeroManuel) {
+        const aeroT = TERMINAUX[f.volTerminal === "1" ? "1" : "3"];
+        const titre = `${f.volSens === "vers" ? "Aéroport (départ)" : "Aéroport (arrivée)"}${f.volNumero ? " · " + f.volNumero : ""}`;
+        tache = { type: "transport", titre, pour: f.pour, age: f.age, enfant: null, debut: debutAero, fin: f.fin || decaler(debutAero, 120), lieu: f.volSens === "vers" ? aeroT : f.lieu, prise: f.volSens === "vers" ? f.prise : aeroT };
       } else if (aero) {
         const p = planAero;
         const vol = { sens: f.volSens, numero: f.volNumero, heureVol: f.volHeure, terminal: f.volTerminal, partir: p.partir, prise: p.prise, depose: p.depose, retour: p.retour };
         const titre = `${f.volSens === "vers" ? "Aéroport (départ)" : "Aéroport (arrivée)"}${f.volNumero ? " · " + f.volNumero : ""}`;
-        tache = { type: "transport", titre, pour: f.pour, age: f.age, enfant: null, debut: p.partir, fin: p.retour, lieu: f.volSens === "vers" ? AEROPORT_BEN_GOURION : f.lieu, prise: f.volSens === "vers" ? f.prise : AEROPORT_BEN_GOURION, vol };
+        const aeroT = TERMINAUX[f.volTerminal === "1" ? "1" : "3"];
+        tache = { type: "transport", titre, pour: f.pour, age: f.age, enfant: null, debut: p.partir, fin: p.retour, lieu: f.volSens === "vers" ? aeroT : f.lieu, prise: f.volSens === "vers" ? f.prise : aeroT, vol };
       } else {
         const cpt = f.type === "course" && f.compte ? (journee.comptes || []).find((c) => c.id === f.compte) : null;
-        tache = { type: f.type, titre: f.type === "perso" ? f.quoi.trim() || `Trajet avec ${f.pour.trim()}` : f.quoi, pour: cpt ? cpt.nom : f.pour, arrets: f.type === "perso" ? f.arrets || [] : undefined, age: cpt ? "adulte" : f.age, enfant: null, debut: f.debut, fin: f.fin, lieu: f.lieu, compte: cpt ? cpt.id : "", livraison: f.type === "course" ? f.livraison || null : null, prise: ["autre", "transport", "perso"].includes(f.type) ? f.prise || null : null };
+        const titreDefaut = { course: "Course / livraison", beaute: "Rendez-vous beauté", autre: "Rendez-vous", transport: "Trajet" }[f.type] || "Tâche";
+        tache = { type: f.type, titre: f.type === "perso" ? f.quoi.trim() || `Trajet avec ${f.pour.trim()}` : f.quoi.trim() || (f.pour.trim() ? `${titreDefaut} · ${f.pour.trim()}` : titreDefaut), pour: cpt ? cpt.nom : f.pour, arrets: f.type === "perso" ? f.arrets || [] : undefined, age: cpt ? "adulte" : f.age, enfant: null, debut: f.debut, fin: f.fin || decaler(f.debut, 30), lieu: f.lieu, compte: cpt ? cpt.id : "", livraison: f.type === "course" ? f.livraison || null : null, prise: ["autre", "transport", "perso"].includes(f.type) ? f.prise || null : null };
       }
       if (initial) await journee.modifierTache(date, initial.id, tache);
       else await journee.ajouterTache(date, tache);
@@ -1177,7 +1189,7 @@ function FormTache({ date, journee, initial = null, onFin, occupe = [], aujourdh
         </div>
           )}
           {!aero && (
-            <label className="ag-champ">2. {LIBELLE_QUOI[f.type]}
+            <label className="ag-champ">2. {LIBELLE_QUOI[f.type]}{/facultatif/.test(LIBELLE_QUOI[f.type]) ? "" : " (facultatif)"}
               <input type="text" maxLength={80} placeholder={PLACEHOLDER_QUOI[f.type]} value={f.quoi} onChange={(x) => set("quoi", x.target.value)} />
             </label>
           )}
@@ -1254,11 +1266,17 @@ function FormTache({ date, journee, initial = null, onFin, occupe = [], aujourdh
       {aero && (
         <FicheVolTache f={f} set={set} date={date} maison={journee && journee.domicile} connues={connues} idBase={"tache-vol-" + date + (initial ? initial.id : "")} onPlan={setPlanAero} />
       )}
+      {aeroManuel && (f.volMoi || f.volPartir) && (
+        <>
+          <p className="tb-note">Le calcul des heures ne s'est pas fait (adresse de la maison ou itinéraire manquant) : tu peux quand même enregistrer. Indique si tu veux l'heure où tu seras de retour.</p>
+          <label className="ag-champ">De retour vers (facultatif, sinon 2 h) <input type="time" value={f.fin} onChange={(x) => set("fin", x.target.value)} /></label>
+        </>
+      )}
       {f.type && !ponctuel && !aero && (
         <>
           <div className="ag-heures">
             <label className="ag-champ">{f.type === "transport" || f.type === "perso" ? "Je la prends à" : "De"} <input type="time" value={f.debut} onChange={(x) => set("debut", x.target.value)} /></label>
-            <label className="ag-champ">{f.type === "transport" ? "De retour vers" : f.type === "perso" ? "Je la laisse à" : "À"} <input type="time" value={f.fin} onChange={(x) => set("fin", x.target.value)} /></label>
+            <label className="ag-champ">{f.type === "transport" ? "De retour vers (facultatif)" : f.type === "perso" ? "Je la laisse à (facultatif)" : "À (facultatif)"} <input type="time" value={f.fin} onChange={(x) => set("fin", x.target.value)} /></label>
           </div>
           {f.type === "perso" && !estNouvel && (
             // 25 nov. 2026, 22h30 : trajet personnel avec un passager, des arrêts, le pro passe avant

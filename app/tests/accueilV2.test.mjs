@@ -21,12 +21,12 @@ const RESTOS = [{ id: "r1", nom: "Ohi Sushi", cuisine: "Sushis", adresse: "Netan
 const toutOuvert = () => true;
 
 section("Nouvel accueil : réglages");
-test("13 catégories validées, Épicerie & Supermarché comprise", () => {
-  egal(CATEGORIES_V2_DEFAUT.length, 13);
+test("13 catégories validées + Coursiers (3 déc.), Épicerie & Supermarché comprise", () => {
+  egal(CATEGORIES_V2_DEFAUT.length, 14);
   vrai(CATEGORIES_V2_DEFAUT.some((c) => c.nom === "Épicerie & Supermarché"));
 });
-test("sans réglage : les 13 catégories par défaut, rien de publié", () => { const c = lireAccueil(null); egal(c.categories.length, 13); egal(c.publie, false); });
-test("réglage abîmé : on retombe sur le défaut sans planter", () => egal(lireAccueil("{pas du json").categories.length, 13));
+test("sans réglage : les 13 catégories + Coursiers (prochainement, 3 déc.), rien de publié", () => { const c = lireAccueil(null); egal(c.categories.length, 14); egal(c.publie, false); });
+test("réglage abîmé : on retombe sur le défaut sans planter", () => egal(lireAccueil("{pas du json").categories.length, 14));
 test("liens dangereux refusés (javascript:)", () => {
   const c = lireAccueil({ bannieres: [{ titre: "x", lien: "javascript:alert(1)" }, { titre: "y", lien: "#/restaurants" }] });
   egal(c.bannieres[0].lien, "");
@@ -90,7 +90,7 @@ test("mis en avant d'abord, dans l'ordre choisi", () => {
 });
 test("villes proposées sans doublons", () => egal(villesDesPartenaires(P), ["Hadera", "Netanya"]));
 
-test("cas réel du 27 nov. : mes fiches seules suffisent à montrer Beauté & Esthétique", () => egal(categoriesAffichees(C, partenairesDepuis([FICHES[3]], [])).map((c) => c.id), ["beaute"]));
+test("cas réel du 27 nov. : mes fiches seules suffisent à montrer Beauté & Esthétique (+ Coursiers « Prochainement », toujours affichée)", () => egal(categoriesAffichees(C, partenairesDepuis([FICHES[3]], [])).map((c) => c.id), ["beaute", "coursiers"]));
 test("ancien réglage « Aussi chez Rebecca » ignoré", () => vrai(!("rebecca" in lireAccueil({ categories: [{ id: "beaute", nom: "Beauté", rebecca: ["hair"] }] }).categories[0])));
 
 section("Nouvel accueil : recherche générale");

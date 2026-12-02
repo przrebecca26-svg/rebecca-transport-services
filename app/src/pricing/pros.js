@@ -336,6 +336,17 @@ export function lireDossiers(json) {
   return (Array.isArray(l) ? l : []).map(normaliserDossier).filter((d) => d.id).slice(0, 400);
 }
 
+// 2 déc. 2026 (Rebecca : « un pro que j'ai validé n'apparaît pas ») : pourquoi une fiche n'est pas dans l'annuaire
+export function raisonHorsAnnuaire(dossier, categories) {
+  const d = normaliserDossier(dossier);
+  const cat = (categories || []).find((c) => c.id === d.categorie);
+  if (d.demo) return "fiche de démonstration";
+  if (d.statut !== "accepte") return `statut « ${libelleStatutPro(d.statut)} » : passe-le en « Accepté »`;
+  if (!d.actif) return "fiche désactivée";
+  if (!cat) return "aucun métier choisi : choisis sa catégorie";
+  if (!cat.visible) return `le métier « ${cat.nom} » est caché`;
+  return "";
+}
 /* ---------- Fiche publique : SEULEMENT les acceptes et actifs, SEULEMENT les champs publics ---------- */
 export function fichePublique(dossier, categories, aujourdhui) {
   const d = normaliserDossier(dossier);
@@ -372,8 +383,10 @@ export function lireAnnuaire(json) {
   } catch {
     l = [];
   }
-  return Array.isArray(l) ? l.filter((f) => f && typeof f.id === "string" && f.nomCommercial).slice(0, 400) : [];
+  // 2 déc. 2026 (Rebecca : « RegenX by rebecca, ce n'est pas mon logo ») : mes activités gardent toujours leur nom officiel
+  return Array.isArray(l) ? l.filter((f) => f && typeof f.id === "string" && f.nomCommercial).slice(0, 400).map((f) => (f.activiteRS && NOMS_RS[prestationDeFiche(f)] ? { ...f, nomCommercial: NOMS_RS[prestationDeFiche(f)] } : f)) : [];
 }
+export const NOMS_RS = { nails: "Nails Prestige", hair: "Prestige Hair", regenx: "RegenX", slim: "Prestige Slim & Lift", epoxy: "Boutique Epoxy", digital: "Digital & Applications" };
 
 /* ---------- Recherche ---------- */
 export const sansAccents = (s) => String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[''`-]/g, " ").replace(/\s+/g, " ").trim();

@@ -50,7 +50,8 @@ function Etiquette({ type }) {
 // avant = partenaire mis en avant (clairement indiqué) ; une activité de Rebecca garde son identité noir et or rose
 function CartePartenaire({ p, image = false, nouveau = false, avant = false }) {
   const img = useImagesPro((image || p.type === "rs") && p.type !== "resto" ? p.id : "");
-  const logo = img.logo || (p.type === "rs" ? LOGOS[p.prestation] : "");
+  // Mes activités : toujours le logo officiel (médaillon), jamais une image téléversée
+  const logo = (p.type === "rs" && LOGOS[p.prestation]) || img.logo || "";
   return (
     <a className={"na-part" + (p.type === "rs" ? " rs" : "")} href={p.lien}>
       <span className="na-part-logo">{logo ? <img src={logo} alt="" /> : <span aria-hidden="true">{p.type === "resto" ? p.icone : p.nom.slice(0, 1).toUpperCase()}</span>}</span>
@@ -374,10 +375,10 @@ export default function NouvelAccueil({ client, pages, onChoix, onCompte, onMarq
   ) : (
     <>
       <div className="na-titre-page"><h1>Nos partenaires</h1><p>Des professionnels, restaurants et boutiques indépendants que je vous recommande. Chacun réalise lui-même ses prestations.</p><p><a className="na-voir" href="#/pros">Voir l'annuaire complet (mes activités et tous les partenaires) ›</a></p></div>
+      {/* 2 déc. 2026 (Rebecca : « il n'y a pas toutes les catégories ») : ici, toutes les catégories visibles, même encore vides */}
       <div className="na-cats large">
-        {cats.map((c) => <TuileCategorie key={c.id} c={c} n={nb[c.id]} onClick={() => setVue({ onglet: "partenaires", categorie: c.id })} />)}
+        {config.categories.filter((c) => c.visible).map((c) => <TuileCategorie key={c.id} c={c} n={nb[c.id]} onClick={() => setVue({ onglet: "partenaires", categorie: c.id })} />)}
       </div>
-      {!cats.length && <p className="na-note">Les premiers partenaires arrivent bientôt.</p>}
     </>
   );
 
@@ -434,6 +435,7 @@ export default function NouvelAccueil({ client, pages, onChoix, onCompte, onMarq
       {enTete}
       {barre}
       <div className="na-contenu">
+        {vue.onglet !== "accueil" && !vue.univers && !vue.categorie && <button type="button" className="na-retour" onClick={() => setVue({ onglet: "accueil" })}>‹ Accueil</button>}
         {vue.onglet === "rebecca" ? rebecca : vue.onglet === "partenaires" ? partenairesVue : vue.onglet === "recherche" ? recherche : accueil}
       </div>
     </div>

@@ -121,7 +121,7 @@ export const TEXTES = {
     verifiez: "Vérifiez les champs signalés.",
     envoyerInscription: "Envoyer mon inscription",
     merci: "Merci !",
-    merciEnLigne: "Votre dossier est bien enregistré. Rebecca Services l'examine : votre fiche ne sera publiée qu'après validation. Envoyez vos justificatifs (identité, osek, assurance) en photo sur WhatsApp.",
+    merciEnLigne: "Votre dossier est bien enregistré. Rebecca Services l'examine : votre fiche ne sera publiée qu'après validation. Pour obtenir le badge « Partenaire vérifié », envoyez vos justificatifs (identité, osek, assurance) en photo sur WhatsApp.",
     merciWhatsApp: "Dernière étape : envoyez votre dossier à Rebecca Services sur WhatsApp, avec vos justificatifs (identité, osek, assurance) en photo. Votre fiche ne sera publiée qu'après validation.",
     envoyerJustifs: "💬 Envoyer mes justificatifs",
     envoyerDossier: "💬 Envoyer mon dossier",

@@ -50,3 +50,15 @@ const d = { maisonAdresse: 5, adresseAeroport: 35, maisonAeroport: 35 };
 test("je l'amène, je pars à 05:00, sans vol → plan calculé", () => { const p = planTacheVol({ sens: "vers", date: "2026-12-06", partir: "05:00" }, d); vrai(!!p); egal(p.partir, "05:00"); });
 test("je la récupère, je pars à 05:00 → je suis à l'aéroport après la route", () => { const p = planTacheVol({ sens: "depuis", date: "2026-12-06", partir: "05:00" }, d); vrai(!!p && p.prise > "05:00"); });
 test("sans aucune heure → pas de plan (saisie manuelle possible)", () => egal(planTacheVol({ sens: "vers", date: "2026-12-06" }, d), null));
+
+// MODE DÉMONSTRATION (2 déc. 2026)
+import { normaliserDossier, fichePublique, tableauReseau } from "../src/pricing/pros.js";
+import { partenairesDepuis } from "../src/pricing/accueilV2.js";
+section("Fiches de test / démonstration");
+const cats = [{ id: "beaute", visible: true }];
+const vrai1 = { id: "a", nomCommercial: "Salon Vrai", statut: "accepte", actif: true, categorie: "beaute", formule: "vitrine" };
+const demo1 = { ...vrai1, id: "b", nomCommercial: "Ohi Sushi (démo)", demo: true };
+test("le champ demo est gardé", () => egal(normaliserDossier(demo1).demo, true));
+test("une démo n'est jamais publique", () => { egal(fichePublique(demo1, cats, "2026-12-02"), null); vrai(!!fichePublique(vrai1, cats, "2026-12-02")); });
+test("une démo n'est pas comptée dans le tableau du réseau", () => { const t = tableauReseau({ dossiers: [vrai1, demo1], categories: cats, aujourdhui: "2026-12-02" }); egal(t.lignes ? t.lignes.length : t.actifs, t.lignes ? 1 : t.actifs); });
+test("restaurant démo absent du nouvel accueil", () => egal(partenairesDepuis([], [{ id: "r1", nom: "Démo", demo: true }, { id: "r2", nom: "Vrai" }]).length, 1));

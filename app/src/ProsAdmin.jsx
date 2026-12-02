@@ -347,6 +347,7 @@ function FicheDossier({ initial, categories, dossiers, stats, onFermer, donnees 
       {champ("Facebook", "facebook", { aide: "nom de la page ou adresse complète" })}
       {champ("Site internet", "siteWeb", { aide: "https://…" })}
       <label className="case"><input type="checkbox" checked={d.activiteRS} onChange={() => set("activiteRS", !d.activiteRS)} /><span>✨ C'est une de mes activités (« Activité Rebecca Services » sur la fiche, à la place de « Prestataire indépendant »)</span></label>
+      <label className="case"><input type="checkbox" checked={!!d.demo} onChange={() => set("demo", !d.demo)} /><span>🧪 Fiche de test / démonstration : jamais visible sur le site, et jamais comptée (statistiques, chiffre d'affaires, abonnements, 10 places, rappels). Décoche pour la convertir en vrai client.</span></label>
       <PhotosPubliques id={d.id} />
 
       <h4>Formule</h4>
@@ -642,7 +643,7 @@ export default function ProsAdmin() {
               const st = stats[d.id] || {};
               return (
                 <button key={d.id} type="button" className="bouton-secondaire" style={{ display: "block", width: "100%", textAlign: "left", margin: "6px 0" }} onClick={() => setOuvert(d)}>
-                  <b>{d.nomCommercial}</b>{pub && pub.verifie ? " ✅" : ""}
+                  <b>{d.nomCommercial}</b>{d.demo ? " 🧪 démo" : ""}{pub && pub.verifie ? " ✅" : ""}
                   <br />
                   <small>{nomCategorie(categories, d.categorie)} · {d.villes} · {libelleStatutPro(d.statut)} · {libelleFormule(d.formule)}{pub ? " · 🌐 dans l'annuaire" : ""}{st.visites ? ` · 👁 ${st.visites}` : ""}{st.whatsapp ? ` · 💬 ${st.whatsapp}` : ""}</small>
                 </button>

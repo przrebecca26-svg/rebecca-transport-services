@@ -130,7 +130,7 @@ function FicheResto({ r }) {
 
 export default function RestosVitrine({ onAccueil }) {
   const liste = useVitrineRestos();
-  const visibles = (liste || []).filter((r) => r.visible !== false);
+  const visibles = (liste || []).filter((r) => r.visible !== false && r.demo !== true);
   return (
     <section>
       <div className="pp-bloc">
@@ -256,7 +256,8 @@ export function VitrineRestosAdmin() {
       <p className="tb-note">Page publique : rebeccaservices.com/#/restaurants. Le client commande au restaurant ; tu livres. Mets seulement les restaurants qui ont dit oui.</p>
       {liste.map((r) => (
         <div key={r.id} className="tb-actions" style={{ alignItems: "center" }}>
-          <span style={{ flex: 1 }}>{r.visible === false ? "⚪" : "🟢"} <b>{r.nom}</b></span>
+          <span style={{ flex: 1 }}>{r.demo ? "🧪" : r.visible === false ? "⚪" : "🟢"} <b>{r.nom}</b>{r.demo ? " (démo)" : ""}</span>
+          <button type="button" className="tb-bouton tb-clair" onClick={() => sauver(liste.map((x) => (x.id === r.id ? { ...x, demo: !x.demo } : x)))}>{r.demo ? "Convertir en vrai restaurant" : "Démo"}</button>
           <button type="button" className="tb-bouton tb-clair" onClick={() => setF(r)}>Modifier</button>
           <button type="button" className="tb-bouton tb-clair" onClick={() => sauver(liste.map((x) => (x.id === r.id ? { ...x, visible: x.visible === false } : x)))}>{r.visible === false ? "Afficher" : "Cacher"}</button>
           <button type="button" className="tb-bouton ag-danger" onClick={() => { if (!window.confirm(`Retirer ${r.nom} du site ?`)) return; sauver(liste.filter((x) => x.id !== r.id)); deleteDoc(doc(db, "reglages", "vitrineImg_" + r.id)).catch(() => {}); deleteDoc(doc(db, "reglages", "vitrineMenu_" + r.id)).catch(() => {}); }}>🗑️</button>

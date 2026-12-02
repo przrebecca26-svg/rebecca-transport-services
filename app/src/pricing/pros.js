@@ -221,6 +221,8 @@ export function normaliserDossier(d) {
     facebook: txt(v.facebook, 200),
     siteWeb: txt(v.siteWeb, 200),
     activiteRS: v.activiteRS === true,
+    // 2 déc. 2026 : fiche de test / démonstration (jamais publique, hors stats, CA, abonnements, 10 places, rappels)
+    demo: v.demo === true,
   };
 }
 // Lien public d'un réseau : accepte « @compte », « compte » ou une adresse complète ; "" si rien d'utilisable
@@ -280,7 +282,9 @@ export function encaisseDe(resId, mouvements) {
 
 /* ---------- Tableau de bord du reseau (Rebecca) ---------- */
 // projets = projetsDigital [{ id, echeances }] ; recuProjet(id) = montant encaisse sur ce projet
-export function tableauReseau({ dossiers = [], categories = [], demandes = [], mouvements = [], recuProjet = () => 0, stats = {}, aujourdhui, du = "", au = "9999-12-31" }) {
+export function tableauReseau({ dossiers: tous = [], categories = [], demandes = [], mouvements = [], recuProjet = () => 0, stats = {}, aujourdhui, du = "", au = "9999-12-31" }) {
+  // Les fiches de démonstration ne comptent jamais (2 déc. 2026)
+  const dossiers = (tous || []).filter((d) => !(d && d.demo === true));
   const n = (s) => dossiers.filter((d) => d.statut === s).length;
   const dansPeriode = (date) => date >= du && date <= au;
   const formules = Object.fromEntries(FORMULES_PRO.map((f) => [f.v, dossiers.filter((d) => d.statut === "accepte" && d.formule === f.v).length]));
@@ -336,7 +340,7 @@ export function lireDossiers(json) {
 export function fichePublique(dossier, categories, aujourdhui) {
   const d = normaliserDossier(dossier);
   const cat = (categories || []).find((c) => c.id === d.categorie);
-  if (d.statut !== "accepte" || !d.actif || !cat || !cat.visible) return null;
+  if (d.demo || d.statut !== "accepte" || !d.actif || !cat || !cat.visible) return null;
   return {
     id: d.id,
     nomCommercial: d.nomCommercial,

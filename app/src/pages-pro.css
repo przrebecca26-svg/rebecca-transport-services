@@ -200,3 +200,8 @@
 .pv-mobile .pv-entete-centre .pv-entete-texte { padding: 32px 16px 24px; }
 /* Aperçu : WhatsApp flottant au-dessus du bouton « Retour à l'édition » */
 .pv-apercu .pv-flottant { margin-bottom: 76px; }
+/* 3 déc. 2026 (vérification réelle de Mode & Tendances 26 sur iPhone) */
+.pv-mobile .pv-menu > div { display: flex; gap: 14px; overflow-x: auto; white-space: nowrap; scrollbar-width: none; }
+.pv-mobile .pv-h2 { letter-spacing: 0.12em !important; overflow-wrap: anywhere; }
+.pv-entete-plein .pv-entete:has(.pv-couverture) .pv-specialite { color: #fff; text-shadow: 0 1px 8px rgba(0, 0, 0, 0.8); }
+.pv-entete-plein .pv-entete:has(.pv-couverture) .pv-h1, .pv-entete-plein .pv-entete:has(.pv-couverture) .pv-accroche { text-shadow: 0 2px 12px rgba(0, 0, 0, 0.6); }

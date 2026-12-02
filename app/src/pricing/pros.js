@@ -399,7 +399,9 @@ export function lireAnnuaire(json) {
     l = [];
   }
   // 2 déc. 2026 (Rebecca : « RegenX by rebecca, ce n'est pas mon logo ») : mes activités gardent toujours leur nom officiel
-  return Array.isArray(l) ? l.filter((f) => f && typeof f.id === "string" && f.nomCommercial).slice(0, 400).map((f) => (f.activiteRS && NOMS_RS[prestationDeFiche(f)] ? { ...f, nomCommercial: NOMS_RS[prestationDeFiche(f)] } : f)) : [];
+  return Array.isArray(l) ? l.filter((f) => f && typeof f.id === "string" && f.nomCommercial).slice(0, 400).map((f) => (f.activiteRS && NOMS_RS[prestationDeFiche(f)] ? { ...f, nomCommercial: NOMS_RS[prestationDeFiche(f)] } : f))
+    // 3 déc. 2026 : fiche publiée avant la catégorie Mode (ou rangée dans « Autres ») → rangée selon son activité, tout de suite
+    .map((f) => { const a = f.categorie === "autres" && !f.activiteRS ? categorieAnnuaireDepuisTexte(`${f.nomCommercial} ${f.metier || ""} ${f.prestations || ""} ${f.description || ""}`) : ""; return a ? { ...f, categorie: a } : f; }) : [];
 }
 export const NOMS_RS = { nails: "Nails Prestige", hair: "Prestige Hair", regenx: "RegenX", slim: "Prestige Slim & Lift", epoxy: "Boutique Epoxy", digital: "Digital & Applications" };
 

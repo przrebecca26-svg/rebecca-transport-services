@@ -79,3 +79,9 @@ const catsA = lireCategories(JSON.stringify([{ id: "beaute", nom: "Beauté" }, {
 test("la catégorie Mode et boutiques est ajoutée avant Autres", () => egal(catsA.map((c) => c.id), ["beaute", "mode", "autres"]));
 test("Mode & Tendances 26 rangée dans Autres → Mode et boutiques", () => egal(fp({ id: "m", nomCommercial: "Mode & Tendances 26", metier: "Boutique de vêtements", statut: "accepte", actif: true, categorie: "autres" }, catsA, "2026-12-03").categorie, "mode"));
 test("Boutique Epoxy (activité RS) ne bouge pas", () => egal(fp({ id: "e", nomCommercial: "Boutique Epoxy", metier: "Créations en résine", statut: "accepte", actif: true, categorie: "autres", activiteRS: true }, catsA, "2026-12-03").categorie, "autres"));
+
+// INTÉRÊTS DES PROS À L'INSCRIPTION (3 déc. 2026) : privés, gardés dans le dossier
+import { normaliserDossier as nd2, fichePublique as fp2, lireCategories as lc2 } from "../src/pricing/pros.js";
+section("Inscription : ce qui intéresse le pro");
+test("les intérêts sont gardés et filtrés", () => egal(nd2({ interets: ["vitrine", "agenda", "pirate"] }).interets, ["vitrine", "agenda"]));
+test("jamais dans l'annuaire public", () => { const f = fp2({ id: "z", nomCommercial: "Z", statut: "accepte", actif: true, categorie: "beaute", interets: ["vitrine"] }, lc2(null), "2026-12-03"); vrai(!("interets" in f)); });

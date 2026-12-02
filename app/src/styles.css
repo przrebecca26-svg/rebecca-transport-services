@@ -188,3 +188,12 @@ footer { text-align: center; color: var(--gris); padding-top: 8px; }
    (Digital, espace restaurant) restent prioritaires */
 .bouton-secondaire { display: inline-block; border-radius: 999px; padding: 9px 16px; font: inherit; font-weight: 600; font-size: 15px; cursor: pointer; background: transparent; border: 1px solid #f1aeb7; color: #f1aeb7; text-decoration: none; line-height: 1.25; }
 .bouton-secondaire:disabled { opacity: 0.5; }
+
+/* 3 déc. 2026 (Rebecca, Mon compte sur iPhone : « je n'arrive pas à atteindre le bouton Retour ») : le bouton « ← Retour »
+   des pages du site reste accessible en haut de l'écran, sous la barre d'état, même quand on fait défiler la page */
+.theme-site button.retour {
+  position: sticky; top: calc(env(safe-area-inset-top) + 6px); z-index: 60;
+  padding: 8px 16px; margin: 4px 0 6px; border-radius: 999px;
+  background: rgba(12, 10, 12, 0.88); border: 1px solid rgba(185, 120, 112, 0.45);
+  backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+}

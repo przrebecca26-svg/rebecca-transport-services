@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import {
-  FORMULES_PRO, LANGUES, LIBELLES_ETAT_JUSTIF, STATUTS_PRO, TYPES_JUSTIF, ajouterJournal, alertesJustificatifs, changerStatut, dossierVide, raisonHorsAnnuaire,
+  FORMULES_PRO, LANGUES, LIBELLES_ETAT_JUSTIF, STATUTS_PRO, TYPES_JUSTIF, ajouterJournal, alertesJustificatifs, changerStatut, dossierVide, raisonHorsAnnuaire, libellesInterets,
   erreursDossier, etatJustif, fichePublique, importerCandidature, formuleAvecPage, justificatifsDemandes, libelleFormule, libelleStatutPro, manquePourBadge,
   nomCategorie, normaliserDossier, nouvelIdPro, statutsPossibles, annuairePublic, etatAbonnement, lireAbonnement, livraisonsDuPro, encaisseDe,
   tableauReseau, nouveauCodeInvitation, lienEspacePro, messageInvitationPro, formuleAvecAgenda, activitesRSManquantes } from "./pricing/pros.js";
@@ -462,7 +462,7 @@ function CandidaturesEnLigne({ dossiers, categories, onOuvrir }) {
       <h3>📥 Inscriptions reçues ({liste.length})</h3>
       {liste.map((c) => (
         <div key={c.cle} className="tb-actions" style={{ alignItems: "center" }}>
-          <span style={{ flex: 1 }}><b>{c.dossier.nomCommercial}</b> · {nomCategorie(categories, c.dossier.categorie)} · {c.dossier.villes}</span>
+          <span style={{ flex: 1 }}><b>{c.dossier.nomCommercial}</b> · {nomCategorie(categories, c.dossier.categorie)} · {c.dossier.villes}{libellesInterets(c.dossier.interets).length ? <><br /><small>💡 Intéressé par : {libellesInterets(c.dossier.interets).join(", ")}</small></> : null}</span>
           <button type="button" className="pp-bouton" onClick={() => publierDirect(c)}>✓ Accepter et publier</button>
           <button type="button" className="bouton-secondaire" onClick={() => importer(c)}>Examiner</button>
         </div>
@@ -660,7 +660,7 @@ export default function ProsAdmin() {
                 <button key={d.id} type="button" className="bouton-secondaire" style={{ display: "block", width: "100%", textAlign: "left", margin: "6px 0" }} onClick={() => setOuvert(d)}>
                   <b>{d.nomCommercial}</b>{d.demo ? " 🧪 démo" : ""}{pub && pub.verifie ? " ✅" : ""}
                   <br />
-                  <small>{nomCategorie(categories, d.categorie)} · {d.villes} · {libelleStatutPro(d.statut)} · {libelleFormule(d.formule)}{pub ? " · 🌐 dans l'annuaire" : ` · ⛔ pas dans l'annuaire (${pourquoi})`}{st.visites ? ` · 👁 ${st.visites}` : ""}{st.whatsapp ? ` · 💬 ${st.whatsapp}` : ""}</small>
+                  <small>{nomCategorie(categories, d.categorie)} · {d.villes} · {libelleStatutPro(d.statut)} · {libelleFormule(d.formule)}{pub ? " · 🌐 dans l'annuaire" : ` · ⛔ pas dans l'annuaire (${pourquoi})`}{libellesInterets(d.interets).length ? ` · 💡 ${libellesInterets(d.interets).join(", ")}` : ""}{st.visites ? ` · 👁 ${st.visites}` : ""}{st.whatsapp ? ` · 💬 ${st.whatsapp}` : ""}</small>
                 </button>
               );
             })}

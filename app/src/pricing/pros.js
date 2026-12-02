@@ -29,6 +29,16 @@ export const formuleAvecPage = (v) => ["vitrine", "business", "packpro"].include
 export const formuleAvecAgenda = (formule, modules = []) => formule === "packpro" || (formule === "business" && (modules || []).includes("agenda"));
 
 // Metiers de depart (modifiables dans l'admin). Garde d'enfants : cachee jusqu'a l'avis du juriste (decision 3).
+// Ce qui pourrait intéresser un pro inscrit gratuitement (facultatif, privé : jamais dans l'annuaire public)
+export const INTERETS_PRO = [
+  { v: "vitrine", l: "Une vitrine personnalisée" },
+  { v: "agenda", l: "Un agenda et la réservation en ligne" },
+  { v: "catalogue", l: "Un catalogue et des commandes" },
+  { v: "clients", l: "Un fichier clients et des rappels" },
+  { v: "livraisons", l: "Des livraisons" },
+  { v: "site", l: "Un site ou une application à mon nom" },
+];
+export const libellesInterets = (l) => (l || []).map((v) => (INTERETS_PRO.find((i) => i.v === v) || {}).l).filter(Boolean);
 export const CATEGORIES_DEFAUT = [
   { id: "beaute", nom: "Beauté et bien-être", icone: "💅", visible: true },
   { id: "menage", nom: "Ménage et entretien", icone: "🧽", visible: true },
@@ -197,6 +207,8 @@ export function normaliserDossier(d) {
     actif: v.actif === true,
     badge: v.badge === true,
     formule: FORMULES_PRO.some((f) => f.v === v.formule) ? v.formule : "referencement",
+    // 3 déc. 2026 (Rebecca : « une fois inscrits, je saurai quoi leur proposer ») : ce qui intéresserait le pro plus tard
+    interets: Array.isArray(v.interets) ? v.interets.filter((x) => INTERETS_PRO.some((i) => i.v === x)) : [],
     modules: Array.isArray(v.modules) ? v.modules.filter((m) => typeof m === "string").slice(0, 10) : [],
     nomCommercial: txt(v.nomCommercial, 80),
     prenom: txt(v.prenom, 40),

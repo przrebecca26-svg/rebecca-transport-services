@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { CONDITIONS_ANNUAIRE, FORMULES_PRO, LANGUES, categoriesVisibles, erreursInscription, inscriptionVide, messageInscriptionWhatsApp } from "../pricing/pros.js";
+import { INTERETS_PRO, CONDITIONS_ANNUAIRE, FORMULES_PRO, LANGUES, categoriesVisibles, erreursInscription, inscriptionVide, messageInscriptionWhatsApp } from "../pricing/pros.js";
 import { LANGUES_SITE, langueDepart, memoriserLangue, nomMetier, sens, traduction } from "../pricing/prosTextes.js";
 import { lienWhatsApp } from "../pricing/navigation.js";
 import { WHATSAPP } from "../contact.js";
@@ -135,6 +135,12 @@ export default function ProInscription({ onAccueil }) {
           <legend>{t.formuleSouhaitee}</legend>
           {FORMULES_PRO.map((x) => (
             <label key={x.v} className="case"><input type="radio" checked={f.formule === x.v} onChange={() => setF({ ...f, formule: x.v })} /><span>{formule(x.v)[0]}</span></label>
+          ))}
+        </fieldset>
+        <fieldset className="champ">
+          <legend>Plus tard, qu'est-ce qui pourrait vous intéresser ? (facultatif)</legend>
+          {INTERETS_PRO.map((x) => (
+            <label key={x.v} className="case"><input type="checkbox" checked={(f.interets || []).includes(x.v)} onChange={() => setF({ ...f, interets: (f.interets || []).includes(x.v) ? f.interets.filter((y) => y !== x.v) : [...(f.interets || []), x.v] })} /><span>{x.l}</span></label>
           ))}
         </fieldset>
         <details className="champ">

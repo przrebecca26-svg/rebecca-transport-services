@@ -20,8 +20,8 @@ const lienOk = (x) => {
 };
 const DATE_OK = /^\d{4}-\d{2}-\d{2}$/;
 
-import { MOTS_RS, correspond, correspondDirect, prestationDeFiche, rangRS, sansAccents, separerVille, trierAvecPriorite, villeCanon, villeCouverte } from "./recherche.js";
-export { correspond, sansAccents };
+import { MOTS_RS, categorieDepuisTexte, correspond, correspondDirect, prestationDeFiche, rangRS, sansAccents, separerVille, trierAvecPriorite, villeCanon, villeCouverte } from "./recherche.js";
+export { correspond, sansAccents, categorieDepuisTexte };
 export const idDepuisNom = (nom) => sansAccents(nom).replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 40) || "categorie";
 
 /* ---------- Icônes (dessins fins rose poudré, choisies dans l'admin) ---------- */
@@ -191,26 +191,6 @@ export function partenairesDepuis(fiches = [], restos = []) {
   return [...pros, ...r];
 }
 
-// Mots qui rangent automatiquement un pro « Autres métiers » dans la bonne catégorie (Rebecca peut toujours choisir à la main)
-const MOTS_CATEGORIES = {
-  mode: ["mode", "vetement", "pret a porter", "boutique de vetements", "robe", "chaussure", "bijou", "accessoires de mode", "tendance", "lingerie", "maroquinerie", "perruque", "createur", "createurs", "fashion"],
-  epicerie: ["epicerie", "supermarche", "primeur", "boucherie", "fromagerie", "cave a vin"],
-  "services-pro": ["comptab", "traduct", "informatique", "photographe", "impression", "marketing", "administratif", "assurance", "avocat", "graphiste"],
-  automobile: ["garage", "mecanique", "lavage auto", "pneu", "auto ecole", "carrosserie"],
-  maison: ["menage", "nettoyage", "repassage", "jardin", "decoration interieure"],
-  travaux: ["plomb", "electric", "serrur", "peintre", "climatisation", "renovation", "bricolage"],
-  formation: ["cours", "soutien scolaire", "professeur", "formation", "langue"],
-  evenementiel: ["evenement", "dj", "animation", "location de materiel", "mariage"],
-  famille: ["garde d enfants", "baby", "nounou", "puericulture"],
-  sante: ["coach", "sport", "dieteti", "naturopath", "kine", "osteo"],
-  beaute: ["coiff", "ongle", "esthetic", "maquill", "epilation", "cils", "massage"],
-  restaurants: ["traiteur", "patisser", "boulanger", "restaurant", "sushi"],
-};
-export function categorieDepuisTexte(texte) {
-  const t = ` ${sansAccents(texte).replace(/[^a-z0-9 ]/g, " ")} `;
-  for (const [cat, mots] of Object.entries(MOTS_CATEGORIES)) if (mots.some((m) => t.includes(` ${m}`))) return cat;
-  return "";
-}
 // Catégories par défaut de mes activités (Rebecca peut les changer dans l'admin, onglet « Partenaires »)
 const CATS_RS = { nails: ["beaute"], hair: ["beaute"], regenx: ["beaute"], slim: ["beaute", "sante"], digital: ["services-pro"], epoxy: ["autres"] };
 // Catégories d'un partenaire : choix de Rebecca (classement) sinon rangement automatique (ancien métier, restaurant)

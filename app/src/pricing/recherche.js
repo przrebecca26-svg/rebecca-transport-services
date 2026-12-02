@@ -152,3 +152,27 @@ export function trierAvecPriorite(liste, { priorite = [], estRS = (x) => x.activ
     return (avant(b) - avant(a)) || (verifie(b) - verifie(a)) || nom(a).localeCompare(nom(b), "fr");
   });
 }
+
+// Mots qui rangent automatiquement un pro « Autres métiers » dans la bonne catégorie (Rebecca peut toujours choisir à la main)
+const MOTS_CATEGORIES = {
+  mode: ["mode", "vetement", "pret a porter", "boutique de vetements", "robe", "chaussure", "bijou", "accessoires de mode", "tendance", "lingerie", "maroquinerie", "perruque", "createur", "createurs", "fashion"],
+  epicerie: ["epicerie", "supermarche", "primeur", "boucherie", "fromagerie", "cave a vin"],
+  "services-pro": ["comptab", "traduct", "informatique", "photographe", "impression", "marketing", "administratif", "assurance", "avocat", "graphiste"],
+  automobile: ["garage", "mecanique", "lavage auto", "pneu", "auto ecole", "carrosserie"],
+  maison: ["menage", "nettoyage", "repassage", "jardin", "decoration interieure"],
+  travaux: ["plomb", "electric", "serrur", "peintre", "climatisation", "renovation", "bricolage"],
+  formation: ["cours", "soutien scolaire", "professeur", "formation", "langue"],
+  evenementiel: ["evenement", "dj", "animation", "location de materiel", "mariage"],
+  famille: ["garde d enfants", "baby", "nounou", "puericulture"],
+  sante: ["coach", "sport", "dieteti", "naturopath", "kine", "osteo"],
+  beaute: ["coiff", "ongle", "esthetic", "maquill", "epilation", "cils", "massage"],
+  restaurants: ["traiteur", "patisser", "boulanger", "restaurant", "sushi"],
+};
+export function categorieDepuisTexte(texte) {
+  const t = ` ${sansAccents(texte).replace(/[^a-z0-9 ]/g, " ")} `;
+  for (const [cat, mots] of Object.entries(MOTS_CATEGORIES)) if (mots.some((m) => t.includes(` ${m}`))) return cat;
+  return "";
+}
+// Catégorie de l'annuaire complet (#/pros) correspondant à une catégorie du nouvel accueil
+const VERS_ANNUAIRE = { mode: "mode", travaux: "travaux", maison: "menage", formation: "cours", evenementiel: "evenements", sante: "sante", beaute: "beaute", restaurants: "traiteur", famille: "garde" };
+export const categorieAnnuaireDepuisTexte = (texte) => VERS_ANNUAIRE[categorieDepuisTexte(texte)] || "";

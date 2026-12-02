@@ -471,7 +471,9 @@ export function erreursInscription(f) {
   const e = erreursDossier(normaliserDossier(f));
   if (!f.prenom || !f.nom) e.prenom = "Prénom et nom obligatoires.";
   if (!f.description || String(f.description).trim().length < 20) e.description = "Présentez votre activité (20 caractères minimum).";
-  if (!/^\d{6,10}$/.test(String(f.osek || "").replace(/\D/g, ""))) e.osek = "Numéro d'osek obligatoire (6 à 10 chiffres).";
+  // 3 déc. 2026 (Rebecca) : osek facultatif pour le référencement gratuit ; obligatoire pour une formule payante
+  // (et pour le badge « Partenaire vérifié », qui demande déjà le justificatif d'osek)
+  if (f.formule && f.formule !== "referencement" && !/^\d{6,10}$/.test(String(f.osek || "").replace(/\D/g, ""))) e.osek = "Numéro d'osek obligatoire (6 à 10 chiffres).";
   if (!f.independant) e.independant = "Cochez cette case pour continuer.";
   if (!f.conditions) e.conditions = "Acceptez les conditions pour continuer.";
   return e;
@@ -491,7 +493,7 @@ export function messageInscriptionWhatsApp(f, categories) {
     `Métier : ${nomCategorie(categories, f.categorie)}${f.metier ? " — " + f.metier : ""}`,
     `Villes : ${f.villes}${f.zone ? " · zone : " + f.zone : ""}`,
     `Langues : ${(f.langues || []).join(", ")}`,
-    `Osek : ${f.osek}`,
+    `Osek : ${f.osek || "non renseigné"}`,
     `Téléphone : ${f.telephone || "-"} · WhatsApp : ${f.whatsapp || "-"}${f.email ? " · " + f.email : ""}`,
     ...(f.instagram || f.facebook || f.siteWeb ? [`Réseaux : ${[f.instagram && "Instagram " + f.instagram, f.facebook && "Facebook " + f.facebook, f.siteWeb && "Site " + f.siteWeb].filter(Boolean).join(" · ")}`] : []),
     `Formule souhaitée : ${libelleFormule(f.formule)}`,

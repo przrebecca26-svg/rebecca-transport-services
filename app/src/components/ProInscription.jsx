@@ -126,7 +126,7 @@ export default function ProInscription({ onAccueil }) {
         <Champ label={t.whatsapp} k="whatsapp" f={f} setF={setF} e={e} type="tel" />
         <label className="case"><input type="checkbox" checked={f.whatsappPublic} onChange={() => cocher("whatsappPublic")} /><span>{t.afficherNumero}</span></label>
         <Champ label={t.email} k="email" f={f} setF={setF} e={e} type="email" />
-        <Champ label={t.osek} k="osek" f={f} setF={setF} e={e} requis />
+        <Champ label={f.formule && f.formule !== "referencement" ? t.osek : `${t.osek} (facultatif pour le référencement gratuit)`} k="osek" f={f} setF={setF} e={e} requis={!!f.formule && f.formule !== "referencement"} aide="Obligatoire pour une formule payante et pour le badge « Partenaire vérifié »." />
         <Champ label={t.instagram} k="instagram" f={f} setF={setF} e={e} aide="@compte" />
         <Champ label={t.facebook} k="facebook" f={f} setF={setF} e={e} />
         <Champ label={t.siteWeb} k="siteWeb" f={f} setF={setF} e={e} aide="https://…" />

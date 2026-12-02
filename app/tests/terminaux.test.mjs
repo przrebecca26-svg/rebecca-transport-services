@@ -92,3 +92,11 @@ section("Restaurants : la grille du 25 novembre s'applique");
 const vieux = { A: { jusqua3: 40, de3a6: 50, enPlus: 25 }, B: { jusqua3: 35, de3a6: 45, enPlus: 25, parHeure: 75 }, majLe: { seconds: Date.UTC(2026, 10, 20, 15) / 1000 } };
 test("réglage du 20 novembre ignoré → 30/40/15 et 25/35/15", () => { const t = tarifsStandard(vieux); egal([t.A.jusqua3, t.A.de3a6, t.A.enPlus, t.B.jusqua3, t.B.de3a6, t.B.enPlus], [TS.A.jusqua3, TS.A.de3a6, TS.A.enPlus, TS.B.jusqua3, TS.B.de3a6, TS.B.enPlus]); }); // (grille du code : 30/40/15 et 25/35/15)
 test("réglage enregistré après la refonte : respecté", () => egal(tarifsStandard({ ...vieux, majLe: { seconds: Date.UTC(2026, 11, 3) / 1000 } }).A.jusqua3, 40));
+
+// OSEK FACULTATIF POUR LE RÉFÉRENCEMENT GRATUIT (3 déc. 2026)
+import { erreursInscription, inscriptionVide } from "../src/pricing/pros.js";
+section("Inscription : osek");
+const insc = (x) => ({ ...inscriptionVide(), nomCommercial: "Salon Test", prenom: "A", nom: "B", categorie: "beaute", metier: "Coiffeuse", description: "Coiffure à domicile à Netanya, sur rendez-vous.", villes: "Netanya", telephone: "0541234567", whatsapp: "0541234567", independant: true, conditions: true, ...x });
+test("référencement gratuit sans osek : accepté", () => vrai(!erreursInscription(insc({ formule: "referencement", osek: "" })).osek));
+test("formule payante sans osek : refusé", () => vrai(!!erreursInscription(insc({ formule: "vitrine", osek: "" })).osek));
+test("osek tapé mais faux : refusé", () => vrai(!!erreursInscription(insc({ formule: "referencement", osek: "12" })).osek));

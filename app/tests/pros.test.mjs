@@ -71,7 +71,9 @@ test("contact WhatsApp : bloqué pendant Chabbat et les fêtes", () => {
 test("inscription : contrôles, dossier soumis (jamais publié), message WhatsApp complet", () => {
   const f = { ...P.inscriptionVide(), ...base(), prenom: "Lou", nom: "Cohen", conditions: true, independant: true };
   egal(Object.keys(P.erreursInscription(f)), []);
-  vrai(Object.keys(P.erreursInscription({ ...f, osek: "", conditions: false })).length === 2);
+  // 3 déc. 2026 : osek facultatif pour le référencement gratuit, obligatoire pour une formule payante
+  vrai(Object.keys(P.erreursInscription({ ...f, formule: "referencement", osek: "", conditions: false })).length === 1);
+  vrai(Object.keys(P.erreursInscription({ ...f, formule: "vitrine", osek: "", conditions: false })).length === 2);
   const d = P.candidatureVersDossier(f, 5000);
   egal([d.statut, d.actif, d.badge, d.source], ["soumis", false, false, "inscription"]);
   egal(P.fichePublique(d, CATS, AUJ), null);

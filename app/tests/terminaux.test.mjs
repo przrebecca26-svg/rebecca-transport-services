@@ -62,3 +62,12 @@ test("le champ demo est gardé", () => egal(normaliserDossier(demo1).demo, true)
 test("une démo n'est jamais publique", () => { egal(fichePublique(demo1, cats, "2026-12-02"), null); vrai(!!fichePublique(vrai1, cats, "2026-12-02")); });
 test("une démo n'est pas comptée dans le tableau du réseau", () => { const t = tableauReseau({ dossiers: [vrai1, demo1], categories: cats, aujourdhui: "2026-12-02" }); egal(t.lignes ? t.lignes.length : t.actifs, t.lignes ? 1 : t.actifs); });
 test("restaurant démo absent du nouvel accueil", () => egal(partenairesDepuis([], [{ id: "r1", nom: "Démo", demo: true }, { id: "r2", nom: "Vrai" }]).length, 1));
+
+// MODE & TENDANCES 26 et catégories (2 déc. 2026)
+import { categorieDepuisTexte, categoriesDuPartenaire, lireAccueil } from "../src/pricing/accueilV2.js";
+import { sectionsPermises } from "../src/pricing/pagesPro.js";
+section("Boutiques et pages pro");
+test("une boutique de mode rangée dans Autres va dans Mode & Boutiques", () => egal(categoriesDuPartenaire(lireAccueil(null), { type: "pro", cle: "p:m", nom: "Mode & Tendances 26", metier: "Boutique", recherche: "Mode & Tendances 26 vêtements femme", ancienne: "autres" })[0], "mode"));
+test("un coiffeur reste en Beauté", () => egal(categoriesDuPartenaire(lireAccueil(null), { type: "pro", cle: "p:c", nom: "Salon", metier: "Coiffeuse", recherche: "Salon coiffeuse", ancienne: "beaute" })[0], "beaute"));
+test("mots reconnus", () => { egal(categorieDepuisTexte("Plombier"), "travaux"); egal(categorieDepuisTexte("Garage auto"), "automobile"); egal(categorieDepuisTexte("Xyz"), ""); });
+test("Business + Catalogue ouvre « Commander »", () => { vrai(sectionsPermises("business", ["catalogue"]).includes("commander")); vrai(!sectionsPermises("vitrine").includes("commander")); });

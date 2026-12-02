@@ -848,7 +848,8 @@ export default function App() {
         </button>
         {/* 20 nov. 2026 : liens « Devenir partenaire » en bas de page (Réglages -> Pages du site) */}
         {[["restoPartenaire", "Restaurants : devenez partenaire livraison", "#/restaurant-partenaire"], ["coursierPartenaire", "Devenir coursier partenaire de Rebecca Services", "#/partenaire"], ["pros", "Professionnels partenaires (annuaire)", "#/pros"], ["proInscription", "Vous êtes professionnel ? Rejoignez l'annuaire", "#/pro"]]
-          .filter(([id]) => pages.reglage(id).ou === "pied" && pages.etat(id) === "ouverte")
+          // 2 déc. 2026 : sur le nouvel accueil, ces liens sont déjà dans la page (pas de doublon en bas)
+          .filter(([id]) => !(modeNouveau && ecran.nom === "accueil") && pages.reglage(id).ou === "pied" && pages.etat(id) === "ouverte")
           .map(([id, texte, lien]) => <span key={id}><br /><a className="lien" href={lien}>{texte}</a></span>)}
       </footer>
       <BoutonsFlottants />

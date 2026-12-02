@@ -43,6 +43,20 @@ function Zoom({ photos, depart, onFermer }) {
   );
 }
 
+// 2 déc. 2026 (Mode & Tendances 26 : titre presque invisible sur fond blanc) : contraste garanti du texte
+const lum = (hex) => {
+  const m = /^#?([0-9a-f]{6})$/i.exec(String(hex || "").trim());
+  if (!m) return null;
+  const [r, g, b] = [0, 2, 4].map((i) => parseInt(m[1].slice(i, i + 2), 16) / 255).map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+};
+const contraste = (a, b) => { const x = lum(a), y = lum(b); if (x == null || y == null) return 21; return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
+// La couleur voulue si elle se lit bien sur le fond, sinon la plus lisible des couleurs de la page, sinon noir ou blanc
+export function lisible(voulue, fond, autres = []) {
+  if (contraste(voulue, fond) >= 3) return voulue;
+  const meilleure = [...autres, "#1a1a1a", "#ffffff"].filter(Boolean).sort((a, b) => contraste(b, fond) - contraste(a, fond))[0];
+  return meilleure;
+}
 const paragraphes = (t) => String(t || "").split(/\n{2,}|\n/).filter((x) => x.trim()).map((x, i) => <p key={i}>{x}</p>);
 
 export default function PageProVue({ page, largeur = 0, apercu = false }) {
@@ -80,7 +94,9 @@ export default function PageProVue({ page, largeur = 0, apercu = false }) {
     ...(p.autresLiens || []).map((x) => ({ l: x.titre, u: x.url })),
   ].filter(Boolean);
   const style = useMemo(() => ({
-    "--pv-fond": c.fond, "--pv-surface": c.surface, "--pv-texte": c.texte, "--pv-doux": c.doux, "--pv-accent": c.accent, "--pv-accent2": c.accent2,
+    "--pv-fond": c.fond, "--pv-surface": c.surface, "--pv-texte": lisible(c.texte, c.fond, [c.accent]), "--pv-doux": lisible(c.doux, c.fond, [c.texte]), "--pv-accent": c.accent, "--pv-accent2": c.accent2,
+    // titre dans le bandeau de couleur (modèle « bandeau ») et liens lisibles sur le fond
+    "--pv-sur-accent": lisible(c.fond, c.accent, [c.texte]), "--pv-lien": lisible(c.accent, c.fond, [c.accent2, c.texte]),
     "--pv-titre": titre.famille, "--pv-police": texte.famille,
   }), [c.fond, c.surface, c.texte, c.doux, c.accent, c.accent2, titre.famille, texte.famille]);
   const [ecran, setEcran] = useState(() => (typeof window !== "undefined" ? window.innerWidth : 1000));
@@ -108,6 +124,12 @@ export default function PageProVue({ page, largeur = 0, apercu = false }) {
         </div>
         <p className="pv-note">Vous commandez et payez votre repas directement au restaurant. La livraison peut être assurée par Rebecca Services selon le restaurant.</p>
         {panier && <div className="pv-panier"><Panier r={{ nom: p.nom, whatsapp: p.whatsapp || p.telephone }} carte={carte} onFermer={() => setPanier(false)} /></div>}
+      </div>
+    ) : !resto && wa && (p.produits || []).length ? (
+      // 2 déc. 2026 : boutique (module Catalogue et commandes) : la section « Commander » n'est plus grisée
+      <div>
+        <p>Choisissez vos articles ci-dessus, puis envoyez votre commande sur WhatsApp : {p.nom} vous confirme la disponibilité, le prix et la livraison.</p>
+        <div className="pv-actions">{boutonWa("Commander sur WhatsApp", `Bonjour ${p.nom}, je souhaite commander (vu sur votre page) : `)}</div>
       </div>
     ) : null,
     menu: resto && (p.menuPdf || ficheMenu.pages.length) ? (

@@ -14,7 +14,7 @@
 // Plus tard, avec les regles v37 : inscription en ligne (prosCandidatures), demandes et statistiques.
 
 import { NOMS_HE_DEFAUT } from "./prosTextes.js";
-import { MOTS_RS, correspondDirect, correspond as correspondRecherche, prestationDeFiche, separerVille, trierAvecPriorite, villeCouverte } from "./recherche.js";
+import { MOTS_RS, categorieAnnuaireDepuisTexte, correspondDirect, correspond as correspondRecherche, prestationDeFiche, separerVille, trierAvecPriorite, villeCouverte } from "./recherche.js";
 
 export const FORMULES_PRO = [
   { v: "referencement", l: "Référencement", detail: "Fiche standard dans l'annuaire (gratuit au lancement)" },
@@ -38,8 +38,12 @@ export const CATEGORIES_DEFAUT = [
   { id: "cours", nom: "Cours et soutien scolaire", icone: "📚", visible: true },
   { id: "sante", nom: "Santé et accompagnement", icone: "🩺", visible: true },
   { id: "garde", nom: "Garde d'enfants", icone: "🧸", visible: false, sensible: true },
+  // 3 déc. 2026 (Rebecca : « une vraie catégorie Mode & Boutiques dans l'annuaire complet »)
+  { id: "mode", nom: "Mode et boutiques", icone: "👗", visible: true },
   { id: "autres", nom: "Autres métiers", icone: "✨", visible: true },
 ];
+// Catégories ajoutées après coup : présentes même si la liste enregistrée par Rebecca est plus ancienne (placées avant « Autres »)
+const CATEGORIES_GARANTIES = ["mode"];
 
 const txt = (x, n) => String(x == null ? "" : x).trim().slice(0, n);
 const idOk = (x) => typeof x === "string" && /^[a-z0-9_-]{2,40}$/.test(x);
@@ -61,10 +65,17 @@ export function lireCategories(json) {
   }
   if (!Array.isArray(l) || !l.length) return CATEGORIES_DEFAUT.map((c) => ({ ...c, nomHe: NOMS_HE_DEFAUT[c.id] || "" }));
   const vus = new Set();
-  return l
+  const liste = l
     .filter((c) => c && idOk(c.id) && !vus.has(c.id) && vus.add(c.id))
     .slice(0, 40)
     .map((c) => ({ id: c.id, nom: txt(c.nom, 60) || c.id, nomHe: txt(c.nomHe, 60) || NOMS_HE_DEFAUT[c.id] || "", icone: txt(c.icone, 4) || "✨", visible: c.visible !== false, sensible: c.sensible === true }));
+  for (const id of CATEGORIES_GARANTIES) {
+    if (liste.some((c) => c.id === id)) continue;
+    const c = CATEGORIES_DEFAUT.find((x) => x.id === id);
+    const iAutres = liste.findIndex((x) => x.id === "autres");
+    liste.splice(iAutres < 0 ? liste.length : iAutres, 0, { ...c, nomHe: NOMS_HE_DEFAUT[id] || "", sensible: false });
+  }
+  return liste;
 }
 export const categoriesVisibles = (cats) => (cats || []).filter((c) => c.visible);
 export const nomCategorie = (cats, id) => ((cats || []).find((c) => c.id === id) || { nom: "Autres métiers" }).nom;
@@ -352,10 +363,14 @@ export function fichePublique(dossier, categories, aujourdhui) {
   const d = normaliserDossier(dossier);
   const cat = (categories || []).find((c) => c.id === d.categorie);
   if (d.demo || d.statut !== "accepte" || !d.actif || !cat || !cat.visible) return null;
+  // 3 déc. 2026 : un pro rangé dans « Autres métiers » va dans la catégorie que décrivent son métier et sa présentation
+  // (ex. Mode & Tendances 26 → Mode et boutiques). Rebecca peut toujours choisir une autre catégorie dans la fiche.
+  const auto = d.categorie === "autres" && !d.activiteRS ? categorieAnnuaireDepuisTexte(`${d.nomCommercial} ${d.metier} ${d.prestations} ${d.description}`) : "";
+  const catAuto = auto && (categories || []).find((c) => c.id === auto && c.visible);
   return {
     id: d.id,
     nomCommercial: d.nomCommercial,
-    categorie: d.categorie,
+    categorie: catAuto ? auto : d.categorie,
     metier: d.metier,
     description: d.description,
     prestations: d.prestations,

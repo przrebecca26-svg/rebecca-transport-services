@@ -71,3 +71,11 @@ test("une boutique de mode rangée dans Autres va dans Mode & Boutiques", () => 
 test("un coiffeur reste en Beauté", () => egal(categoriesDuPartenaire(lireAccueil(null), { type: "pro", cle: "p:c", nom: "Salon", metier: "Coiffeuse", recherche: "Salon coiffeuse", ancienne: "beaute" })[0], "beaute"));
 test("mots reconnus", () => { egal(categorieDepuisTexte("Plombier"), "travaux"); egal(categorieDepuisTexte("Garage auto"), "automobile"); egal(categorieDepuisTexte("Xyz"), ""); });
 test("Business + Catalogue ouvre « Commander »", () => { vrai(sectionsPermises("business", ["catalogue"]).includes("commander")); vrai(!sectionsPermises("vitrine").includes("commander")); });
+
+// ANNUAIRE COMPLET : catégorie Mode et boutiques (3 déc. 2026)
+import { fichePublique as fp, lireCategories } from "../src/pricing/pros.js";
+section("Annuaire complet : Mode et boutiques");
+const catsA = lireCategories(JSON.stringify([{ id: "beaute", nom: "Beauté" }, { id: "autres", nom: "Autres métiers" }]));
+test("la catégorie Mode et boutiques est ajoutée avant Autres", () => egal(catsA.map((c) => c.id), ["beaute", "mode", "autres"]));
+test("Mode & Tendances 26 rangée dans Autres → Mode et boutiques", () => egal(fp({ id: "m", nomCommercial: "Mode & Tendances 26", metier: "Boutique de vêtements", statut: "accepte", actif: true, categorie: "autres" }, catsA, "2026-12-03").categorie, "mode"));
+test("Boutique Epoxy (activité RS) ne bouge pas", () => egal(fp({ id: "e", nomCommercial: "Boutique Epoxy", metier: "Créations en résine", statut: "accepte", actif: true, categorie: "autres", activiteRS: true }, catsA, "2026-12-03").categorie, "autres"));

@@ -10,7 +10,7 @@ const base = () => P.normaliserDossier({ id: "p1", nomCommercial: "Ongles de Lou
 test("catégories : garde d'enfants cachée par défaut, lecture tolérante", () => {
   vrai(!P.categoriesVisibles(CATS).some((c) => c.id === "garde"));
   egal(P.lireCategories("pas du json").length, CATS.length);
-  egal(P.lireCategories(JSON.stringify([{ id: "x1", nom: "Test" }, { id: "x1", nom: "doublon" }, { id: "MAUVAIS ID" }])).map((c) => c.id), ["x1"]);
+  egal(P.lireCategories(JSON.stringify([{ id: "x1", nom: "Test" }, { id: "x1", nom: "doublon" }, { id: "MAUVAIS ID" }])).map((c) => c.id), ["x1", "mode"]); // 3 déc. 2026 : « Mode et boutiques » toujours présente
 });
 
 test("statuts : pas de saut interdit, motif obligatoire pour refuser ou suspendre, journal", () => {

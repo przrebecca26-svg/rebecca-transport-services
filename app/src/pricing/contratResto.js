@@ -24,8 +24,13 @@ const entier = (x, d, max = 1000) => {
   const n = Math.round(Number(x));
   return Number.isFinite(n) && n >= 0 && n <= max ? n : d;
 };
+// 3 déc. 2026 (Rebecca : « on valide la grille du 25 novembre ») : un réglage enregistré AVANT la refonte du 25 nov.
+// (ex. 20 nov. : A 40/50, B 35/45, +25) est périmé ; la grille validée s'applique. Un réglage enregistré après compte.
+export const REFONTE_RESTOS_MS = Date.UTC(2026, 10, 25, 22, 0); // 26 nov. 2026, 0 h, heure d'Israël
+const msDe = (x) => (!x ? 0 : typeof x.toMillis === "function" ? x.toMillis() : typeof x.seconds === "number" ? x.seconds * 1000 : Date.parse(x) || 0);
 export function tarifsStandard(reglage) {
-  const r = reglage && typeof reglage === "object" ? reglage : {};
+  const brut = reglage && typeof reglage === "object" ? reglage : {};
+  const r = brut.majLe && msDe(brut.majLe) < REFONTE_RESTOS_MS ? {} : brut;
   const lire = (k) => {
     const s = r[k] && typeof r[k] === "object" ? r[k] : {};
     const d = TARIFS_STANDARD[k];

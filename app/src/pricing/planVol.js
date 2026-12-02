@@ -74,8 +74,7 @@ export function volDuJour(lignes, texteNumero, date, direction) {
 //     maisonAeroport (maison <-> aéroport). Les heures de pointe sont ajoutées selon l'heure.
 // -> { partir, prise, depose, retour, avance, ecart, alerte, conseil } (heures « HH:MM ») ou null
 export function planTacheVol(v, d, t = TARIFS) {
-  const h = enMin(v && v.heure);
-  if (h == null || !d) return null;
+  if (!v || !d) return null;
   const route = (min, heure) => {
     const n = Number(min);
     if (!Number.isFinite(n) || n < 0) return null;
@@ -83,6 +82,16 @@ export function planTacheVol(v, d, t = TARIFS) {
     const r = dureeSelonHeure(n, v.date, heure, t);
     return r ? r.minutes : null;
   };
+  // 2 déc. 2026 (Rebecca : « je pars à 5h pour être de retour à 7h ») : si je donne l'heure où je PARS de la maison
+  // (et pas l'heure où je la prends), l'heure de prise se calcule avec le temps de route
+  let h = enMin(v.heure);
+  const depart = enMin(v.partir);
+  if (h == null && depart != null) {
+    const r = route(v.sens === "vers" ? d.maisonAdresse : d.maisonAeroport, v.partir);
+    if (r == null) return null;
+    h = depart + r;
+  }
+  if (h == null) return null;
   const { avance, apres } = reglagesVol(t);
   const vol = enMin(v.heureVol);
   if (v.sens === "vers") {

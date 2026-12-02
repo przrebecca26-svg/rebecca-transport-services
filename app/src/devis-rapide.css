@@ -107,3 +107,19 @@
 
 /* 20 nov. 2026 : boutons Ouvrir / Supprimer du détail des chiffres lisibles (fond transparent comme les autres) */
 .theme-sombre .tdb-detail-boutons .rp-waze { background: transparent; cursor: pointer; }
+
+/* Étude de prix interne (2 déc. 2026) */
+.ep-tete { display: flex; align-items: center; justify-content: space-between; width: 100%; background: none; border: 0; padding: 0; color: inherit; cursor: pointer; text-align: left; }
+.ep-tete h2 { margin: 0; }
+.ep-chiffres { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 10px 0; }
+.ep-chiffres div { padding: 8px 10px; border-radius: 10px; background: rgba(255, 255, 255, 0.04); }
+.ep-chiffres small, .ep-niveaux small { display: block; opacity: 0.75; font-size: 12px; }
+.ep-niveaux { width: 100%; border-collapse: collapse; margin: 8px 0; font-size: 14px; }
+.ep-niveaux th, .ep-niveaux td { text-align: left; padding: 7px 4px; border-bottom: 1px solid rgba(201, 150, 122, 0.2); vertical-align: top; }
+.ep-prendre { padding: 5px 9px; border-radius: 999px; border: 1px solid #c9967a; background: none; color: inherit; font-weight: 700; cursor: pointer; white-space: nowrap; }
+.ep-champ { display: flex; flex-direction: column; gap: 4px; font-size: 13px; }
+.ep-manuel { margin-top: 8px; }
+.ep-grille { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 8px; }
+.ep-ligne { margin: 6px 0; }
+.ep-plus summary { cursor: pointer; margin-top: 8px; }
+.dr-km-manuel { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }

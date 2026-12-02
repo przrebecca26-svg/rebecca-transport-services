@@ -1,4 +1,5 @@
 import RentabiliteDetail from "./components/RentabiliteDetail.jsx";
+import EtudePrix from "./components/EtudePrix.jsx";
 import { useEffect, useMemo, useState } from "react";
 import { collection, doc, onSnapshot } from "firebase/firestore";
 import { alerteMinimum, minimumDuReglage } from "./pricing/finCourse.js";
@@ -44,6 +45,9 @@ function Formulaire({ service, retour, aller, course = null, onEnregistrer = nul
   const prixCourse = course ? (typeof course.prixFinal === "number" ? course.prixFinal : typeof course.prixEstime === "number" ? course.prixEstime : null) : null;
   const [prixConvenu, setPrixConvenu] = useState(prixCourse != null ? String(prixCourse) : "");
   const [msgModif, setMsgModif] = useState("");
+  // 2 déc. 2026 : prix choisi par Rebecca dans l'étude de prix (remplace « sur devis » dans le message) et distance saisie à la main
+  const [prixManuel, setPrixManuel] = useState("");
+  const [kmManuel, setKmManuel] = useState({ km: "", minutes: "" });
   const [ajout, setAjout] = useState(false);
   const [demandes, setDemandes] = useState([]);
   const reglages = useFermetures();
@@ -103,7 +107,11 @@ function Formulaire({ service, retour, aller, course = null, onEnregistrer = nul
     return appliquerLivraisonPartenaire(brut.r, brut.dem, { dossier: dossierPro, params: paramsPart, aujourdhui: aujourdhuiIsrael(), exception, prixAmi: !!(course && course.prixAmi) });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [brut, dossierPro, paramsPart, exception]);
-  const resultat = part.resultat;
+  const pm = Number(String(prixManuel).replace(",", "."));
+  const pmOk = String(prixManuel).trim() !== "" && Number.isFinite(pm) && pm > 0 && pm <= 20000;
+  const resultat = part.resultat && pmOk && !part.resultat.bloque
+    ? { ...part.resultat, ok: true, devis: false, total: Math.round(pm), lignes: [{ libelle: "Prix proposé", montant: Math.round(pm), base: true }], aConfirmer: [], details: { ...(part.resultat.details || {}), prixManuel: true } }
+    : part.resultat;
   const infoPart = part.info;
 
   const calcule = resultat && resultat.ok && !resultat.bloque;
@@ -163,6 +171,22 @@ function Formulaire({ service, retour, aller, course = null, onEnregistrer = nul
         <Devis resultat={resultat} trajet={trajet} pretPourCalcul={pret} manque={manque} quand={{ date: v.date, heure: v.heure }} />
       </div>
 
+      {trajet && trajet.statut === "erreur" && (
+        <section className="tdb-bloc">
+          <h2>📏 Distance à la main</h2>
+          <p className="tdb-note">L'itinéraire n'a pas pu être calculé. Indique la distance et la durée (Waze ou Google Maps) : le prix et l'étude se calculent quand même.</p>
+          <div className="dr-km-manuel">
+            <label className="ep-champ"><span>Distance (km)</span><input inputMode="decimal" value={kmManuel.km} onChange={(e) => setKmManuel({ ...kmManuel, km: e.target.value })} /></label>
+            <label className="ep-champ"><span>Durée (min)</span><input inputMode="numeric" value={kmManuel.minutes} onChange={(e) => setKmManuel({ ...kmManuel, minutes: e.target.value })} /></label>
+          </div>
+          <button className="tdb-bouton" onClick={() => { const km = Number(String(kmManuel.km).replace(",", ".")); const minutes = Number(kmManuel.minutes) || Math.round((km / 50) * 60); if (km > 0) setTrajet({ statut: "ok", km, minutes, manuel: true }); }}>Calculer avec cette distance</button>
+        </section>
+      )}
+      {distanceOk && part.resultat && !part.resultat.bloque && (
+        <EtudePrix service={service} trajet={trajet} allerRetour={v.typeTrajet === "ar"} longueDistance={!!(part.resultat.devis || (part.resultat.details && part.resultat.details.longueDistance) || trajet.km > 50)}
+          prixCalcule={part.resultat.ok && !part.resultat.devis ? part.resultat.total : (part.resultat.details && part.resultat.details.estimation) || null}
+          prixManuel={prixManuel} onPrixManuel={setPrixManuel} />
+      )}
       {service === "aeroport" && <PlanVol v={v} trajet={trajet} onChange={changer} />}
       {depuisCalendrier && calcule && (
         <section className="tdb-bloc">

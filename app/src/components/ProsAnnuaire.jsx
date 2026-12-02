@@ -108,7 +108,7 @@ function Fiche({ f, categories, ouverte, onOuvrir, apercu, t, langue }) {
   return (
     <article className={"pp-bloc" + (f.activiteRS ? " pp-fiche-rs" : "")} style={{ padding: 12 }}>
       <button type="button" onClick={onOuvrir} style={{ all: "unset", cursor: "pointer", display: "flex", gap: 12, alignItems: "center", width: "100%" }} aria-expanded={ouverte}>
-        {img.logo || (f.activiteRS && LOGOS_RS[prestationDeFiche(f)]) ? <img src={img.logo || LOGOS_RS[prestationDeFiche(f)]} alt="" style={{ width: 64, height: 64, objectFit: "cover", borderRadius: f.activiteRS ? "50%" : 12 }} /> : <span style={{ fontSize: 40 }}>{(categories.find((c) => c.id === f.categorie) || {}).icone || "✨"}</span>}
+        {(f.activiteRS && LOGOS_RS[prestationDeFiche(f)]) || img.logo ? <img src={(f.activiteRS && LOGOS_RS[prestationDeFiche(f)]) || img.logo} alt="" style={{ width: 64, height: 64, objectFit: "cover", borderRadius: f.activiteRS ? "50%" : 12 }} /> : <span style={{ fontSize: 40 }}>{(categories.find((c) => c.id === f.categorie) || {}).icone || "✨"}</span>}
         <span style={{ flex: 1 }}>
           <strong style={{ fontSize: "1.1em" }}><bdi>{f.nomCommercial}</bdi></strong>
           {f.verifie && <span title={t.verifieTitre} style={{ marginInlineStart: 6 }}>{t.verifie}</span>}

@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import {
-  FORMULES_PRO, LANGUES, LIBELLES_ETAT_JUSTIF, STATUTS_PRO, TYPES_JUSTIF, ajouterJournal, alertesJustificatifs, changerStatut, dossierVide,
+  FORMULES_PRO, LANGUES, LIBELLES_ETAT_JUSTIF, STATUTS_PRO, TYPES_JUSTIF, ajouterJournal, alertesJustificatifs, changerStatut, dossierVide, raisonHorsAnnuaire,
   erreursDossier, etatJustif, fichePublique, importerCandidature, formuleAvecPage, justificatifsDemandes, libelleFormule, libelleStatutPro, manquePourBadge,
   nomCategorie, normaliserDossier, nouvelIdPro, statutsPossibles, annuairePublic, etatAbonnement, lireAbonnement, livraisonsDuPro, encaisseDe,
   tableauReseau, nouveauCodeInvitation, lienEspacePro, messageInvitationPro, formuleAvecAgenda, activitesRSManquantes } from "./pricing/pros.js";
@@ -434,6 +434,19 @@ function CandidaturesEnLigne({ dossiers, categories, onOuvrir }) {
   const [info, setInfo] = useState("");
   if (erreur) return <p className="tb-note">Inscriptions en ligne : pas encore ouvertes (règles Firebase v37 à publier). En attendant, les inscriptions t'arrivent par WhatsApp : crée le dossier avec « + Ajouter un professionnel ».</p>;
   if (!liste || !liste.length) return null;
+  // 2 déc. 2026 : « Accepter et publier » en un geste (nom, téléphone et activité visibles tout de suite)
+  const publierDirect = async (c) => {
+    try {
+      const d0 = importerCandidature(c.dossier);
+      const r = changerStatut({ ...d0, statut: "en_examen" }, "accepte");
+      const d = r.dossier || d0;
+      await enregistrerDossiers([d, ...dossiers], categories);
+      await supprimerCandidature(c.cle);
+      setInfo(`✓ ${d.nomCommercial} est dans l'annuaire${raisonHorsAnnuaire(d, categories) ? ` — attention : ${raisonHorsAnnuaire(d, categories)}` : ""}.`);
+    } catch {
+      setInfo("Publication impossible.");
+    }
+  };
   const importer = async (c) => {
     try {
       const d = importerCandidature(c.dossier);
@@ -450,7 +463,8 @@ function CandidaturesEnLigne({ dossiers, categories, onOuvrir }) {
       {liste.map((c) => (
         <div key={c.cle} className="tb-actions" style={{ alignItems: "center" }}>
           <span style={{ flex: 1 }}><b>{c.dossier.nomCommercial}</b> · {nomCategorie(categories, c.dossier.categorie)} · {c.dossier.villes}</span>
-          <button type="button" className="pp-bouton" onClick={() => importer(c)}>Examiner</button>
+          <button type="button" className="pp-bouton" onClick={() => publierDirect(c)}>✓ Accepter et publier</button>
+          <button type="button" className="bouton-secondaire" onClick={() => importer(c)}>Examiner</button>
         </div>
       ))}
       {info && <p className="erreur">{info}</p>}
@@ -640,12 +654,13 @@ export default function ProsAdmin() {
             {!liste.length && <p className="tb-note">Aucun professionnel pour l'instant.</p>}
             {liste.map((d) => {
               const pub = fichePublique(d, categories, auj);
+              const pourquoi = pub ? "" : raisonHorsAnnuaire(d, categories);
               const st = stats[d.id] || {};
               return (
                 <button key={d.id} type="button" className="bouton-secondaire" style={{ display: "block", width: "100%", textAlign: "left", margin: "6px 0" }} onClick={() => setOuvert(d)}>
                   <b>{d.nomCommercial}</b>{d.demo ? " 🧪 démo" : ""}{pub && pub.verifie ? " ✅" : ""}
                   <br />
-                  <small>{nomCategorie(categories, d.categorie)} · {d.villes} · {libelleStatutPro(d.statut)} · {libelleFormule(d.formule)}{pub ? " · 🌐 dans l'annuaire" : ""}{st.visites ? ` · 👁 ${st.visites}` : ""}{st.whatsapp ? ` · 💬 ${st.whatsapp}` : ""}</small>
+                  <small>{nomCategorie(categories, d.categorie)} · {d.villes} · {libelleStatutPro(d.statut)} · {libelleFormule(d.formule)}{pub ? " · 🌐 dans l'annuaire" : ` · ⛔ pas dans l'annuaire (${pourquoi})`}{st.visites ? ` · 👁 ${st.visites}` : ""}{st.whatsapp ? ` · 💬 ${st.whatsapp}` : ""}</small>
                 </button>
               );
             })}

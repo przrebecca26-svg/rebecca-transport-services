@@ -18,6 +18,7 @@ import { TARIFS } from "./config.js";
 import { routeSelonHeure } from "./circulation.js";
 import { ajouterJours, vacancesDuJour } from "./calendrier.js";
 import { JOURS, finDuMois, nomEnfant, ecoleDe, heureDuJour } from "./ramassagePlanning.js";
+import { TERMINAUX } from "./navigation.js";
 import { detecterZone } from "./engine.js";
 
 export { JOURS };
@@ -1068,8 +1069,10 @@ export function etapesVol(x) {
   if (!v) return [];
   const qui = x.pour ? ` ${x.pour}` : "";
   const vol = `${v.numero ? "vol " + v.numero : "vol"}${v.heureVol ? (v.sens === "vers" ? " · décolle " : " · atterrit ") + v.heureVol.replace(":", "h") : ""}${v.terminal ? " · T" + v.terminal : ""}`;
-  // Terminal 1 (vols low cost) n'est pas au même endroit que le Terminal 3 : Waze va au bon terminal
-  const aeroport = v.terminal === "1" ? { label: "Aéroport Ben Gourion · Terminal 1", lat: 32.0004, lon: 34.8706 } : { label: "Aéroport Ben Gourion · Terminal 3", lat: AEROPORT_BEN_GOURION.lat, lon: AEROPORT_BEN_GOURION.lon };
+  // Terminal 1 (vols low cost, Eilat) n'est pas au même endroit que le Terminal 3 : Waze va au bon terminal.
+  // 2 déc. 2026 (Rebecca, 1er déc. 21h43, devant le T1 : « l'adresse n'est pas correcte ») : l'ancien point du T1
+  // était en réalité celui du Terminal 3 (gare) ; points corrigés (Wikivoyage) : T1 31.9951/34.8958, T3 32.0009/34.8711
+  const aeroport = TERMINAUX[v.terminal === "1" ? "1" : "3"];
   const chezElle = v.sens === "vers" ? x.prise || null : x.lieu || null;
   const etape = (heure, texte, adresse, cle, duree = 5) => ({ min: enMin(heure), heure: hm(enMin(heure)), jusqua: hm(enMin(heure) + duree), texte, adresse, cle: cle + "@" + x.id });
   const sortie = [etape(v.partir, `🚗 Partir de la maison${v.sens === "vers" ? " (prendre" + qui + ")" : " pour l'aéroport"}`, null, "partir")];

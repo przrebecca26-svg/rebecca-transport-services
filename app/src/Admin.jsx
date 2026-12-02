@@ -155,7 +155,7 @@ const RUBRIQUES = [
   { id: "statistiques", label: "Statistiques", section: "argent" },
   { id: "rapports", label: "Rapports et exports", section: "argent" },
   { id: "equipe", label: "Équipe", section: "reglages" },
-  { id: "nouvel-accueil", label: "Nouvel accueil (caché)", adminOnly: true, section: "reglages" }, // 27 nov. 2026 : lot P1
+  { id: "nouvel-accueil", label: "Accueil du site", adminOnly: true, section: "reglages" }, // 27 nov. 2026 : lot P1
   { id: "reglages", label: "Réglages", section: "reglages" },
 ];
 // Anciens noms d'onglets (liens internes et memoire de la session)

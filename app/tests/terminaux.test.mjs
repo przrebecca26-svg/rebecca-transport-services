@@ -85,3 +85,10 @@ import { normaliserDossier as nd2, fichePublique as fp2, lireCategories as lc2 }
 section("Inscription : ce qui intéresse le pro");
 test("les intérêts sont gardés et filtrés", () => egal(nd2({ interets: ["vitrine", "agenda", "pirate"] }).interets, ["vitrine", "agenda"]));
 test("jamais dans l'annuaire public", () => { const f = fp2({ id: "z", nomCommercial: "Z", statut: "accepte", actif: true, categorie: "beaute", interets: ["vitrine"] }, lc2(null), "2026-12-03"); vrai(!("interets" in f)); });
+
+// RESTAURANTS : grille du 25 novembre validée le 3 décembre
+import { tarifsStandard, TARIFS_STANDARD as TS } from "../src/pricing/contratResto.js";
+section("Restaurants : la grille du 25 novembre s'applique");
+const vieux = { A: { jusqua3: 40, de3a6: 50, enPlus: 25 }, B: { jusqua3: 35, de3a6: 45, enPlus: 25, parHeure: 75 }, majLe: { seconds: Date.UTC(2026, 10, 20, 15) / 1000 } };
+test("réglage du 20 novembre ignoré → 30/40/15 et 25/35/15", () => { const t = tarifsStandard(vieux); egal([t.A.jusqua3, t.A.de3a6, t.A.enPlus, t.B.jusqua3, t.B.de3a6, t.B.enPlus], [TS.A.jusqua3, TS.A.de3a6, TS.A.enPlus, TS.B.jusqua3, TS.B.de3a6, TS.B.enPlus]); }); // (grille du code : 30/40/15 et 25/35/15)
+test("réglage enregistré après la refonte : respecté", () => egal(tarifsStandard({ ...vieux, majLe: { seconds: Date.UTC(2026, 11, 3) / 1000 } }).A.jusqua3, 40));

@@ -20,3 +20,25 @@ test("Google Maps aussi", () => vrai(lienGoogleMaps({ label: "Aéroport T1", lat
 test("terminalDe : T1, terminal 1, טרמינל 1", () => { egal(terminalDe("vol 6H056 · T1"), "1"); egal(terminalDe("Terminal 1"), "1"); egal(terminalDe("טרמינל 1"), "1"); egal(terminalDe("Aéroport"), "3"); egal(terminalDe("Terminal 3"), "3"); });
 test("Airport City n'est pas l'aéroport", () => vrai(lienWazePoint({ label: "Airport City, HaMelacha 5", lat: 31.993, lon: 34.876 }).includes("31.993")));
 test("une adresse à Netanya ne change pas", () => vrai(lienWazePoint({ label: "Herzl 10, Netanya", lat: 32.33, lon: 34.85 }).includes("32.33")));
+
+// ÉTUDE DE PRIX INTERNE (2 déc. 2026) : un prix pour toute distance, jamais « sur devis » seul pour Rebecca
+import { etudierPrix, livraisonProlongee, couleurHeure } from "../src/pricing/etudePrix.js";
+import { calculer } from "../src/pricing/engine.js";
+section("Étude de prix longue distance (interne)");
+const villes = [["Hadera", 30, 30], ["Tel-Aviv", 33, 40], ["Ashdod", 68.6, 55], ["Haïfa", 65, 50], ["Jérusalem", 95, 75], ["Beer Sheva", 150, 110], ["Eilat", 370, 270], ["49,9 km", 49.9, 45], ["50 km", 50, 45], ["50,1 km", 50.1, 45]];
+for (const [v, km, min] of villes) test(`${v} : coût, minimum, 3 niveaux, toujours un prix`, () => {
+  const e = etudierPrix({ km, minutes: min, prixCalcule: livraisonProlongee(km) });
+  vrai(e.cout > 0 && e.minimumRentable > e.cout);
+  vrai(e.niveaux.every((x) => x.prix > 0));
+  vrai(e.niveaux[0].prix >= e.minimumRentable); // express ≥ minimum
+  vrai(e.niveaux[2].prix < e.niveaux[0].prix); // économique < express
+});
+test("50/50,1 km : prolongement continu (pas de saut)", () => { egal(livraisonProlongee(50), null); vrai(livraisonProlongee(50.1) - 200 <= 5); });
+test("aller-retour : 2 trajets roulés avec la cliente (le retour à vide de l'aller simple est le même kilométrage)", () => egal(etudierPrix({ km: 60, minutes: 50, allerRetour: true }).kmTotal, 120));
+test("départ hors Netanya : l'approche augmente le coût", () => vrai(etudierPrix({ km: 60, minutes: 50, kmApproche: 30, minApproche: 30 }).cout > etudierPrix({ km: 60, minutes: 50 }).cout));
+test("prix manuel recalculé et alerte si rouge", () => { const e = etudierPrix({ km: 68.6, minutes: 55, prixManuel: 150 }); egal(e.manuel.couleur, "rouge"); vrai(e.alertes.length > 0); });
+test("couleurs 60/55/40", () => { egal(couleurHeure(61), "vert"); egal(couleurHeure(57), "jaune"); egal(couleurHeure(45), "orange"); egal(couleurHeure(30), "rouge"); });
+test("la cliente voit toujours « sur devis » au-delà de 50 km, avec estimation interne", () => {
+  const r = calculer({ service: "livraison", date: "2026-12-07", heure: "10:00", aller: { km: 68.6, minutes: 55 }, zoneDepart: "netanya", zoneArrivee: null, details: {} });
+  vrai(r.devis === true && r.details.estimation > 200);
+});

@@ -7,6 +7,7 @@ import { dureeSelonHeure } from "./circulation.js";
 import { verifierDisponibilite, periodesTouchees, localVersUtc, ajouterJours as ajouterJoursLocal } from "./calendrier.js";
 import { partagerNote, partEnfant, personnesEnPlus, supplementParPersonne } from "./partage.js";
 import { aujourdhui, calculerRemise, etatCode, libelleActivitePromo, libelleRemise, normaliserCode, promoSapplique } from "./promos.js";
+import { livraisonProlongee } from "./etudePrix.js";
 
 /* ---------- Outils ---------- */
 
@@ -396,7 +397,9 @@ function calculerLivraison(d, t) {
   if (paliers && paliers.length) {
     // 25 nov. 2026 : grille par distance (le palier remplace la formule et le plancher des villes)
     const ip = paliers.findIndex((x) => d.aller.km <= x.kmMax);
-    if (ip < 0) return construire({ lignes: [], devis: true, aConfirmer: ["Livraison longue distance : sur devis."], details: { estimation: base } });
+    // 2 déc. 2026 : la cliente voit toujours « sur devis » (aucun nouveau tarif publié sans accord de Rebecca),
+    // mais Rebecca a une estimation interne (prolongement de la grille) et l'étude de prix dans le Devis rapide
+    if (ip < 0) return construire({ lignes: [], devis: true, aConfirmer: ["Livraison longue distance : sur devis."], details: { estimation: livraisonProlongee(d.aller.km, t), longueDistance: true } });
     base = t.livraison.progressif ? prixProgressif(paliers, ip, d.aller.km, t) : paliers[ip].prix;
     couverts.add(directions.length ? directions[0].i : 0);
   } else if (directions.length) {
@@ -404,7 +407,7 @@ function calculerLivraison(d, t) {
     couverts.add(directions[0].i);
   } else couverts.add(0);
   if (base > t.livraison.plafondAvantDevis) {
-    return construire({ lignes: [], devis: true, aConfirmer: ["Livraison longue distance : sur devis."], details: { estimation: base } });
+    return construire({ lignes: [], devis: true, aConfirmer: ["Livraison longue distance : sur devis."], details: { estimation: base, longueDistance: true } });
   }
 
   const lignes = [{ libelle: directions.length ? `Livraison jusqu'à ${nomZone(directions[0].zone)}` : "Livraison", montant: base, base: true }];

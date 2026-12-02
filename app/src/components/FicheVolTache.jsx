@@ -74,7 +74,7 @@ export default function FicheVolTache({ f, set, date, maison, connues, idBase, o
 
   return (
     <>
-      <p className="tb-note">Le vol est facultatif : remplis seulement ce que tu sais. Il faut juste l'adresse et UNE heure (l'heure où tu la prends, ou l'heure où tu pars de la maison).</p>
+      <p className="tb-note">Le vol est facultatif. Indique l'adresse et l'heure où tu la prends (ou la récupères) : le site te dit à quelle heure partir de la maison et quand tu seras rentrée.</p>
       <div className="ag-champ">Numéro de vol (facultatif)
         <input type="text" maxLength={12} placeholder="LY 316, W6 2811…" value={f.volNumero} onChange={(x) => set("volNumero", x.target.value.toUpperCase())} />
       </div>
@@ -96,7 +96,7 @@ export default function FicheVolTache({ f, set, date, maison, connues, idBase, o
       </div>
       <div className="ag-heures">
         <label className="ag-champ">{vers ? "Je la prends chez elle à" : "Je la récupère à l'aéroport à"} <input type="time" value={f.volMoi} onChange={(x) => set("volMoi", x.target.value)} /></label>
-        <label className="ag-champ">ou je pars de la maison à <input type="time" value={f.volPartir || ""} disabled={!!f.volMoi} onChange={(x) => set("volPartir", x.target.value)} /></label>
+        <label className="ag-champ">ou, si tu préfères, l'heure où je pars <input type="time" value={f.volPartir || ""} disabled={!!f.volMoi} onChange={(x) => set("volPartir", x.target.value)} /></label>
       </div>
       {!vers && f.volHeure && <p className="tb-note">Conseillé : {apres} min après l'atterrissage, pour les bagages ({h(plan ? plan.conseil : "")}).</p>}
 

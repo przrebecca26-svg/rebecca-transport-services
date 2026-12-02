@@ -159,6 +159,8 @@ export function sectionsPermises(formule, modules = []) {
   if (formule === "referencement") return [...SECTIONS_REFERENCEMENT];
   const l = [...SECTIONS_VITRINE];
   if (formule === "packpro" || (formule === "business" && (modules || []).includes("agenda"))) l.splice(4, 0, "reservation");
+  // 2 déc. 2026 (Mode & Tendances 26) : le module « Catalogue et commandes » ouvre la section « Commander »
+  if (formule === "business" && (modules || []).includes("catalogue")) l.splice(3, 0, "commander");
   return l;
 }
 export const photosPermises = (formule) => formule !== "referencement";

@@ -191,6 +191,26 @@ export function partenairesDepuis(fiches = [], restos = []) {
   return [...pros, ...r];
 }
 
+// Mots qui rangent automatiquement un pro « Autres métiers » dans la bonne catégorie (Rebecca peut toujours choisir à la main)
+const MOTS_CATEGORIES = {
+  mode: ["mode", "vetement", "pret a porter", "boutique de vetements", "robe", "chaussure", "bijou", "accessoires de mode", "tendance", "lingerie", "maroquinerie", "perruque", "createur", "createurs", "fashion"],
+  epicerie: ["epicerie", "supermarche", "primeur", "boucherie", "fromagerie", "cave a vin"],
+  "services-pro": ["comptab", "traduct", "informatique", "photographe", "impression", "marketing", "administratif", "assurance", "avocat", "graphiste"],
+  automobile: ["garage", "mecanique", "lavage auto", "pneu", "auto ecole", "carrosserie"],
+  maison: ["menage", "nettoyage", "repassage", "jardin", "decoration interieure"],
+  travaux: ["plomb", "electric", "serrur", "peintre", "climatisation", "renovation", "bricolage"],
+  formation: ["cours", "soutien scolaire", "professeur", "formation", "langue"],
+  evenementiel: ["evenement", "dj", "animation", "location de materiel", "mariage"],
+  famille: ["garde d enfants", "baby", "nounou", "puericulture"],
+  sante: ["coach", "sport", "dieteti", "naturopath", "kine", "osteo"],
+  beaute: ["coiff", "ongle", "esthetic", "maquill", "epilation", "cils", "massage"],
+  restaurants: ["traiteur", "patisser", "boulanger", "restaurant", "sushi"],
+};
+export function categorieDepuisTexte(texte) {
+  const t = ` ${sansAccents(texte).replace(/[^a-z0-9 ]/g, " ")} `;
+  for (const [cat, mots] of Object.entries(MOTS_CATEGORIES)) if (mots.some((m) => t.includes(` ${m}`))) return cat;
+  return "";
+}
 // Catégories par défaut de mes activités (Rebecca peut les changer dans l'admin, onglet « Partenaires »)
 const CATS_RS = { nails: ["beaute"], hair: ["beaute"], regenx: ["beaute"], slim: ["beaute", "sante"], digital: ["services-pro"], epoxy: ["autres"] };
 // Catégories d'un partenaire : choix de Rebecca (classement) sinon rangement automatique (ancien métier, restaurant)
@@ -198,7 +218,14 @@ export function categoriesDuPartenaire(config, p) {
   const choix = config.classement[p.cle];
   if (choix && choix.cats.length) return choix.cats;
   if (p.type === "rs" && CATS_RS[p.prestation]) return CATS_RS[p.prestation].filter((id) => config.categories.some((c) => c.id === id));
-  return config.categories.filter((c) => (p.type === "resto" ? c.restos : c.anciens.includes(p.ancienne))).map((c) => c.id).slice(0, 1);
+  const parAncien = config.categories.filter((c) => (p.type === "resto" ? c.restos : c.anciens.includes(p.ancienne))).map((c) => c.id).slice(0, 1);
+  // 2 déc. 2026 (Rebecca : « Mode & Tendances est dans Autres alors que c'est une boutique de mode ») : un pro rangé dans
+  // « Autres métiers » (ou sans métier) va automatiquement dans la catégorie que décrivent son métier et sa présentation
+  if (p.type !== "resto" && (!parAncien.length || parAncien[0] === "autres")) {
+    const auto = categorieDepuisTexte(`${p.nom} ${p.metier} ${p.recherche}`);
+    if (auto && config.categories.some((c) => c.id === auto && c.visible !== false)) return [auto];
+  }
+  return parAncien;
 }
 // Spécialités : choix de Rebecca, sinon celles qui apparaissent dans son métier ou ses prestations
 export function specialitesDuPartenaire(config, p, categorie) {

@@ -48,3 +48,7 @@
 .pg-apercu-barre button { flex: none; margin-top: 0 !important; padding: 9px 14px !important; font-size: 14px !important; }
 .pg-apercu-zone { flex: 1; overflow: auto; padding: 0 6px 90px; -webkit-overflow-scrolling: touch; }
 .pg-apercu-cadre { background: #fff; border-radius: 14px; overflow: hidden; box-shadow: 0 0 0 1px #3a3034; }
+
+/* 2 déc. 2026 : « Retour à l'édition » à gauche (ne chevauche plus le WhatsApp du pro) ; onglets sur deux lignes au téléphone */
+.pg-apercu-retour { left: 12px; transform: none; }
+@media (max-width: 600px) { .pg-onglets { flex-wrap: wrap; overflow-x: visible; } .pg-onglets button { padding: 8px 11px; font-size: 13px; } }

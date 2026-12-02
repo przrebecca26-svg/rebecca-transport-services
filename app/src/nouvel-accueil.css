@@ -204,3 +204,55 @@
 .na-part.rs { background: linear-gradient(135deg, #0c0a0b 0%, #22171b 100%); border: 1.5px solid #d9a38f; box-shadow: 0 0 0 1px rgba(241, 174, 183, 0.12), 0 8px 26px rgba(185, 120, 112, 0.18); }
 .na-part.rs .na-part-logo { border-radius: 50%; background: #000; box-shadow: 0 0 0 1px rgba(241, 174, 183, 0.55); }
 .na-etiq-avant { color: #f3d9a4; border-color: rgba(243, 217, 164, 0.55); background: rgba(243, 217, 164, 0.08); }
+
+/* ===== 2 déc. 2026 : corrections iPhone (Rebecca) et mise en ligne ===== */
+/* Espaces sûrs : l'en-tête reste sous la barre d'état de l'iPhone (appli installée) et ne laisse rien passer dessous */
+.appli.na-mode { padding-top: 0 !important; padding-bottom: calc(76px + env(safe-area-inset-bottom)); }
+.na { padding-bottom: 8px; }
+.na-entete { position: sticky; top: 0; z-index: 950; margin: 0 -16px; padding: calc(10px + env(safe-area-inset-top)) 16px 8px; background: rgba(8, 7, 9, 0.96); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border-bottom: 1px solid rgba(185, 120, 112, 0.18); }
+.na-marque { min-width: 0; }
+.na-marque span { min-width: 0; }
+.na-marque strong { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.na-entete-actions { display: inline-flex; align-items: center; gap: 6px; flex: none; }
+.na-ic { display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px; border-radius: 50%; border: 1px solid var(--na-bord); color: var(--na-rose) !important; background: var(--na-carte); text-decoration: none; }
+.na-ic-wa { color: #f8f3f1 !important; background: linear-gradient(135deg, #b9786f, #8f5a54); border-color: transparent; }
+.na-ic-admin { width: auto; padding: 0 10px; border-radius: 999px; font-size: 12px; font-weight: 700; color: #f3d6dc !important; }
+/* Les boutons flottants du site (WhatsApp, Instagram, « Mon espace ») ne couvrent plus cet accueil : ils sont dans l'en-tête */
+body.na-corps .appli a[aria-label="Contacter sur WhatsApp"], body.na-corps .appli a[aria-label^="Instagram @"]:not(.na-ic), body.na-corps .retour-admin { display: none !important; }
+body.na-corps { padding-bottom: 0 !important; }
+/* Hero */
+.na-hero { margin-top: 0; padding: 20px 16px 18px; }
+.na-hero h1 { font-size: 27px; line-height: 1.15; margin-top: 4px; }
+.na-hero-texte { color: var(--na-texte-2); font-size: 14.5px; line-height: 1.45; margin: 10px auto 0; max-width: 440px; }
+.na-signature { margin: 8px 0 14px; font-size: 14px; }
+.na-acces { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 12px; }
+.na-acces button, .na-acces a { display: flex; flex-direction: column; align-items: center; gap: 5px; padding: 10px 4px; border-radius: 14px; background: var(--na-carte); border: 1px solid rgba(185, 120, 112, 0.3); color: var(--na-texte) !important; font-size: 12.5px; font-weight: 600; text-decoration: none; cursor: pointer; }
+.na-acces svg { color: var(--na-rose); }
+/* Chabbat compact */
+.na-chabbat { margin: 0 0 6px; padding: 10px 12px; border-radius: 14px; background: var(--na-carte); border: 1px solid rgba(185, 120, 112, 0.22); font-size: 13px; }
+.na-chabbat-ligne { display: flex; align-items: center; gap: 10px; }
+.na-chabbat-etat { display: inline-flex; align-items: center; gap: 6px; font-weight: 700; flex: none; }
+.na-chabbat-etat span { width: 8px; height: 8px; border-radius: 50%; background: #239b68; box-shadow: 0 0 0 3px rgba(35, 155, 104, 0.2); }
+.na-chabbat.ferme .na-chabbat-etat span { background: #d85a68; box-shadow: 0 0 0 3px rgba(216, 90, 104, 0.2); }
+.na-chabbat-texte { color: var(--na-texte-2); min-width: 0; }
+.na-chabbat-plus summary { margin-top: 6px; color: var(--na-rose); cursor: pointer; font-weight: 600; font-size: 12.5px; }
+.na-chabbat-plus .na-fermetures { margin-top: 8px; }
+/* Sections plus serrées, catégories sur 2 colonnes au téléphone (mots entiers) */
+.na-section { margin: 20px 0; }
+.na-cats { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.na-cat { flex-direction: row; justify-content: flex-start; min-height: 0; padding: 12px; gap: 10px; text-align: left; }
+.na-cat-nom { hyphens: none; overflow-wrap: normal; word-break: normal; font-size: 13.5px; }
+.na-cat-n { position: static; margin-left: auto; font-size: 11px; padding: 1px 7px; border-radius: 999px; border: 1px solid var(--na-bord); }
+.na-liens { margin: 16px 0 8px; }
+@media (min-width: 640px) {
+  .na-cats { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (min-width: 900px) {
+  .na-entete { margin: 0 -32px; padding-left: 32px; padding-right: 32px; }
+  .na-cats { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .na-cats.large { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .na-cat { flex-direction: column; justify-content: center; text-align: center; min-height: 104px; }
+  .na-cat-n { position: absolute; top: 7px; right: 8px; }
+  .na-hero h1 { font-size: 36px; }
+  .na-acces { max-width: 560px; margin-left: auto; margin-right: auto; }
+}

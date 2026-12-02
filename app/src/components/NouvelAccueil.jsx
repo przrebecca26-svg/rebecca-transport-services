@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import {
-  annoncesActives, bannieresActives, categoriesAffichees, nombreParCategorie, misEnAvantListe, nouveauxListe, partenairesDeCategorie,
+  annoncesActives, bannieresActives, categoriesAffichees, nombrePartenairesReels, misEnAvantListe, nouveauxListe, partenairesDeCategorie,
   partenairesDepuis, PRESTATIONS_REBECCA, rechercher, specialitesAffichees, texteUnivers, UNIVERS_REBECCA, villesDesPartenaires,
 } from "../pricing/accueilV2.js";
 import { useAccueilV2 } from "../accueilV2Base.js";
@@ -8,7 +8,7 @@ import { useAnnuairePros, useImagesPro } from "../prosBase.js";
 import { useVitrineRestos } from "../vitrineRestosBase.js";
 import { usePhoto } from "../pagesProBase.js";
 import { SERVICES, servicesDe } from "../services.js";
-import { NOM, SIGNATURE, WHATSAPP } from "../contact.js";
+import { NOM, SIGNATURE, WHATSAPP, LIEN_INSTAGRAM, INSTAGRAM } from "../contact.js";
 import { lienWhatsApp } from "../pricing/navigation.js";
 import { etatDisponibilite } from "../pricing/disponibilite.js";
 import { prochainesFermetures, utcVersLocal } from "../pricing/calendrier.js";
@@ -31,6 +31,8 @@ const lireVue = () => {
 const LOGOS = { nails: "/brand/logo-nails-prestige.png", hair: "/brand/logo-prestige-hair.png", regenx: "/brand/logo-regenx.png", slim: "/brand/logo-prestige-slim-lift.png", epoxy: "/brand/logo-epoxy.png", digital: "/brand/logo-digital-applications.png" };
 const SERVICES_PUBLICS = ["ramassage"];
 const jourFr = (d) => d.split("-").reverse().join("/");
+// « ven. 4 déc. » pour la ligne compacte Chabbat
+const jourCourt = (d) => { try { return new Date(d + "T12:00:00").toLocaleDateString("fr-FR", { weekday: "short", day: "numeric", month: "short" }); } catch { return jourFr(d); } };
 
 function Photo({ id, defaut, alt = "", className }) {
   const p = usePhoto(id || "");
@@ -180,7 +182,7 @@ function TuileUnivers({ u, onClick }) {
 }
 
 /* ---------- Page ---------- */
-export default function NouvelAccueil({ client, pages, onChoix, onCompte, onMarque, onQuitter }) {
+export default function NouvelAccueil({ client, pages, onChoix, onCompte, onMarque, onQuitter, test = false }) {
   const config = useAccueilV2();
   const fiches = useAnnuairePros();
   const restos = useVitrineRestos();
@@ -195,6 +197,8 @@ export default function NouvelAccueil({ client, pages, onChoix, onCompte, onMarq
     window.scrollTo(0, 0);
   };
   useEffect(() => { document.title = `${NOM} — Accueil`; }, []);
+  // Les boutons flottants du site sont remplacés par ceux de l'en-tête sur cet accueil
+  useEffect(() => { document.body.classList.add("na-corps"); return () => document.body.classList.remove("na-corps"); }, []);
 
   const partenaires = useMemo(() => partenairesDepuis(fiches || [], restos || []), [fiches, restos]);
   const jour = new Date().toLocaleDateString("sv-SE", { timeZone: "Asia/Jerusalem" });
@@ -205,7 +209,7 @@ export default function NouvelAccueil({ client, pages, onChoix, onCompte, onMarq
 
   if (!config) return <p className="na-chargement">Chargement…</p>;
   const cats = vides ? config.categories.filter((c) => c.visible) : categoriesAffichees(config, partenaires);
-  const nb = nombreParCategorie(config, partenaires);
+  const nb = nombrePartenairesReels(config, partenaires);
   const univers = UNIVERS_REBECCA.map((u) => texteUnivers(config, u.id)).filter((u) => u.pages.some((p) => ["ouverte", "bientot"].includes(pages.etat(p)) || (p === "transport" && pages.etat(p) === "cachee" && pages.reglage(p).visible)));
   const categorie = vue.categorie && config.categories.find((c) => c.id === vue.categorie);
 
@@ -219,14 +223,42 @@ export default function NouvelAccueil({ client, pages, onChoix, onCompte, onMarq
       ))}
     </nav>
   );
+  // 2 déc. 2026 (Rebecca) : les boutons ronds flottants (WhatsApp, Instagram, « Mon espace ») cachaient le contenu
+  // et la barre du bas : ils sont intégrés à l'en-tête, avec de vraies icônes. L'en-tête reste en haut, sous la barre d'état.
+  const admin = !!(client && client.user && client.user.email === "przrebecca26@gmail.com");
   const enTete = (
     <header className="na-entete">
       <button type="button" className="na-marque" onClick={() => setVue({ onglet: "accueil" })}>
         <img src="/icon-512.png" alt="" />
         <span><strong>{NOM}</strong><small>Netanya · toute Israël</small></span>
       </button>
-      <span className={"na-dispo" + (dispo.ouvert ? "" : " ferme")} title={dispo.detail}><span aria-hidden="true" />{dispo.ouvert ? "Disponible" : "Fermé"}</span>
+      <span className="na-entete-actions">
+        {admin && <a className="na-ic na-ic-admin" href="/#/admin" aria-label="Mon espace (admin)">Mon espace</a>}
+        <a className="na-ic" href={LIEN_INSTAGRAM} target="_blank" rel="noopener noreferrer" aria-label={`Instagram @${INSTAGRAM}`}>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="5" /><circle cx="12" cy="12" r="4" /><circle cx="17.3" cy="6.7" r="0.9" fill="currentColor" stroke="none" /></svg>
+        </a>
+        <a className="na-ic na-ic-wa" href={lienWhatsApp(WHATSAPP, "Bonjour Rebecca,")} target="_blank" rel="noopener noreferrer" aria-label="Écrire à Rebecca sur WhatsApp">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round" aria-hidden="true"><path d="M4 20l1.3-3.8A8 8 0 1 1 8 19z" /><path d="M9.2 8.6c.2 2.6 2.6 5 5.2 5.2l1-1.2-1.6-.9-.7.7c-1-.4-2-1.4-2.4-2.4l.7-.7-.9-1.6z" fill="currentColor" stroke="none" /></svg>
+        </a>
+      </span>
     </header>
+  );
+  // Chabbat et fêtes en version compacte : ouvert / fermé, la prochaine fermeture ou la reprise, et la liste sur demande
+  const fermetures = prochainesFermetures(utcVersLocal(Date.now()).date, 4);
+  const blocChabbat = (
+    <section className={"na-chabbat" + (dispo.ouvert ? "" : " ferme")}>
+      <div className="na-chabbat-ligne">
+        <span className="na-chabbat-etat"><span aria-hidden="true" />{dispo.ouvert ? "Ouvert" : "Fermé"}</span>
+        <span className="na-chabbat-texte">{dispo.ouvert ? (fermetures[0] ? `Prochaine fermeture : ${fermetures[0].label}, ${jourCourt(fermetures[0].debut.date)} à ${fermetures[0].debut.heure}` : "Réservations ouvertes") : `${dispo.titre.replace("Réservations fermées : ", "")} · ${dispo.detail}`}</span>
+      </div>
+      <details className="na-chabbat-plus">
+        <summary>Voir les jours sans service</summary>
+        <p className="na-note">Rebecca Services ne travaille pas pendant Chabbat et les fêtes juives. Les partenaires ont leurs propres horaires.</p>
+        <ul className="na-fermetures">
+          {fermetures.map((f) => <li key={f.debutUtc}><strong>{f.label}</strong><span>du {jourFr(f.debut.date)} {f.debut.heure} au {jourFr(f.fin.date)} {f.fin.heure}</span></li>)}
+        </ul>
+      </details>
+    </section>
   );
   const champRecherche = (auto = false) => (
     <form className="na-recherche" role="search" onSubmit={(e) => { e.preventDefault(); if (vue.onglet !== "recherche") setVue({ onglet: "recherche" }); }}>
@@ -248,11 +280,17 @@ export default function NouvelAccueil({ client, pages, onChoix, onCompte, onMarq
   const accueil = (
     <>
       <section className="na-hero">
-        <img className="na-hero-logo" src="/icon-512.png" alt="Rebecca Services" />
-        <h1>{NOM}</h1>
-        <p className="na-signature">« {SIGNATURE} »</p>
+        <h1>Tous vos besoins.<br />Une seule adresse.</h1>
+        <p className="na-hero-texte">Découvrez mes prestations et mon réseau de professionnels, restaurants et boutiques en Israël.</p>
+        <p className="na-signature">«&nbsp;{SIGNATURE}&nbsp;»</p>
         {champRecherche()}
+        <div className="na-acces">
+          <button type="button" onClick={() => setVue({ onglet: "rebecca" })}><IconeCategorie nom="etoile" taille={18} /><span>Mes prestations</span></button>
+          <button type="button" onClick={() => setVue({ onglet: "partenaires" })}><IconeCategorie nom="grille" taille={18} /><span>Partenaires</span></button>
+          <a href="#/pros"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" aria-hidden="true"><path d="M5 4.5h11a3 3 0 0 1 3 3v12H8a3 3 0 0 1-3-3z" /><path d="M5 16.5a3 3 0 0 1 3-3h11M9 8h6" /></svg><span>Annuaire complet</span></a>
+        </div>
       </section>
+      {blocChabbat}
       <Bannieres liste={bannieresActives(config, jour)} />
       <Annonces liste={annoncesActives(config, jour)} />
       <Section titre="Rebecca Services" sous="Mes prestations, réalisées par moi et mon équipe" action={<button type="button" className="na-voir" onClick={() => setVue({ onglet: "rebecca" })}>Tout voir ›</button>}>
@@ -276,11 +314,6 @@ export default function NouvelAccueil({ client, pages, onChoix, onCompte, onMarq
           <div className="na-liste">{nouveauxListe(config, partenaires).map((p) => <CartePartenaire key={p.cle} p={p} image nouveau />)}</div>
         </Section>
       )}
-      <Section titre="Jours sans service" sous="Rebecca Services ne travaille pas pendant Chabbat et les fêtes juives">
-        <ul className="na-fermetures">
-          {prochainesFermetures(utcVersLocal(Date.now()).date, 3).map((f) => <li key={f.debutUtc}><strong>{f.label}</strong><span>du {jourFr(f.debut.date)} {f.debut.heure} au {jourFr(f.fin.date)} {f.fin.heure}</span></li>)}
-        </ul>
-      </Section>
       <div className="na-liens">
         <a href="#/cadeau">🎁 Offrir une carte cadeau</a>
         {pages.etat("restoPartenaire") === "ouverte" && <a href="#/restaurant-partenaire">🍽️ Restaurants : devenez partenaire</a>}
@@ -340,7 +373,7 @@ export default function NouvelAccueil({ client, pages, onChoix, onCompte, onMarq
     </>
   ) : (
     <>
-      <div className="na-titre-page"><h1>Nos partenaires</h1><p>Des professionnels, restaurants et boutiques indépendants que je vous recommande. Chacun réalise lui-même ses prestations.</p></div>
+      <div className="na-titre-page"><h1>Nos partenaires</h1><p>Des professionnels, restaurants et boutiques indépendants que je vous recommande. Chacun réalise lui-même ses prestations.</p><p><a className="na-voir" href="#/pros">Voir l'annuaire complet (mes activités et tous les partenaires) ›</a></p></div>
       <div className="na-cats large">
         {cats.map((c) => <TuileCategorie key={c.id} c={c} n={nb[c.id]} onClick={() => setVue({ onglet: "partenaires", categorie: c.id })} />)}
       </div>
@@ -397,7 +430,7 @@ export default function NouvelAccueil({ client, pages, onChoix, onCompte, onMarq
 
   return (
     <div className="na">
-      {bandeauTest}
+      {test && bandeauTest}
       {enTete}
       {barre}
       <div className="na-contenu">

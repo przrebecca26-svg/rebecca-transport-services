@@ -46,13 +46,19 @@ import { lireLienAssistance } from "./pricing/assistance.js";
 import { enApercu, usePagesSite } from "./pagesSiteBase.js";
 // 27 nov. 2026 (lot P1) : nouvel accueil « deux univers », version cachée #/nouvel-accueil (l'accueil actuel ne change pas)
 const NouvelAccueil = lazy(() => import("./components/NouvelAccueil.jsx"));
-const CLE_NOUVEL_ACCUEIL = "rs_nouvel_accueil";
+// 2 déc. 2026 (Rebecca : « mettre la nouvelle version du site en ligne ») : le nouvel accueil est l'accueil de tout le
+// monde. L'ancien reste accessible en secours par #/ancien-accueil (le temps de tout vérifier).
+const CLE_ANCIEN_ACCUEIL = "rs_ancien_accueil";
 const lireModeNouveau = () => {
+  if (window.location.hash === "#/ancien-accueil") {
+    try { window.sessionStorage.setItem(CLE_ANCIEN_ACCUEIL, "1"); } catch { /* navigation privée */ }
+    return false;
+  }
   if (window.location.hash === "#/nouvel-accueil") {
-    try { window.sessionStorage.setItem(CLE_NOUVEL_ACCUEIL, "1"); } catch { /* navigation privée */ }
+    try { window.sessionStorage.removeItem(CLE_ANCIEN_ACCUEIL); } catch { /* navigation privée */ }
     return true;
   }
-  try { return window.sessionStorage.getItem(CLE_NOUVEL_ACCUEIL) === "1"; } catch { return false; }
+  try { return window.sessionStorage.getItem(CLE_ANCIEN_ACCUEIL) !== "1"; } catch { return true; }
 };
 // 27 nov. 2026 (15h30) : accès direct aux prestations de Rebecca depuis l'annuaire et la recherche : #/rs/nails, #/rs/hair…
 const lireRS = (h) => (/^#\/rs\/(nails|hair|regenx|slim|epoxy|digital|transport)$/.exec(h || "") || [])[1] || "";
@@ -523,7 +529,7 @@ export default function App() {
       setLienAvis(window.location.hash === "#/avis");
       setLienContratResto(lireContratResto(window.location.hash));
       if (lireRS(window.location.hash)) setLienRS(lireRS(window.location.hash));
-      if (window.location.hash === "#/nouvel-accueil") { setModeNouveau(lireModeNouveau()); setEcran({ nom: "accueil" }); }
+      if (window.location.hash === "#/nouvel-accueil" || window.location.hash === "#/ancien-accueil") { setModeNouveau(lireModeNouveau()); setEcran({ nom: "accueil" }); }
     };
     window.addEventListener("hashchange", suivre);
     return () => window.removeEventListener("hashchange", suivre);
@@ -721,7 +727,7 @@ export default function App() {
                 onCompte={() => versCompte()}
                 onMarque={(id) => aller({ nom: "catalogue-" + id })}
                 onQuitter={() => {
-                  try { window.sessionStorage.removeItem(CLE_NOUVEL_ACCUEIL); window.sessionStorage.removeItem("rs_nouvel_accueil_vue"); } catch { /* navigation privée */ }
+                  try { window.sessionStorage.setItem(CLE_ANCIEN_ACCUEIL, "1"); window.sessionStorage.removeItem("rs_nouvel_accueil_vue"); } catch { /* navigation privée */ }
                   window.location.hash = "";
                   setModeNouveau(false);
                   aller({ nom: "accueil" });

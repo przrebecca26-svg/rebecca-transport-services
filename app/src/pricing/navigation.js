@@ -4,6 +4,31 @@
 
 const enc = encodeURIComponent;
 
+// Aéroport Ben Gourion (2 déc. 2026, Rebecca devant le Terminal 1 : Waze l'envoyait à l'Autorité des aéroports).
+// Le point « aéroport » général est au milieu des pistes : Waze y choisit un bâtiment administratif. On envoie
+// toujours au terminal : Terminal 1 si l'adresse le dit (T1, terminal 1, טרמינל 1), sinon Terminal 3.
+export const TERMINAUX = {
+  "1": { label: "Aéroport Ben Gourion · Terminal 1", lat: 31.9951, lon: 34.8958 },
+  "3": { label: "Aéroport Ben Gourion · Terminal 3", lat: 32.0009, lon: 34.8711 },
+};
+const CENTRE_TLV = { lat: 32.0055, lon: 34.8854 };
+export function terminalDe(texte) {
+  const t = String(texte || "").toLowerCase();
+  return /(terminal|terminale|טרמינל)\s*1\b|\bt1\b|\bt 1\b/.test(t) ? "1" : "3";
+}
+// Si le point est l'aéroport (à moins de 2,5 km du centre, ou un nom d'aéroport sans point), on le remplace par le terminal
+export function versTerminal(point) {
+  if (!point) return point;
+  const label = point.label || point.adresse || "";
+  const aPoint = typeof point.lat === "number" && typeof point.lon === "number";
+  const nom = /ben.?gou?rion|natbag|נתב"?ג|נמל התעופה|a[ée]roport|airport|\btlv\b/i.test(label) && !/airport city|קריית שדה התעופה/i.test(label);
+  const centre = aPoint && Math.abs(point.lat - CENTRE_TLV.lat) < 0.003 && Math.abs(point.lon - CENTRE_TLV.lon) < 0.003;
+  const zone = aPoint && Math.abs(point.lat - CENTRE_TLV.lat) < 0.022 && Math.abs(point.lon - CENTRE_TLV.lon) < 0.027;
+  if (!centre && !(nom && (!aPoint || zone))) return point;
+  const t = TERMINAUX[terminalDe(label)];
+  return { ...point, lat: t.lat, lon: t.lon, approx: false, label: label || t.label, adresse: point.adresse };
+}
+
 function destination({ adresse, lat, lon }) {
   const aCoord = typeof lat === "number" && typeof lon === "number";
   return { adresse: adresse || "", aCoord, coord: aCoord ? `${lat},${lon}` : "" };
@@ -11,7 +36,8 @@ function destination({ adresse, lat, lon }) {
 
 // Lien universel Waze : ouvre l'application si elle est installee, sinon la page web de Waze
 export function lienWaze(etape) {
-  const d = destination(etape);
+  const v = versTerminal(etape);
+  const d = destination(v && v !== etape ? { ...v, adresse: "" } : etape);
   const p = [];
   if (d.adresse) p.push("q=" + enc(d.adresse));
   if (d.aCoord) p.push("ll=" + enc(d.coord));
@@ -24,7 +50,8 @@ export function lienWaze(etape) {
 //   point. Avec le texte en plus, Waze refaisait sa propre recherche et pouvait partir vers un homonyme ailleurs ;
 // - point approximatif (adresse.approx : le service gratuit connaissait la rue mais pas le numero tape) ou pas de
 //   point du tout : on envoie le TEXTE avec le numero, car Waze connait les numeros.
-export function lienWazePoint(adresse) {
+export function lienWazePoint(adresse0) {
+  const adresse = versTerminal(adresse0);
   const label = (adresse && adresse.label) || "";
   const aPoint = !!adresse && typeof adresse.lat === "number" && typeof adresse.lon === "number";
   if (aPoint && adresse.approx !== true) return `https://waze.com/ul?ll=${enc(`${adresse.lat},${adresse.lon}`)}&navigate=yes`;
@@ -37,12 +64,12 @@ export function lienWazeApp(etape) {
 }
 
 export function lienGoogleMaps(etape) {
-  const d = destination(etape);
+  const d = destination(versTerminal(etape));
   return `https://www.google.com/maps/dir/?api=1&destination=${enc(d.aCoord ? d.coord : d.adresse)}&travelmode=driving`;
 }
 
 export function lienApplePlans(etape) {
-  const d = destination(etape);
+  const d = destination(versTerminal(etape));
   return `https://maps.apple.com/?daddr=${enc(d.aCoord ? d.coord : d.adresse)}&dirflg=d`;
 }
 

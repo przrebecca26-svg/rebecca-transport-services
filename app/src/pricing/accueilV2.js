@@ -165,9 +165,12 @@ export const annoncesActives = (config, jour) => (config.annonces || []).filter(
 // Zone par défaut de mes activités quand leur fiche n'existe pas (sinon : la ville et la zone de la fiche)
 export const ZONES_RS = { nails: "Netanya et alentours", hair: "Netanya et alentours", regenx: "Netanya et alentours", slim: "Netanya et alentours", epoxy: "Netanya et alentours", digital: "Toute Israël, à distance" };
 // 27 nov. 2026, 15h30 (Rebecca) : ses activités (fiches « Activité Rebecca Services ») font partie de l'annuaire, en premier
+// Test / démonstration (2 déc. 2026, Rebecca) : exclus du public, des 10 places, des abonnements, du CA et des stats
+export const estDemo = (x) => !!x && (x.demo === true || x.test === true || x.statut === "test" || x.statut === "demo");
 export function partenairesDepuis(fiches = [], restos = []) {
   const pros = (fiches || [])
-    .filter((f) => f && f.id && f.nomCommercial)
+    // 2 déc. 2026 : une fiche de test ou de démonstration n'est jamais publique (ni comptée, ni dans la recherche)
+    .filter((f) => f && f.id && f.nomCommercial && !estDemo(f))
     .map((f) => {
       const rs = f.activiteRS === true;
       const prestation = rs ? prestationDeFiche(f) : "";
@@ -179,7 +182,7 @@ export function partenairesDepuis(fiches = [], restos = []) {
       };
     });
   const r = (restos || [])
-    .filter((x) => x && x.id && x.nom && x.visible !== false)
+    .filter((x) => x && x.id && x.nom && x.visible !== false && !estDemo(x))
     .map((x) => ({
       cle: "r:" + x.id, type: "resto", id: x.id, nom: x.nom, metier: x.cuisine || "Restaurant", texte: x.description || "", prestation: "",
       recherche: `${x.nom} ${x.cuisine || ""} ${x.cacherout || ""} ${x.description || ""} restaurant`, villes: `${x.adresse || ""}, ${x.zone || ""}`,
@@ -214,6 +217,8 @@ const villeOk = (p, ville) => !ville || villeCouverte(ville, p.villes);
 // Mes activités d'abord (dans mon ordre), puis les partenaires mis en avant, vérifiés, par nom
 const trier = (config, l) => trierAvecPriorite(l, { priorite: config.prioriteRS, estRS: (p) => p.type === "rs", cle: (p) => p.cle, prestation: (p) => p.prestation, avant: (p) => config.misEnAvant.includes(p.cle), verifie: (p) => p.verifie, nom: (p) => p.nom });
 
+// Compteur affiché sur les tuiles (2 déc. 2026, Rebecca) : seulement les VRAIS partenaires publiés (ni mes activités, ni les démos)
+export const nombrePartenairesReels = (config, partenaires) => Object.fromEntries(config.categories.map((c) => [c.id, partenaires.filter((p) => p.type !== "rs" && categoriesDuPartenaire(config, p).includes(c.id)).length]));
 export const nombreParCategorie = (config, partenaires) => Object.fromEntries(config.categories.map((c) => [c.id, partenaires.filter((p) => categoriesDuPartenaire(config, p).includes(c.id)).length]));
 // Catégories montrées aux clientes : visibles, et non vides (sauf si Rebecca a décoché « masquer si vide »).
 // Seuls les PARTENAIRES comptent : les prestations de Rebecca ne remplissent jamais une catégorie partenaire.

@@ -233,6 +233,9 @@ export const libelleStatutPage = (v) => (STATUTS_PAGE.find((s) => s.v === v) || 
 export const STATUTS_PREPARATION = ["attente_elements", "en_creation", "brouillon", "attente_validation"];
 export const enLigne = (page) => page.statut === "publiee";
 // Modifications preparees mais pas encore en ligne
+// 3 déc. 2026 (point 7) : une page ouverte sur deux appareils ne doit jamais écraser la version plus récente de l'autre.
+// base = date (ms) de la version que l'éditeur a chargée ou enregistrée en dernier.
+export const conflitPage = (serveur, base) => !!serveur && base != null && Number(serveur.majLeMs) > Number(base) + 1;
 export const modifsNonPubliees = (page) => enLigne(page) && Number(page.majLeMs) > Number(page.publieeLeMs) + 1000;
 
 /* ---------- Tarif du client (section 9.0, point 5 et precisions du 27 nov. 14h11) ---------- */

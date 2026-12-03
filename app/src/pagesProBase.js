@@ -1,9 +1,9 @@
 import { useEffect, useState } from "react";
-import { collection, deleteDoc, doc, getDoc, onSnapshot, serverTimestamp, setDoc, writeBatch } from "firebase/firestore";
+import { collection, deleteDoc, doc, getDoc, onSnapshot, runTransaction, serverTimestamp, setDoc, writeBatch } from "firebase/firestore";
 import { db } from "./firebase.js";
 import { reduirePhoto } from "./photoReduite.js";
 import {
-  ajouterVersion, formulePage, jetonAleatoire, lirePagePublique, lireVersions, normaliserPage, pageHorsLigne, pagePublique, photosAEffacer, photosPermises, photosReferencees,
+  ajouterVersion, conflitPage, formulePage, jetonAleatoire, lirePagePublique, lireVersions, normaliserPage, pageHorsLigne, pagePublique, photosAEffacer, photosPermises, photosReferencees,
 } from "./pricing/pagesPro.js";
 
 // GENERATEUR DE PAGES PROFESSIONNELLES - lecture et ecriture Firebase (lot 1, 27 nov. 2026). Voir pricing/pagesPro.js.
@@ -27,7 +27,20 @@ export function usePagesAdmin(univers = "pros") {
   }, () => setL([])), [univers]);
   return l;
 }
-export const enregistrerPageAdmin = (page) => setDoc(doc(db, colAdmin(page.type), page.id), { json: JSON.stringify(normaliserPage(page)), majLe: serverTimestamp() });
+// base (facultatif) : date de la version chargée par l'éditeur. Si la page a été modifiée depuis sur un autre appareil,
+// rien n'est écrit et l'erreur « CONFLIT » est renvoyée (3 déc. 2026, point 7 : aucune page écrasée par une copie périmée).
+export async function enregistrerPageAdmin(page, base = null) {
+  const ref = doc(db, colAdmin(page.type), page.id);
+  const json = JSON.stringify(normaliserPage(page));
+  if (base == null) return setDoc(ref, { json, majLe: serverTimestamp() });
+  return runTransaction(db, async (t) => {
+    const s = await t.get(ref);
+    let serveur = null;
+    try { serveur = s.exists() ? JSON.parse(s.data().json || "{}") : null; } catch { serveur = null; }
+    if (conflitPage(serveur, base)) throw new Error("CONFLIT");
+    t.set(ref, { json, majLe: serverTimestamp() });
+  });
+}
 
 export function useVersionsPage(id, type = "pro") {
   const [v, setV] = useState([]);

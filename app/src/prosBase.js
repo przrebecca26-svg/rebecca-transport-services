@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { addDoc, collection, deleteDoc, doc, increment, onSnapshot, query, runTransaction, serverTimestamp, setDoc, where } from "firebase/firestore";
 import { db } from "./firebase.js";
-import { annuairePublic, candidatureVersDossier, fusionnerDossiers, lireAnnuaire, lireCategories, lireDossiers, normaliserDossier } from "./pricing/pros.js";
+import { ajouterJournal, annuairePublic, candidatureVersDossier, fusionnerDossiers, lireAnnuaire, lireCategories, lireDossiers, normaliserDossier } from "./pricing/pros.js";
 import { lireAgenda, normaliserRdv, quartsDe, quartsOccupes } from "./pricing/prosAgenda.js";
 import { lireParams } from "./pricing/livraisonPartenaire.js";
 
@@ -69,6 +69,30 @@ export async function enregistrerDossiers(liste, categories, { supprimes = [] } 
   });
   await publierAnnuaire(propres, categories);
   return propres;
+}
+// 3 déc. 2026 (point 7) : modifier QUELQUES champs d'un dossier en partant de la version du serveur (jamais d'une copie
+// d'écran) : la vitrine qui complète la fiche ou le Club qui ajoute une mise en avant n'écrasent rien d'autre.
+export async function modifierDossier(id, patch, journal, categories, { siVide = [] } = {}) {
+  const ref = doc(db, "admin", "prosDossiers");
+  const tous = await runTransaction(db, async (t) => {
+    const s = await t.get(ref);
+    const ancien = s.exists() ? s.data().json || "[]" : "[]";
+    const serveur = lireDossiers(ancien).map(normaliserDossier);
+    const i = serveur.findIndex((d) => d.id === id);
+    if (i < 0) throw new Error("Dossier introuvable : rien n'a été modifié.");
+    const maintenant = Date.now();
+    // siVide : champs à remplir seulement s'ils sont encore vides sur le serveur (jamais écrasés)
+    const vide = (v) => v == null || (typeof v === "string" && !v.trim()) || (Array.isArray(v) && !v.length);
+    const p = Object.fromEntries(Object.entries(patch || {}).filter(([k]) => !siVide.includes(k) || vide(serveur[i][k])));
+    let d = normaliserDossier({ ...serveur[i], ...p, majLeMs: maintenant });
+    if (journal) d = normaliserDossier(ajouterJournal(d, journal, maintenant));
+    const suite = serveur.map((x, k) => (k === i ? d : x));
+    t.set(doc(db, "admin", "prosDossiersPrecedent"), { json: ancien, copieLe: serverTimestamp() });
+    t.set(ref, { json: JSON.stringify(suite), majLe: serverTimestamp() });
+    return suite;
+  });
+  if (categories) await publierAnnuaire(tous, categories);
+  return tous;
 }
 export async function enregistrerCategories(cats, dossiers) {
   await setDoc(doc(db, "reglages", "prosCategories"), { json: JSON.stringify(cats), majLe: serverTimestamp() });

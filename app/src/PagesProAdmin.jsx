@@ -13,7 +13,7 @@ import {
 import { fraisCreationMenu, moisMenuLancement, offreLancementMenu, prixMenuLancement, prixMenuMensuel } from "./menusRestosBase.js";
 import { useVitrineRestos } from "./vitrineRestosBase.js";
 import { CATEGORIES_DEFAUT, FORMULES_PRO, dossierVide, etatAbonnement, libelleFormule, normaliserDossier, nouvelIdPro, ajouterJournal } from "./pricing/pros.js";
-import { aujourdhuiIsrael, enregistrerDossiers, useCategoriesPros, useDossiersPros } from "./prosBase.js";
+import { aujourdhuiIsrael, enregistrerDossiers, modifierDossier, useCategoriesPros, useDossiersPros } from "./prosBase.js";
 import {
   ajouterPhoto, creerApercu, enregistrerPageAdmin, exporterPages, lirePublique, publierPage, rangerPhotos, restaurerSauvegarde, retirerPage,
   copierLogosVersAnnuaire, supprimerApercu, useGrilleDigitalPro, usePagesAdmin, usePhoto, useVersionsPage, lireContratsSignes, lienSurFicheResto,
@@ -325,6 +325,19 @@ function Editeur({ pageInitiale, pages, dossiers, categories, grille, onRetour, 
   const modules = dossier ? dossier.modules : [];
   const minuteur = useRef(null);
   const derniere = useRef(page);
+  const base = useRef(pageInitiale.majLeMs); // version de la page chargée ou enregistrée en dernier (anti-écrasement)
+  const conflit = useRef(false);
+  const sauver = async (p) => {
+    if (conflit.current) throw new Error("CONFLIT");
+    try {
+      await enregistrerPageAdmin(p, base.current);
+      base.current = p.majLeMs;
+    } catch (e) {
+      if (e && e.message === "CONFLIT") conflit.current = true;
+      throw e;
+    }
+  };
+  const etatErreur = (e) => setEtat(e && e.message === "CONFLIT" ? "conflit" : "erreur");
   // Enregistrement automatique du BROUILLON (la page en ligne ne bouge pas)
   const setPage = (fn) => {
     setPageBrut((avant) => {
@@ -334,17 +347,16 @@ function Editeur({ pageInitiale, pages, dossiers, categories, grille, onRetour, 
       clearTimeout(minuteur.current);
       minuteur.current = setTimeout(() => {
         setEtat("enreg");
-        enregistrerPageAdmin(derniere.current).then(() => setEtat("ok"), () => setEtat("erreur"));
+        sauver(derniere.current).then(() => setEtat("ok"), etatErreur);
       }, 1200);
       return p;
     });
   };
-  useEffect(() => () => { clearTimeout(minuteur.current); if (derniere.current !== pageInitiale) enregistrerPageAdmin(derniere.current).catch(() => {}); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => () => { clearTimeout(minuteur.current); if (derniere.current !== pageInitiale) sauver(derniere.current).catch(() => {}); }, []); // eslint-disable-line react-hooks/exhaustive-deps
   const maj = (cle) => (v) => setPage((p) => ({ ...p, [cle]: v }));
-  const majDossier = async (patch, journal) => {
+  const majDossier = async (patch, journal, siVide = []) => {
     if (!dossier) return;
-    const d = normaliserDossier(ajouterJournal({ ...dossier, ...patch, majLeMs: Date.now() }, journal));
-    await enregistrerDossiers((dossiers || []).map((x) => (x.id === d.id ? d : x)), categories);
+    await modifierDossier(dossier.id, patch, journal, categories, { siVide }); // version du serveur : rien d'autre n'est écrasé
   };
 
   /* photos */
@@ -367,15 +379,15 @@ function Editeur({ pageInitiale, pages, dossiers, categories, grille, onRetour, 
   const enregistrerMaintenant = async () => {
     clearTimeout(minuteur.current);
     setEtat("enreg");
-    try { await enregistrerPageAdmin(derniere.current); setEtat("ok"); } catch { setEtat("erreur"); }
+    try { await sauver(derniere.current); setEtat("ok"); } catch (e) { etatErreur(e); if (e && e.message === "CONFLIT") throw new Error("cette page a été modifiée sur un autre appareil. Reviens à « Mes pages » et rouvre-la."); }
   };
-  const libelleEtat = { ok: "✓ Brouillon enregistré", modif: "Modification…", enreg: "Enregistrement…", erreur: "⚠️ Pas enregistré (connexion)" }[etat];
+  const libelleEtat = { ok: "✓ Brouillon enregistré", modif: "Modification…", enreg: "Enregistrement…", erreur: "⚠️ Pas enregistré (connexion)", conflit: "⚠️ Modifiée sur un autre appareil : rouvre la page (rien n'a été écrasé)" }[etat];
   const permises = sectionsPermises(formule, modules);
 
   return (
     <div className="pg-editeur">
       <div className="pg-entete-editeur">
-        <button type="button" className="bouton-secondaire" onClick={async () => { await enregistrerMaintenant(); onRetour(); }}>‹ Mes pages</button>
+        <button type="button" className="bouton-secondaire" onClick={async () => { await enregistrerMaintenant().catch(() => {}); onRetour(); }}>‹ Mes pages</button>
         <div style={{ minWidth: 0 }}>
           <b className="pg-titre-page">{page.nom || "Sans nom"}</b>
           <small style={{ color: COULEUR_STATUT[page.statut] }}>● {libelleStatutPage(page.statut)}{page.demo ? " · démonstration" : ""}{modifsNonPubliees(page) ? " · modifications non publiées" : ""}</small>
@@ -531,7 +543,7 @@ function Editeur({ pageInitiale, pages, dossiers, categories, grille, onRetour, 
       )}
 
       {onglet === "forfait" && (resto ? <OffreResto page={page} setPage={setPage} /> : <Forfait page={page} setPage={setPage} dossier={dossier} grille={grille} majDossier={majDossier} />)}
-      {onglet === "publier" && <Publier page={page} setPage={setPage} pages={pages} dossier={dossier} versions={versions} majDossier={majDossier} enregistrerMaintenant={enregistrerMaintenant} menage={menage} setInfo={setInfo} />}
+      {onglet === "publier" && <Publier page={page} setPage={setPage} pages={pages} dossier={dossier} versions={versions} majDossier={majDossier} enregistrerMaintenant={enregistrerMaintenant} menage={menage} setInfo={setInfo} base={base} />}
       {voir && <Apercu page={page} dossier={dossier} onFermer={() => setVoir(false)} />}
     </div>
   );
@@ -745,7 +757,7 @@ function OffreResto({ page, setPage }) {
 }
 
 /* ---------- Publication, apercu prive, QR code, versions, sauvegarde ---------- */
-function Publier({ page, setPage, pages, dossier, versions, majDossier, enregistrerMaintenant, menage, setInfo }) {
+function Publier({ page, setPage, pages, dossier, versions, majDossier, enregistrerMaintenant, menage, setInfo, base }) {
   const [qr, setQr] = useState("");
   const [enCours, setEnCours] = useState("");
   const adresseAvant = useRef(page.adresse);
@@ -768,14 +780,15 @@ function Publier({ page, setPage, pages, dossier, versions, majDossier, enregist
       await enregistrerMaintenant();
       const ancienne = enLigne(page) || ["suspendue", "archivee"].includes(page.statut) ? adresseAvant.current : "";
       const p = await publierPage(ajouterJournalPage(page, enLigne(page) ? "Nouvelle version publiée" : "Publiée"), dossier, versions, ancienne);
+      base.current = p.majLeMs;
       adresseAvant.current = p.adresse;
       setPage(p);
       // 3 déc. 2026 (incident Mode & Tendances 26) : la fiche de l'annuaire reprend les informations de la vitrine
       // dans ses champs VIDES seulement (spécialité, présentation, tarifs, zone, horaires…) : rien n'est écrasé.
       // Un seul enregistrement (lien + champs complétés) pour ne jamais repartir d'une copie périmée de la fiche.
       const r = dossier && page.type !== "restaurant" && !page.demo ? completerSansEcraser(dossier, champsDepuisVitrine(p), Object.keys(champsDepuisVitrine(p)).filter((k) => k !== "siteDigital")) : { faits: [] };
-      if (r.faits.length && dossier.siteDigital !== lien) await majDossier({ siteDigital: lien, ...Object.fromEntries(r.faits.map((k) => [k, r.dossier[k]])) }, `Page en ligne : ${lien} · fiche complétée depuis la vitrine : ${r.faits.join(", ")}`);
-      else if (r.faits.length) await majDossier(Object.fromEntries(r.faits.map((k) => [k, r.dossier[k]])), `Fiche complétée depuis la vitrine : ${r.faits.join(", ")}`);
+      if (r.faits.length && dossier.siteDigital !== lien) await majDossier({ siteDigital: lien, ...Object.fromEntries(r.faits.map((k) => [k, r.dossier[k]])) }, `Page en ligne : ${lien} · fiche complétée depuis la vitrine : ${r.faits.join(", ")}`, r.faits);
+      else if (r.faits.length) await majDossier(Object.fromEntries(r.faits.map((k) => [k, r.dossier[k]])), `Fiche complétée depuis la vitrine : ${r.faits.join(", ")}`, r.faits);
       else await lienAnnuaire(true);
       setTimeout(menage, 2500);
       setInfo("");
@@ -791,6 +804,7 @@ function Publier({ page, setPage, pages, dossier, versions, majDossier, enregist
     try {
       await enregistrerMaintenant();
       const p = await retirerPage(ajouterJournalPage(page, statut === "suspendue" ? "Suspendue" : "Archivée"), statut);
+      base.current = p.majLeMs;
       setPage(p);
       await lienAnnuaire(false);
     } catch { setInfo("Impossible pour l'instant. Vérifie la connexion."); }

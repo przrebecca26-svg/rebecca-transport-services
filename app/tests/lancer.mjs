@@ -46,6 +46,7 @@ await import("./verrouCreneaux.test.mjs");
 await import("./livraisonPartenaire.test.mjs");
 await import("./deplacementsJour.test.mjs");
 await import("./pros.test.mjs");
+await import("./incidentMT.test.mjs");
 await import("./pagesPro.test.mjs");
 await import("./accueilV2.test.mjs");
 await import("./recherche.test.mjs");

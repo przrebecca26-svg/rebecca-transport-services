@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { addDoc, collection, deleteDoc, doc, increment, onSnapshot, query, runTransaction, serverTimestamp, setDoc, where } from "firebase/firestore";
 import { db } from "./firebase.js";
-import { annuairePublic, candidatureVersDossier, lireAnnuaire, lireCategories, lireDossiers, normaliserDossier } from "./pricing/pros.js";
+import { annuairePublic, candidatureVersDossier, fusionnerDossiers, lireAnnuaire, lireCategories, lireDossiers, normaliserDossier } from "./pricing/pros.js";
 import { lireAgenda, normaliserRdv, quartsDe, quartsOccupes } from "./pricing/prosAgenda.js";
 import { lireParams } from "./pricing/livraisonPartenaire.js";
 
@@ -49,10 +49,26 @@ export async function publierAnnuaire(dossiers, categories) {
   await setDoc(doc(db, "reglages", "prosAnnuaire"), { json: JSON.stringify(liste), majLe: serverTimestamp() });
   return { visible, nombre: liste.length };
 }
-export async function enregistrerDossiers(liste, categories) {
-  const propres = (liste || []).map(normaliserDossier).filter((d) => d.id);
-  await setDoc(doc(db, "admin", "prosDossiers"), { json: JSON.stringify(propres), majLe: serverTimestamp() });
+// 3 déc. 2026 (incident Mode & Tendances 26) : écriture sûre, voir fusionnerDossiers. `supprimes` = seuls ids retirés.
+export async function enregistrerDossiers(liste, categories, { supprimes = [] } = {}) {
+  const locaux = (liste || []).map(normaliserDossier).filter((d) => d.id);
+  const ref = doc(db, "admin", "prosDossiers");
+  const jour = new Date().toLocaleDateString("sv-SE", { timeZone: "Asia/Jerusalem" });
+  const refJour = doc(db, "admin", `prosDossiers_copie_${jour}`);
+  const propres = await runTransaction(db, async (t) => {
+    const s = await t.get(ref);
+    const copieJour = await t.get(refJour);
+    const ancien = s.exists() ? s.data().json || "[]" : "[]";
+    const serveur = lireDossiers(ancien);
+    const fusion = fusionnerDossiers(serveur, locaux, supprimes).map(normaliserDossier);
+    // copies de sécurité : la version précédente, et la première version de chaque jour (récupération possible)
+    t.set(doc(db, "admin", "prosDossiersPrecedent"), { json: ancien, copieLe: serverTimestamp() });
+    if (!copieJour.exists()) t.set(refJour, { json: ancien, copieLe: serverTimestamp(), jour });
+    t.set(ref, { json: JSON.stringify(fusion), majLe: serverTimestamp() });
+    return fusion;
+  });
   await publierAnnuaire(propres, categories);
+  return propres;
 }
 export async function enregistrerCategories(cats, dossiers) {
   await setDoc(doc(db, "reglages", "prosCategories"), { json: JSON.stringify(cats), majLe: serverTimestamp() });

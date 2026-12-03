@@ -17,6 +17,8 @@ import { PARAMS_DEFAUT, bilanLivraisonPartenaire, eligibilitePro } from "./prici
 import { bilanTrajet } from "./pricing/finCourse.js";
 import { enregistrerParamsLivraisonPartenaire, useParamsLivraisonPartenaire } from "./prosBase.js";
 import ProsAnnuaire from "./components/ProsAnnuaire.jsx";
+import RecuperationDossier from "./components/RecuperationDossier.jsx";
+import { usePagesAdmin } from "./pagesProBase.js";
 import ProInscription from "./components/ProInscription.jsx";
 
 // ESPACE DE REBECCA : PROFESSIONNELS PARTENAIRES (25 nov. 2026)
@@ -245,6 +247,7 @@ function FicheDossier({ initial, categories, dossiers, stats, onFermer, donnees 
   const manque = manquePourBadge(d, categories, auj);
   const st = stats[d.id] || {};
   const set = (k, v) => setD({ ...d, [k]: v });
+  const pagesPros = usePagesAdmin("pros");
   const sauver = async (suite = d, texte = "✓ Enregistré") => {
     const e = erreursDossier(suite);
     setErr(e);
@@ -272,7 +275,7 @@ function FicheDossier({ initial, categories, dossiers, stats, onFermer, donnees 
   };
   const supprimer = async () => {
     try {
-      await enregistrerDossiers(dossiers.filter((x) => x.id !== d.id), categories);
+      await enregistrerDossiers(dossiers.filter((x) => x.id !== d.id), categories, { supprimes: [d.id] });
       await supprimerEspacePro(d.id, d.codeInvitation).catch(() => {});
       await supprimerImagesPro(d.id).catch(() => {});
       for (const t of TYPES_JUSTIF) if ((d.justificatifs[t.v] || {}).photo) await supprimerJustifPhoto(d.id, t.v).catch(() => {});
@@ -300,6 +303,8 @@ function FicheDossier({ initial, categories, dossiers, stats, onFermer, donnees 
       </p>
       {tel && <a className="bouton-secondaire" href={lienWhatsApp(tel, `Bonjour ${d.prenom || d.nomCommercial}, c'est Rebecca de Rebecca Services, au sujet de votre fiche dans l'annuaire des professionnels.`)} target="_blank" rel="noopener noreferrer">💬 WhatsApp</a>}
 
+      <RecuperationDossier d={d} pages={pagesPros} sauver={sauver} />
+
       <h4>Décision</h4>
       {statutsPossibles(d.statut).length > 0 && (
         <>
@@ -310,7 +315,7 @@ function FicheDossier({ initial, categories, dossiers, stats, onFermer, donnees 
         </>
       )}
       <div className="tb-actions">
-        <button type="button" className="bouton-secondaire" onClick={badge}>{d.badge ? "Retirer le badge ✅" : "Donner le badge ✅ Partenaire vérifié"}</button>
+        <button type="button" className="bouton-secondaire" onClick={badge} disabled={!d.badge && manque.length > 0} title={!d.badge && manque.length > 0 ? "Justificatifs incomplets" : ""}>{d.badge ? "Retirer le badge ✅" : manque.length ? "Badge impossible : justificatifs incomplets" : "Donner le badge ✅ Partenaire vérifié"}</button>
       </div>
       {!d.badge && manque.length > 0 && <p className="tb-note">Pour le badge, il manque : {manque.join(", ")}.</p>}
       {d.badge && manque.length > 0 && <p className="erreur">Badge donné mais caché sur le site : {manque.join(", ")}.</p>}

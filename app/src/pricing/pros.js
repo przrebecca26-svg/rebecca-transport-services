@@ -184,7 +184,10 @@ export function manquePourBadge(dossier, categories, aujourdhui) {
   const cat = (categories || []).find((c) => c.id === dossier.categorie);
   const demandes = justificatifsDemandes(cat, dossier.qualificationNecessaire === true);
   const pieces = dossier.justificatifs || {};
-  return demandes.filter((v) => !["valide", "bientot"].includes(etatJustif(pieces[v], aujourdhui))).map(libelleJustif);
+  const manque = demandes.filter((v) => !["valide", "bientot"].includes(etatJustif(pieces[v], aujourdhui))).map(libelleJustif);
+  // 3 déc. 2026 (décision PR #250, rappelée lors de l'incident Mode & Tendances 26) : osek obligatoire pour le badge
+  if (!String(dossier.osek || "").replace(/\D/g, "")) manque.unshift("numéro d'osek");
+  return manque;
 }
 // Le badge s'affiche seulement s'il a ete donne a la main ET que toutes les pieces demandees sont encore valides
 export const badgeActif = (dossier, categories, aujourdhui) => dossier.badge === true && dossier.statut === "accepte" && manquePourBadge(dossier, categories, aujourdhui).length === 0;
@@ -199,6 +202,29 @@ export function alertesJustificatifs(dossiers, aujourdhui) {
     }
   }
   return sortie.sort((a, b) => String(a.expire).localeCompare(String(b.expire)));
+}
+
+/* ---------- Enregistrement sûr de la liste des dossiers (incident du 3 déc. 2026) ----------
+   Tous les dossiers sont dans UN document (admin/prosDossiers). Avant, chaque enregistrement réécrivait la liste
+   telle que l'écran la connaissait : une liste périmée (autre onglet, autre appareil, écran ouvert depuis longtemps)
+   pouvait effacer un dossier ajouté entre-temps ou remettre une ancienne version d'une fiche.
+   Désormais : on relit la liste du serveur au moment d'écrire, on garde pour chaque dossier la version la plus récente
+   (majLeMs), on ne retire jamais un dossier qui n'est pas explicitement supprimé, et un champ rempli sur le serveur
+   n'est jamais vidé par une copie plus ancienne. */
+export function fusionnerDossiers(serveur = [], local = [], supprimes = []) {
+  const parId = new Map((serveur || []).filter((d) => d && d.id).map((d) => [d.id, d]));
+  const vus = new Set();
+  const sortie = [];
+  for (const l of local || []) {
+    if (!l || !l.id || supprimes.includes(l.id) || vus.has(l.id)) continue;
+    vus.add(l.id);
+    const s = parId.get(l.id);
+    if (!s) { sortie.push(l); continue; }
+    const plusRecentServeur = (Number(s.majLeMs) || 0) > (Number(l.majLeMs) || 0);
+    sortie.push(plusRecentServeur ? s : l);
+  }
+  for (const s of serveur || []) if (s && s.id && !vus.has(s.id) && !supprimes.includes(s.id)) sortie.push(s);
+  return sortie;
 }
 
 /* ---------- Dossier (prive) ---------- */

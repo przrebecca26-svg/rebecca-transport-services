@@ -1,7 +1,16 @@
+import { useEffect, useState } from "react";
 import { lienWhatsApp } from "../pricing/navigation.js";
 import { WHATSAPP } from "../contact.js";
 
 export default function WhatsAppFlottant() {
+  // Sur l'annuaire des pros, chaque fiche a déjà ses propres boutons WhatsApp : le flottant les recouvrait
+  const [sur, setSur] = useState(() => (typeof window !== "undefined" ? window.location.hash.startsWith("#/pros") : false));
+  useEffect(() => {
+    const h = () => setSur(window.location.hash.startsWith("#/pros"));
+    window.addEventListener("hashchange", h);
+    return () => window.removeEventListener("hashchange", h);
+  }, []);
+  if (sur) return null;
   const url = lienWhatsApp(WHATSAPP, "Bonjour Rebecca,");
   return (
     <a

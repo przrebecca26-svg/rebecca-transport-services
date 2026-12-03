@@ -21,7 +21,8 @@ import { SITE_OFFICIEL } from "./site.js";
 import { DUREES_CALCUL, coutSurDuree, messageProposition, propositionDepuisCalcul, propositionPdf } from "./pricing/propositionCommerciale.js";
 import { partagerPdf } from "./pricing/pdfSimple.js";
 import { lienWhatsApp } from "./pricing/navigation.js";
-import { addDoc, collection, serverTimestamp as horodatage } from "firebase/firestore";
+import { addDoc, collection, doc as docRef, onSnapshot as ecouter, setDoc as ecrireDoc, serverTimestamp as horodatage } from "firebase/firestore";
+import { MAX_MES_MODELES, ajouterMonModele, appliquerMonModele, commeModeleSite, lireMesModeles, modeleDepuisPage } from "./pricing/mesModeles.js";
 import { db } from "./firebase.js";
 
 // GENERATEUR DE PAGES PROFESSIONNELLES - espace de Rebecca (lot 1, 27 nov. 2026). Cahier des charges section 9.
@@ -223,6 +224,43 @@ function NouvellePage({ dossiers, categories, pages, onCree, onAnnuler }) {
   );
 }
 // Miniature dessinee du modele (structure reelle de son en-tete, pas une simple pastille de couleur)
+// Lot 4 (3 déc. 2026) : mes modèles = styles enregistrés par Rebecca (admin/mesModelesPages, Rebecca seule)
+function MesModeles({ page, setPage }) {
+  const [liste, setListe] = useState(null);
+  const [info, setInfo] = useState("");
+  useEffect(() => ecouter(docRef(db, "admin", "mesModelesPages"), (s) => setListe(lireMesModeles(s.exists() ? s.data().json : "[]")), () => setListe([])), []);
+  const ecrire = (l) => ecrireDoc(docRef(db, "admin", "mesModelesPages"), { json: JSON.stringify(l), majLe: horodatage() });
+  const enregistrer = async () => {
+    const nom = window.prompt ? window.prompt("Nom de ce modèle (ex. Rose et or pour les ongleries)", "") : "";
+    if (!nom || !nom.trim()) return;
+    const existe = (liste || []).some((m) => m.nom.toLowerCase() === nom.trim().toLowerCase());
+    if (existe && !window.confirm(`Un modèle « ${nom.trim()} » existe déjà : le remplacer ?`)) return;
+    try { await ecrire(ajouterMonModele(liste || [], modeleDepuisPage(page, nom.trim()))); setInfo(`✓ Modèle « ${nom.trim()} » enregistré.`); } catch (x) { setInfo("Enregistrement impossible : vérifie la connexion."); }
+  };
+  const appliquer = (m) => { if (window.confirm(`Appliquer ton modèle « ${m.nom} » ? Couleurs, polices et disposition seront remplacées (textes et photos gardés).`)) setPage((p) => appliquerMonModele(p, m)); };
+  const supprimer = async (m) => {
+    if (!window.confirm(`Supprimer ton modèle « ${m.nom} » ? Les pages qui l'utilisent gardent leur style.`)) return;
+    try { await ecrire((liste || []).filter((x) => x.id !== m.id)); } catch (x) { setInfo("Suppression impossible."); }
+  };
+  return (
+    <>
+      <h4>Mes modèles</h4>
+      {liste === null ? <p className="tb-note">Chargement…</p> : !liste.length ? <p className="tb-note">Aucun modèle enregistré. Règle un style qui te plaît, puis « Enregistrer comme mon modèle ».</p> : (
+        <div className="pg-modeles">
+          {liste.map((m) => (
+            <div key={m.id} style={{ display: "grid", gap: 4 }}>
+              <button type="button" className="pg-modele" onClick={() => appliquer(m)}><MiniModele m={commeModeleSite(m)} /><b>{m.nom}</b></button>
+              <button type="button" className="bouton-secondaire" onClick={() => supprimer(m)}>Supprimer</button>
+            </div>
+          ))}
+        </div>
+      )}
+      <button type="button" className="pp-bouton" onClick={enregistrer} disabled={(liste || []).length >= MAX_MES_MODELES}>💾 Enregistrer comme mon modèle</button>
+      {info && <p className="tb-note" role="status">{info}</p>}
+    </>
+  );
+}
+
 function MiniModele({ m }) {
   const c = m.couleurs;
   const e = m.disposition.entete;
@@ -472,7 +510,7 @@ function Editeur({ pageInitiale, pages, dossiers, categories, grille, onRetour, 
             <Champ key={k} label={l}><select value={page.disposition[k]} onChange={(e) => setPage((p) => ({ ...p, disposition: { ...p.disposition, [k]: e.target.value } }))}>{DISPOSITIONS[k].map((x) => <option key={x.v} value={x.v}>{x.l}</option>)}</select></Champ>
           ))}
           <button type="button" className="bouton-secondaire" onClick={() => { if (window.confirm(`Revenir aux réglages d'origine du modèle « ${modele(page.modele).nom} » ?`)) setPage((p) => changerModele(p, p.modele)); }}>Revenir au style d'origine du modèle</button>
-          <p className="tb-note">« Enregistrer comme mon modèle » arrive au lot 4.</p>
+          <MesModeles page={page} setPage={setPage} />
         </div>
       )}
 

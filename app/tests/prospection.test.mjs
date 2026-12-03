@@ -113,3 +113,10 @@ test("lecture Firestore : document cassé ignoré", () => {
   const l = Q.lireProspects([{ id: "a", json: JSON.stringify({ nom: "A" }) }, { id: "b", json: "{cassé" }]);
   egal(l.length, 1); egal(l[0].id, "a");
 });
+test("notification du matin : relances à faire et rendez-vous du jour", () => {
+  const a = Q.ajouterEchange(base({ id: "a" }), { date: "2026-12-01", type: "appel", texte: "" });
+  const b = base({ id: "b", nom: "Garage Avi", statut: "rdv", rdv: { date: "2026-12-10", heure: "14:00", lieu: "" } });
+  const l = Q.ligneMatinProspection([a, b], "2026-12-10");
+  vrai(l.includes("1 relance de prospection à faire (dont 1 en retard)")); vrai(l.includes("14:00 : rendez-vous avec Garage Avi"));
+  egal(Q.ligneMatinProspection([], "2026-12-10"), "");
+});

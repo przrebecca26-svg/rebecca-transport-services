@@ -18,6 +18,11 @@ import {
   supprimerApercu, useGrilleDigitalPro, usePagesAdmin, usePhoto, useVersionsPage, lireContratsSignes, lienSurFicheResto,
 } from "./pagesProBase.js";
 import { SITE_OFFICIEL } from "./site.js";
+import { DUREES_CALCUL, coutSurDuree, messageProposition, propositionDepuisCalcul, propositionPdf } from "./pricing/propositionCommerciale.js";
+import { partagerPdf } from "./pricing/pdfSimple.js";
+import { lienWhatsApp } from "./pricing/navigation.js";
+import { addDoc, collection, serverTimestamp as horodatage } from "firebase/firestore";
+import { db } from "./firebase.js";
 
 // GENERATEUR DE PAGES PROFESSIONNELLES - espace de Rebecca (lot 1, 27 nov. 2026). Cahier des charges section 9.
 // Tout se fait depuis l'iPhone : creer (pro existant ou nouveau client), demonstration privee, contenu, photos,
@@ -548,6 +553,7 @@ function Forfait({ page, setPage, dossier, grille, majDossier }) {
         )}
       </div>
       <TarifClient page={page} setPage={setPage} grille={grille} formule={dossier.formule} modules={dossier.modules}
+        contact={{ prenom: dossier.prenom, telephone: dossier.whatsapp || dossier.telephone, proId: dossier.id }}
         suivi={ab.actif ? `Abonnement suivi : ${shekels(dossier.abonnement.mensuel)}/mois · ${ab.payes} mois payés · ${ab.retard > 0 ? `${ab.retard} mois en retard` : "à jour"}${ab.prochaine ? ` · prochaine échéance ${ab.prochaine.split("-").reverse().join("/")}` : ""}` : ""}
         appliquerAbonnement={(k) => majDossier({ abonnement: abonnementDepuisContrat(k, dossier.abonnement) }, `Abonnement : ${shekels(k.totalMensuel)}/mois à partir du ${k.premierMoisPaye || k.debut || "?"}`)} />
     </>
@@ -555,7 +561,7 @@ function Forfait({ page, setPage, dossier, grille, majDossier }) {
 }
 
 // Tarif du client et historique des tarifs acceptés (commun aux pros et aux restaurants)
-function TarifClient({ page, setPage, grille, formule, modules, suivi = "", appliquerAbonnement = null, nomFormule = "" }) {
+function TarifClient({ page, setPage, grille, formule, modules, suivi = "", appliquerAbonnement = null, nomFormule = "", contact = null }) {
   const [info, setInfo] = useState("");
   const [appliquer, setAppliquer] = useState(true);
   const t = page.tarif;
@@ -605,6 +611,7 @@ function TarifClient({ page, setPage, grille, formule, modules, suivi = "", appl
           <p>Abonnement : <b>{shekels(c.totalMensuel)} / mois</b>{c.remiseMensuel > 0 && <small> (grille {shekels(c.grilleMensuel)})</small>}</p>
           {c.moisOfferts > 0 && <p>🎁 {c.moisOfferts} mois offerts{c.premierMoisPaye ? ` : premier mois payé le ${c.premierMoisPaye.split("-").reverse().join("/")}` : ""}</p>}
         </div>
+        <Proposition page={page} c={c} formule={nomFormule || libelleFormule(formule)} formuleId={formule} modules={modules} contact={contact} />
         {appliquerAbonnement && !page.demo && <label className="pg-case"><input type="checkbox" checked={appliquer} onChange={(e) => setAppliquer(e.target.checked)} /> Mettre à jour le suivi d'abonnement de son dossier</label>}
         <button type="button" className="pp-bouton" onClick={accepter}>✓ Le client accepte ce tarif</button>
         {info && <p className="tb-note">{info}</p>}
@@ -622,6 +629,45 @@ function TarifClient({ page, setPage, grille, formule, modules, suivi = "", appl
         {contrat && appliquerAbonnement && <p className="tb-note">Les encaissements de l'abonnement se notent dans le dossier du pro (Annuaire des professionnels). Le tableau de bord Digital complet arrive au lot 3.</p>}
       </div>
     </>
+  );
+}
+
+// 3 déc. 2026 - Simulateur commercial : coût sur la durée, proposition PDF, message WhatsApp prêt, proposition enregistrée.
+// Les prix viennent du calcul ci-dessus (grille + ce que Rebecca a changé pour ce client) : rien n'est inventé ici.
+function Proposition({ page, c, formule, formuleId, modules, contact }) {
+  const [mois, setMois] = useState(12);
+  const [info, setInfo] = useState("");
+  const d = coutSurDuree(c, mois);
+  const nom = page.nom || "";
+  const prenom = (contact && contact.prenom) || "";
+  const tel = contact && contact.telephone;
+  const auj = aujourdhuiIsrael();
+  const message = messageProposition({ prenom, nomCommerce: nom, formule, c, mois });
+  const pdf = async () => {
+    const octets = propositionPdf({ nomCommerce: nom, prenom, formule, c, mois, date: auj });
+    const r = await partagerPdf(octets, `Proposition-${(nom || "client").replace(/[^A-Za-z0-9-]+/g, "-")}.pdf`, "Proposition Rebecca Services");
+    setInfo(r === "annule" ? "" : "📄 Proposition prête.");
+  };
+  const enregistrer = async () => {
+    try {
+      const prop = propositionDepuisCalcul({ c, formule: formuleId, modules, mois, proId: (contact && contact.proId) || "", pageId: page.id || "", nom });
+      await addDoc(collection(db, "propositionsCommerciales"), { json: JSON.stringify(prop), creeLe: horodatage() });
+      setInfo("✓ Proposition enregistrée (Rebecca seule y a accès).");
+    } catch (x) { setInfo("Enregistrement impossible : vérifie la connexion."); }
+  };
+  return (
+    <div className="pg-champ" style={{ borderTop: "1px solid #3a3034", paddingTop: 8 }}>
+      <span style={{ fontWeight: 600 }}>Proposition au client</span>
+      <Champ label="Calculer sur"><select value={mois} onChange={(e) => setMois(Number(e.target.value))}>{DUREES_CALCUL.map((n) => <option key={n} value={n}>{n} mois</option>)}</select></Champ>
+      <p className="tb-note">Total sur {d.mois} mois : <b>{shekels(d.total)}</b> (soit {shekels(d.moyenneParMois)} par mois en moyenne){d.moisOfferts ? ` · ${d.moisOfferts} mois offerts` : ""}{d.economie > 0 ? ` · économie ${shekels(d.economie)} par rapport à la grille (${shekels(d.grille)})` : ""}</p>
+      <div className="tb-actions">
+        <button type="button" className="bouton-secondaire" onClick={pdf}>📄 Proposition en PDF</button>
+        {tel ? <a className="bouton-secondaire" href={lienWhatsApp(tel, message)} target="_blank" rel="noopener noreferrer">💬 Envoyer sur WhatsApp</a>
+          : <button type="button" className="bouton-secondaire" onClick={() => { try { navigator.clipboard.writeText(message); setInfo("Message copié."); } catch (x) { setInfo("Copie impossible."); } }}>📋 Copier le message</button>}
+        <button type="button" className="bouton-secondaire" onClick={enregistrer}>💾 Garder cette proposition</button>
+      </div>
+      {info && <p className="tb-note" role="status">{info}</p>}
+    </div>
   );
 }
 

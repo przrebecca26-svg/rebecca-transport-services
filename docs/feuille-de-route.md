@@ -1,6 +1,6 @@
 # Feuille de route — Rebecca Services
 
-État au 3 décembre 2026, après publication des règles Firebase v43 par Rebecca (déclarée à 10h47, non vérifiable depuis Claude).
+État au 3 décembre 2026, 11h15 : compteurs rendez-vous et partages en ligne (PR #255), Prospection commerciale en ligne (PR #256).
 À lire en premier avec `docs/etat-du-projet.md` (accès, procédure de déploiement, règles de travail).
 
 Légende des statuts : Validé · À développer · En développement · Développé et testé · Sauvegardé sur GitHub · Déployé et vérifié.
@@ -16,7 +16,9 @@ Responsables : [C] Claude fait seul · [R] Rebecca · [C+R] Claude prépare, Reb
 | 3 déc. | #251 | Catégorie Coursiers « Prochainement » | 1523/1523 | Fusionnée · déployée · Déployé et vérifié |
 | 3 déc. | #252 | Fiche pro : boutons lisibles et séparés, libellés, prestations à la ligne, photos agrandissables, partage de la fiche, bouton WhatsApp flottant masqué sur l'annuaire | 1523/1523 + compilation OK | Fusionnée (1592d99) · déployée (6b11296c96536b4bed1a8505, ready) · code publié vérifié · affichage iPhone à confirmer [R] |
 | 3 déc. | #253 | Documents de continuité | — | Fusionnée |
-| 3 déc. | — | Règles Firebase v43 (compteurs rendez-vous et partages ; blocs admin prospects, propositionsCommerciales, supportsCommerciaux) | non testé dans l'émulateur | Publiée par Rebecca (déclaration du 3 déc. à 10h47) · Compteurs non encore alimentés par le site (voir C1) |
+| 3 déc. | — | Règles Firebase v43 (compteurs rendez-vous et partages ; blocs admin prospects, propositionsCommerciales, supportsCommerciaux) | Émulateur : v43 29/29, v37 34/34 (3 déc., 10h55) | Publiée par Rebecca (déclaration du 3 déc. à 10h47) · `firestore.rules` du dépôt aligné sur la v43 (PR #255) |
+| 3 déc. | #255 | Fiche pro : « Demander un rendez-vous » compte `rdv`, le partage compte `partages` (seulement s'il a lieu) ; 4 compteurs affichés dans l'admin | 1528/1528 + compilation OK | Fusionnée (328c27c) · déployée (6b112eea035f71a0483be52a, ready) · Déployé et vérifié (code publié : bundle index-D4aXlf9I.js identique au build, compteurs présents dans ProsAnnuaire et prosBase) · premier vrai clic à constater dans l'admin [R] |
+| 3 déc. | #256 | Admin « Prospection commerciale » (reconstruction, étape 1) | 1543/1543 + compilation OK | Fusionnée (e0ad284) · déployée (6b1130814ed83b3c78d5181d, ready) · Déployé et vérifié (code publié) · essai réel depuis l'admin connectée [R] |
 
 ## 2. Fiche pro de l'annuaire — les 7 points demandés
 
@@ -28,14 +30,16 @@ Responsables : [C] Claude fait seul · [R] Rebecca · [C+R] Claude prépare, Reb
 | 4 | Prestations : liste à la ligne après le titre | Déployé et vérifié (code). Affichage iPhone à confirmer [R] |
 | 5 | Photos agrandissables au clic | Déployé et vérifié (code). Affichage iPhone à confirmer [R] |
 | 6 | Bouton de partage pour la fiche individuelle | Déployé et vérifié (code). Affichage iPhone à confirmer [R] |
-| 7 | Statistiques : clics WhatsApp (en place), demandes de rendez-vous et partages (compteurs à brancher) | Règles v43 publiées. Code du site À développer (C1) |
+| 7 | Statistiques : clics WhatsApp, demandes de rendez-vous et partages | Déployé et vérifié (PR #255). Premiers chiffres à constater dans l'admin [R] |
 
 ## 3. Prochaines étapes — Claude [C], dans l'ordre
 
-- **C1 — Compteurs rendez-vous et partages.** Le bouton « Demander un rendez-vous » doit compter `rdv` (et non plus `whatsapp`) ; le bouton de partage doit compter `partages`. Branche `fiche-pro-stats-rdv-partage`. Statut : À développer. Étapes : code, tests, fusion, déploiement, vérification des compteurs sur le site réel.
+- **C1 — Compteurs rendez-vous et partages.** Statut : Déployé et vérifié (PR #255, 3 déc.).
 - **C2 — Dépannage de la fiche pro.** Si Rebecca signale un défaut sur iPhone, correction sur la même branche de sauvegarde. Statut : À développer (dépend de son retour).
 - **C3 — package-lock.json.** Rend `npm ci` utilisable. Statut : À développer [C+R] (décision à valider : impact sur l'installation).
-- **C4 — Prospection commerciale (reconstruction).** Aucun code retrouvé (ni branche, ni fichier, ni sauvegarde) ; le chiffre de 1 537 tests ne peut pas être vérifié. Reconstruction à partir du cahier des charges, une branche par étape, validation de Rebecca à chaque étape importante. Statut : À développer.
+- **C4 — Prospection commerciale (reconstruction).** Étape 1 Déployé et vérifié (PR #256, 3 déc.) : menu ☰ → Professionnels partenaires → Prospection commerciale. Fiche prospect, offre proposée (formule, modules, détail, montant saisi à la main), statut, historique des échanges, relances J+3 et J+10 après le premier contact (décalées au lendemain si Chabbat ou fête), rendez-vous, signature, conversion en dossier « Brouillon » de l'annuaire, inscrits gratuits avec leurs centres d'intérêt, messages WhatsApp prêts sans prix, statistiques. Données : collection `prospects`.
+  - Étape 2 À développer : afficher les rendez-vous de prospection dans le Calendrier admin ; rappel des relances dans les notifications du matin.
+  - À essayer par Rebecca [R] : créer un prospect test, ajouter un échange, vérifier la relance, le supprimer.
 - **C5 — Simulateur commercial.** Compléter l'existant (Pages pros › Forfait et tarif) sans le dupliquer. Statut : À développer [C+R].
 - **C6 — Mes supports commerciaux (admin).** Visible par Rebecca seule (collections admin uniquement). Export des grilles tarifaires réelles. Statut : À développer [C+R].
 - **C7 — Documents.** Mettre à jour cette feuille de route et `docs/etat-du-projet.md` après chaque étape, avec dates, numéros de PR, résultats de tests et état réel des déploiements.
@@ -69,5 +73,5 @@ Responsables : [C] Claude fait seul · [R] Rebecca · [C+R] Claude prépare, Reb
 
 ## 7. Chiffres de test
 
-- 1523/1523 réussis sur main (après #252).
+- 1543/1543 réussis sur main (après #256). Émulateur : v43 29/29, v37 34/34.
 - Ne pas reprendre 1500, 1507, 1511, 1514, 1516, 1524 ni 1537 : aucune mesure reproductible.

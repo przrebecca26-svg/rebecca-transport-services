@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import { collection, deleteDoc, doc, onSnapshot, serverTimestamp, setDoc } from "firebase/firestore";
 import { db } from "./firebase.js";
 import SupportsCommerciaux from "./SupportsCommerciaux.jsx";
+import { useContratsRestos } from "./contratsRestosBase.js";
 import { aujourdhuiIsrael, enregistrerDossiers, useCategoriesPros, useDossiersPros, useVueCommerciale } from "./prosBase.js";
 import { lireCommercial } from "./pricing/espaceEquipe.js";
 import { FORMULES_PRO, INTERETS_PRO, libelleFormule, libellesInterets, nomCategorie } from "./pricing/pros.js";
@@ -11,7 +12,7 @@ import { lienWhatsApp } from "./pricing/navigation.js";
 import {
   STATUTS_PROSPECT, SOURCES_PROSPECT, TYPES_ECHANGE, LIENS_PROSPECTION, doublonsProspect, filtrerParAuteur, ajouterEchange, conversionPossible, dossierDepuisProspect, erreursProspect,
   filtrerProspects, inscritsGratuits, libelleEchange, libelleSource, libelleStatutProspect, lireProspects, messageInscrit, messageRelance,
-  normaliserProspect, nouvelIdProspect, prochaineRelance, prospectDepuisInscrit, prospectVide, rdvAVenir, relancesAFaire, relancesPrevues, statsProspection,
+  normaliserProspect, nouvelIdProspect, etapesProspect, contratRestoDuProspect, lienContratProspect, prochaineRelance, prospectDepuisInscrit, prospectVide, rdvAVenir, relancesAFaire, relancesPrevues, statsProspection,
 } from "./pricing/prospection.js";
 
 const fr = (d) => (d ? d.split("-").reverse().join("/") : "");
@@ -46,6 +47,7 @@ function FicheProspect({ initial, categories, dossiers, onFermer, auj, moi, tous
   const [info, setInfo] = useState("");
   const [ech, setEch] = useState({ date: auj, type: "whatsapp", texte: "" });
   const [supports, setSupports] = useState(false);
+  const contrats = useContratsRestos(admin && initial.activite === "restaurants");
   const maj = (k, v) => setP({ ...p, [k]: v });
   const enregistrer = async (q0 = p, message = "✓ Enregistré.") => {
     if (!ecriture) { setInfo("Tu peux consulter ce prospect ; Rebecca ne t'a pas donné le droit de le modifier."); return false; }
@@ -54,7 +56,7 @@ function FicheProspect({ initial, categories, dossiers, onFermer, auj, moi, tous
     const err = erreursProspect(q);
     setE(err);
     if (Object.keys(err).length) { setInfo("Corrige les champs en rouge."); return false; }
-    try { await enregistrerProspect(q); setP(q); setInfo(message); return true; } catch (x) { setInfo("Enregistrement impossible. Vérifie la connexion (règles v43 publiées ?)."); return false; }
+    try { await enregistrerProspect(q); setP(q); setInfo(message); return true; } catch (x) { setInfo("Enregistrement impossible. Vérifie la connexion (règles v44 publiées ?)."); return false; }
   };
   const ajouter = async () => {
     if (!ech.texte.trim() && ech.type === "note") return setInfo("Écris la note avant de l'ajouter.");
@@ -92,6 +94,22 @@ function FicheProspect({ initial, categories, dossiers, onFermer, auj, moi, tous
       <h3 style={{ marginBottom: 4 }}>{p.nom || p.contact || "Nouveau prospect"}</h3>
       <p className="tb-note">{libelleStatutProspect(p.statut)} · {libelleSource(p.source)}{p.proId ? " · fiche dans l'annuaire" : ""}{p.dossierCree ? " · dossier partenaire créé" : ""} · démarché par {p.parNom || "Rebecca"}{p.modifiePar ? ` (modifié par ${p.modifiePar})` : ""}</p>
       {(() => { const d = doublonsProspect(p, tous, dossiers || []); return d.length > 0 ? <p className="sc-alerte" role="alert">⚠️ Déjà connu : {d.map((x) => `${x.nom} (${x.type === "pro" ? "dans l'annuaire" : `prospect de ${x.par}`})`).join(", ")}. Vérifie avant de démarcher.</p> : null; })()}
+      {(() => {
+        const contrat = admin ? contratRestoDuProspect(p, contrats || []) : null;
+        const fiche = (dossiers || []).find((d) => d.id && (d.id === p.dossierCree || d.id === p.proId)) || null;
+        const et = etapesProspect(p, { contrat, fiche });
+        return (
+          <div className="pp-bloc" style={{ margin: "8px 0" }}>
+            <p style={{ margin: "0 0 6px", fontWeight: 600 }}>Parcours : {et.perdu ? "clos (pas intéressé)" : `${et.faites} / ${et.total} étapes`}</p>
+            <ol style={{ margin: 0, paddingLeft: 20 }}>
+              {et.etapes.map((x) => <li key={x.v} style={{ opacity: x.fait ? 1 : 0.65 }}>{x.fait ? "✅" : "⬜"} {x.l}{x.optionnel ? " (facultatif)" : ""}</li>)}
+            </ol>
+            {et.prochaine && <p className="tb-note" role="status"><b>Prochaine étape :</b> {et.prochaine.action}</p>}
+            {contrat && <p className="tb-note">📄 Contrat restaurant {contrat.statut === "valide" ? "validé" : "signé, à valider dans Partenaires › Restaurants"}.</p>}
+            {et.signerAuto && ecriture && <button type="button" className="bouton-secondaire" onClick={() => enregistrer({ ...p, statut: "signe", signeLe: p.signeLe || auj }, "✓ Passé à « Signé » (contrat restaurant reçu).")}>Passer à « Signé » (contrat reçu)</button>}
+          </div>
+        );
+      })()}
       {r && <p className="tb-note" role="status">🔔 Relance {r.rang} ({r.jours === 3 ? "J+3" : "J+10"}) : {r.aujourdhui ? "aujourd'hui" : r.enRetard ? `en retard depuis le ${fr(r.date)}` : `le ${fr(r.date)}`}{r.decalee ? " (décalée après Chabbat ou une fête)" : ""}</p>}
       {tel && (
         <div className="tb-actions">
@@ -100,7 +118,7 @@ function FicheProspect({ initial, categories, dossiers, onFermer, auj, moi, tous
         </div>
       )}
       <div className="tb-actions"><button type="button" className="bouton-secondaire" onClick={() => setSupports(true)}>🗂 Supports commerciaux (catalogues, grilles, visuels)</button></div>
-      {tel && <div className="tb-actions">{LIENS_PROSPECTION.slice(0, 2).map((x) => <a key={x.v} className="bouton-secondaire" href={lienWhatsApp(tel, `Bonjour ${p.contact || ""}, voici le lien : ${x.l}\n${x.lien}`)} target="_blank" rel="noopener noreferrer">🔗 {x.v === "pros" ? "Lien inscription pros" : "Lien restaurants"}</a>)}</div>}
+      {tel && <div className="tb-actions">{(() => { const k = lienContratProspect(p); return <a className="bouton-secondaire" href={lienWhatsApp(tel, `Bonjour ${p.contact || ""}, voici ${k.l} :\n${k.lien}`)} target="_blank" rel="noopener noreferrer">📄 Contrat</a>; })()}{LIENS_PROSPECTION.slice(0, 2).map((x) => <a key={x.v} className="bouton-secondaire" href={lienWhatsApp(tel, `Bonjour ${p.contact || ""}, voici le lien : ${x.l}\n${x.lien}`)} target="_blank" rel="noopener noreferrer">🔗 {x.v === "pros" ? "Lien inscription pros" : "Lien restaurants"}</a>)}</div>}
 
       <h4>Coordonnées</h4>
       <Champ label="Commerce ou activité" erreur={e.nom}><input value={p.nom} onChange={(x) => maj("nom", x.target.value)} /></Champ>

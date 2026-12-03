@@ -315,3 +315,43 @@ export const LIENS_PROSPECTION = [
   { v: "annuaire", l: "Voir l'annuaire des professionnels", lien: "https://rebeccaservices.com/#/pros" },
   { v: "site", l: "Le site Rebecca Services", lien: "https://rebeccaservices.com" },
 ];
+
+/* ---------- Parcours complet (point 8, 4 déc. 2026) ---------- */
+// Contrat restaurant signé en ligne qui correspond au prospect (même téléphone, ou même nom de restaurant)
+export function contratRestoDuProspect(p, contrats = []) {
+  if (!p || p.activite !== "restaurants") return null;
+  const tel = chiffresP(p.telephone), nom = motsP(p.nom);
+  return (contrats || []).find((c) => (tel.length >= 8 && [c.telephone, c.portable].some((x) => chiffresP(x) === tel))
+    || (nom.length >= 3 && motsP(c.nom) === nom)) || null;
+}
+const RANG = { a_contacter: 0, contacte: 1, proposition: 2, rdv: 3, signe: 4 };
+// Étapes du prospect jusqu'à la mise en ligne, et ce qu'il reste à faire
+export function etapesProspect(p, { contrat = null, fiche = null } = {}) {
+  const resto = p.activite === "restaurants";
+  const r = p.statut === "perdu" ? -1 : (RANG[p.statut] ?? 0);
+  const contratSigne = resto ? !!contrat || r >= 4 : r >= 4;
+  const etapes = [
+    { v: "contact", l: "Premier contact", fait: !!p.premierContact || r >= 1,
+      action: "Envoie le premier message WhatsApp (bouton « Message WhatsApp prêt »), puis note l'échange." },
+    { v: "proposition", l: resto ? "Formules A / B présentées" : "Proposition envoyée", fait: r >= 2,
+      action: resto ? "Présente les formules A et B (grille restaurants dans les supports) puis passe à « Proposition envoyée »."
+        : "Envoie la proposition (formule, simulateur et PDF dans Pages des pros › Forfait et tarif) puis passe à « Proposition envoyée »." },
+    { v: "rdv", l: "Rendez-vous", fait: p.statut === "rdv" || !!(p.rdv && p.rdv.date), optionnel: true, action: "Si besoin, fixe un rendez-vous (il s'affiche dans le Calendrier)." },
+    { v: "contrat", l: resto ? "Contrat signé en ligne" : "Accord signé", fait: contratSigne,
+      action: resto ? "Envoie le lien du contrat restaurant (« 📄 Contrat ») : le restaurant le remplit et le signe en ligne."
+        : "Quand il accepte l'offre, passe le statut à « Signé »." },
+    resto
+      ? { v: "partenaire", l: "Contrat validé, espace créé", fait: !!contrat && contrat.statut === "valide",
+        action: "Rebecca valide le contrat dans Partenaires › Restaurants (création de l'espace du restaurant)." }
+      : { v: "partenaire", l: "Dossier partenaire", fait: !!(p.dossierCree || p.proId), action: "Rebecca convertit le prospect en partenaire (bouton « Convertir en partenaire »)." },
+  ];
+  if (!resto) etapes.push({ v: "en_ligne", l: "Fiche en ligne", fait: !!fiche && fiche.statut === "accepte",
+    action: "Rebecca complète le dossier (osek pour une formule payante, photos) dans l'Annuaire des professionnels puis l'accepte." });
+  const prochaine = r < 0 ? null : etapes.find((e) => !e.fait && !e.optionnel) || null;
+  return { etapes, prochaine, faites: etapes.filter((e) => e.fait).length, total: etapes.length, perdu: r < 0,
+    signerAuto: resto && !!contrat && r < 4 && r >= 0 };
+}
+// Lien du contrat ou des conditions à envoyer selon l'activité
+export const lienContratProspect = (p) => (p.activite === "restaurants"
+  ? { l: "le contrat partenaire restaurant, à remplir et signer en ligne", lien: "https://rebeccaservices.com/#/restaurant-partenaire" }
+  : { l: "les formules et les conditions des professionnels partenaires (inscription en ligne)", lien: "https://rebeccaservices.com/#/pro" });

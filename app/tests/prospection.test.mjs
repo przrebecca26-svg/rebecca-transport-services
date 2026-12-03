@@ -120,3 +120,26 @@ test("notification du matin : relances à faire et rendez-vous du jour", () => {
   vrai(l.includes("1 relance de prospection à faire (dont 1 en retard)")); vrai(l.includes("14:00 : rendez-vous avec Garage Avi"));
   egal(Q.ligneMatinProspection([], "2026-12-10"), "");
 });
+
+test("parcours complet d'un professionnel : étapes et prochaine action jusqu'à la fiche en ligne", () => {
+  let p = base();
+  let e = Q.etapesProspect(p); egal([e.faites, e.total, e.prochaine.v], [0, 6, "contact"]);
+  p = Q.ajouterEchange(p, { date: "2026-12-04", type: "whatsapp", texte: "1er message" });
+  egal(Q.etapesProspect(p).prochaine.v, "proposition");
+  p = { ...p, statut: "proposition" }; egal(Q.etapesProspect(p).prochaine.v, "contrat"); // le rendez-vous est facultatif
+  p = { ...p, statut: "signe" }; egal(Q.etapesProspect(p).prochaine.v, "partenaire");
+  const d = Q.dossierDepuisProspect(p); p = { ...p, dossierCree: d.id };
+  e = Q.etapesProspect(p, { fiche: d }); egal(e.prochaine.v, "en_ligne");
+  e = Q.etapesProspect(p, { fiche: { ...d, statut: "accepte" } }); egal([e.prochaine, e.faites], [null, 5]);
+  egal(Q.etapesProspect({ ...p, statut: "perdu" }).perdu, true);
+  vrai(Q.lienContratProspect(p).lien.endsWith("#/pro"));
+});
+test("parcours d'un restaurant : contrat signé en ligne reconnu par le téléphone, puis validé", () => {
+  const p = base({ nom: "Pizza Roma", activite: "restaurants", telephone: "054-111-2233", statut: "proposition" });
+  const contrats = [{ id: "c1", nom: "Autre", telephone: "0500000000" }, { id: "c2", nom: "PIZZA ROMA", telephone: "09-9999999", portable: "0541112233", statut: "signe" }];
+  const c = Q.contratRestoDuProspect(p, contrats); egal(c.id, "c2");
+  let e = Q.etapesProspect(p, { contrat: c }); egal([e.signerAuto, e.prochaine.v], [true, "partenaire"]);
+  e = Q.etapesProspect({ ...p, statut: "signe" }, { contrat: { ...c, statut: "valide" } }); egal([e.prochaine, e.total, e.signerAuto], [null, 5, false]);
+  egal(Q.contratRestoDuProspect({ ...p, activite: "beaute" }, contrats), null);
+  vrai(Q.lienContratProspect(p).lien.endsWith("#/restaurant-partenaire"));
+});

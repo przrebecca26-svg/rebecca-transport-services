@@ -407,3 +407,31 @@ Décisions de Rebecca (texte du 3 déc., 17 h 48), mises en œuvre sans toucher 
 - *Confidentialité* : la version publique ne contient ni tarif, ni contrat, ni note, ni journal (test) ; pages et versions privées lisibles par Rebecca seule ; photos lues une par une, jamais listées.
 - *iPhone* : vitrine Mode & Tendances 26 contrôlée en 390 px : aucun débordement, aucune erreur.
 - *À décider* : voir « Décisions à regrouper » (feuille de route).
+
+### 12 sexies. Décisions du 3 déc., 19 h 03, et accès commercial de Jérémy — PR #289
+
+**Espace Business autonome (développé, testé, en ligne ; actif après publication des règles v44)**
+- Le pro dont la formule est **Business** et dont la page est publiée a l'onglet **🖼 Ma vitrine** : présentation, horaires, textes, photos, prestations et tarifs, produits (avec « Indisponible »), puis **Publier** → la page publique est mise à jour aussitôt.
+- Il ne peut jamais toucher : formule, abonnement, droits, modules payants, badge, notes privées de Rebecca. Les sections affichées restent filtrées par les droits fixés par Rebecca (`pagesDroits`).
+- Anti-écrasement : refus si la page a changé entre-temps ; **5 versions** gardées, restaurables par le pro. Rebecca retrouve ses modifications dans le brouillon de sa page (« Le professionnel a modifié sa vitrine lui-même »).
+- **Agenda payant** : onglets Agenda et Réglages d'agenda seulement pour **Pack Pro** ou **Business + module agenda** (grilles inchangées). Les règles v44 l'imposent aussi côté base.
+- Pack Pro : la grille Digital promet l'édition autonome seulement pour Business ; appliqué tel quel (décision à confirmer).
+
+**Coursiers (développé et testé, recrutement toujours fermé, « sous réserve de validation juridique »)**
+- Fréquence de versement réglable : hebdomadaire, tous les 15 jours, mensuelle (Admin › Partenaires).
+- Tous les frais (carburant, parking, péages, entretien, téléphone) à la charge du coursier.
+- Aucune avance d'argent : une course avec achats n'est proposée que si les achats sont **déjà payés**.
+- Annulation après acceptation et incidents (perte, casse, mauvaise adresse) : déclaration avec preuves et historique ; imputation **coursier / client / force majeure** ; une retenue n'est possible que si l'imputation est « coursier », la **conformité juridique vérifiée** et le montant ≤ préjudice justifié (course + valeur du colis + commande remboursée). **Aucune retenue automatique** : Rebecca valide chaque ligne.
+- Clause de non-détournement des clients, avec suspension possible.
+- Compte coursier : historique, brut/net, commissions, pourboires, retenues et remboursements validés, solde, versements, **export CSV**.
+- Règlement, fiche et présentation coursiers régénérés avec ces conditions.
+
+**Jérémy — développement commercial (développé et testé ; actif après v44 + cases cochées dans Équipe)**
+- Dans son propre admin, en plus de toutes ses rubriques transport et livraison (inchangées) : **Annuaire et offres** (pros, restaurants, formules, Club, liens), **Mes supports commerciaux** en lecture (consulter, rechercher, télécharger, imprimer, partager WhatsApp/e-mail ; ni modification, ni import, ni archivage), **Prospection commerciale** (créer des prospects, notes, relances, « Démarché par », alerte **doublon** si le commerce est déjà connu ; conversion et suppression réservées à Rebecca).
+- Mêmes données que Rebecca, sans deuxième bibliothèque : index synchronisé à chaque modification de Rebecca.
+- Droits réglables case par case dans Admin › Équipe. Jamais : notes privées, numéros d'osek, justificatifs, journal, réglages sensibles, comptabilité.
+- Vérifié sur l'émulateur en 390 px : menu, annuaire (aucune donnée privée), supports en lecture, prospect enregistré avec alerte doublon, aucune erreur.
+
+**Règles Firestore v44** : test émulateur 45/45 (et anciennes suites : Club 17/17, supports 51/51). À publier par Rebecca via la page « Règles Firestore v44 » (Tout copier).
+
+**État de mise en ligne** : PR #289 fusionnée (52b05a4) le 4 déc. vers 0 h 45 ; tests 1 643 / 1 643 ; compilation OK ; déployée (déploiement 6b11f231352a9f81130fcb89, prêt) ; code publié vérifié (Admin et pagesProBase contiennent les nouveautés ; accueil, annuaire, #/pro, admin sans erreur). Sauvegarde de l'ancien main : branche `sauvegarde-avant-pr-289`.

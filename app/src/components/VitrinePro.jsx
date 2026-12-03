@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { CHAMPS_PRO, MAX_GALERIE, MAX_PRODUITS, editionDepuisPage, lireEdition } from "../pricing/pagesPro.js";
 import { ajouterPhotoPro, lirePublique, publierEditionPro, useEditionPro, usePhoto } from "../pagesProBase.js";
 
-// MA VITRINE (espace d'un professionnel en formule Business) - décisions de Rebecca du 3 déc. 2026, 19 h 03
+// MA VITRINE (espace d'un professionnel en formule Business ou Pack Pro) - décisions de Rebecca du 3 déc. 2026, 19 h 03
 // Le pro gère lui-même : descriptions, horaires, informations commerciales, tarifs, prestations et produits, photos
 // (logo, couverture, galerie). Il ne voit ni ne change jamais sa formule, ses modules, son abonnement, son badge,
 // ses droits ni les notes de Rebecca. Chaque enregistrement publie la page tout de suite, garde la version précédente
@@ -38,7 +38,7 @@ export default function VitrinePro({ compte, nom }) {
     if (edition) { setF(edition.edition); setBase(edition.majLeMs); return; }
     lirePublique(droits.adresse).then((pub) => { setF(pub ? editionDepuisPage(pub) : null); setBase(null); }, () => setF(null));
   }, [edition]); // eslint-disable-line react-hooks/exhaustive-deps
-  if (!droits.edition) return <div className="pp-bloc"><h3>🖼 Ma vitrine</h3><p className="tb-note">La gestion de ta vitrine est comprise dans la formule Business, une fois ta page en ligne. Parle-en à Rebecca.</p></div>;
+  if (!droits.edition) return <div className="pp-bloc"><h3>🖼 Ma vitrine</h3><p className="tb-note">La gestion de ta vitrine est comprise dans les formules Business et Pack Pro, une fois ta page en ligne. Parle-en à Rebecca.</p></div>;
   if (edition === undefined || f === undefined) return <div className="pp-bloc"><p className="tb-note">Chargement…</p></div>;
   if (!f) return <div className="pp-bloc"><p className="tb-note">Ta page n'est pas encore en ligne : Rebecca la prépare et la publie, puis tu pourras la gérer ici.</p></div>;
   const set = (k, v) => setF({ ...f, [k]: v });

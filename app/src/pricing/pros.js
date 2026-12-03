@@ -621,11 +621,12 @@ export const activitesRSManquantes = (dossiers) => ACTIVITES_RS_FICHES.filter((a
 export function droitsEspacePro(dossier, page = null) {
   const d = normaliserDossier(dossier || {});
   const actif = d.statut === "accepte" && !d.demo;
-  const edition = actif && d.formule === "business";
+  // Édition autonome de la vitrine : Business et Pack Pro (décision de Rebecca du 4 déc.)
+  const edition = actif && (d.formule === "business" || d.formule === "packpro");
   return {
     agenda: actif && formuleAvecAgenda(d.formule, d.modules),
     edition: !!(edition && page && page.adresse && page.statut === "publiee"),
-    catalogue: edition && (d.modules || []).includes("catalogue"),
+    catalogue: edition && d.formule === "business" && (d.modules || []).includes("catalogue"),
     adresse: page && page.statut === "publiee" ? page.adresse : "",
     pageId: page && page.statut === "publiee" ? page.id : "",
     formule: d.formule,

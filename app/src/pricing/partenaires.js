@@ -131,7 +131,7 @@ export const REGLEMENT_COURSIERS = [
   "Je ne travaille jamais pendant Chabbat et les fêtes juives.",
   "Je respecte les clients, le code de la route et la confidentialité de ce que je transporte.",
   "Rebecca peut suspendre mon compte en cas de problème. Un litige se règle au cas par cas, jamais par une retenue automatique.",
-  // 3 déc. 2026, 19 h 03 (décisions de Rebecca, sous réserve de validation juridique avant application)
+  // 3 déc. 2026, 19 h 03 (décisions de Rebecca, validées par Rebecca le 4 déc., sans relecture juridique demandée)
   "Les frais liés à mes courses sont à ma charge : carburant, stationnement et parking, péages, entretien du véhicule, assurance et frais de mon activité.",
   "Rebecca Services ne m'avance aucun argent : une course avec des achats ne m'est confiée que si le client les a déjà payés.",
   "Quand j'accepte une course, je m'engage à la faire jusqu'au bout. Si j'annule sans motif légitime ou si j'abandonne la course, une retenue du montant de la course peut être appliquée (pas en cas d'annulation du client ou de force majeure).",

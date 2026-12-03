@@ -19,6 +19,8 @@ test("gestion de la vitrine : Business, page en ligne ; catalogue avec le module
   egal([b.edition, b.catalogue, b.adresse, b.pageId], [true, true, "salon", "pg1"]);
   egal(P.droitsEspacePro(d({ formule: "business" }), { ...page, statut: "en_creation" }).edition, false);
   egal(P.droitsEspacePro(d({ formule: "vitrine" }), page).edition, false);
+  // Pack Pro : édition autonome aussi (décision du 4 déc.)
+  egal([P.droitsEspacePro(d({ formule: "packpro" }), page).edition, P.droitsEspacePro(d({ formule: "packpro" }), page).catalogue], [true, false]);
   vrai(P.memesDroits(b, P.droitsEspacePro(d({ formule: "business", modules: ["catalogue"] }), page)));
 });
 test("le pro ne modifie que ses champs : jamais formule, sections, modèle, tarif, contrats, notes ni adresse", () => {

@@ -1,6 +1,6 @@
 # Feuille de route — Rebecca Services
 
-État au 3 décembre 2026, 11h40 : compteurs rendez-vous et partages (PR #255), Prospection commerciale (PR #256), Simulateur commercial et Prospection étape 2 (PR #259) en ligne.
+État au 3 décembre 2026, 11h55 : correctif iPhone (PR #263), package-lock (PR #264), Mes supports commerciaux (PR #261), Mes modèles (PR #262) en ligne. Avant, à 11h40 : compteurs rendez-vous et partages (PR #255), Prospection commerciale (PR #256), Simulateur commercial et Prospection étape 2 (PR #259) en ligne.
 À lire en premier avec `docs/etat-du-projet.md` (accès, procédure de déploiement, règles de travail).
 
 Légende des statuts : Validé · À développer · En développement · Développé et testé · Sauvegardé sur GitHub · Déployé et vérifié.
@@ -21,6 +21,34 @@ Responsables : [C] Claude fait seul · [R] Rebecca · [C+R] Claude prépare, Reb
 | 3 déc. | #256 | Admin « Prospection commerciale » (reconstruction, étape 1) | 1543/1543 + compilation OK | Fusionnée (e0ad284) · déployée (6b1130814ed83b3c78d5181d, ready) · Déployé et vérifié (code publié) · essai réel depuis l'admin connectée [R] |
 | 3 déc. | #259 | Simulateur commercial (coût sur 6/12/24/36 mois, proposition PDF, message WhatsApp, proposition gardée) + Prospection étape 2 (rendez-vous dans le Calendrier, relances dans la notification de 7h) | 1550/1550 + compilation OK + fonction Netlify chargée | Fusionnée (7e60972) · déployée (6b11341d166be88ae04359c0, ready) · Déployé et vérifié (code publié) · notification de 7h à constater demain matin [R] · essai du PDF avec un vrai prospect [R] |
 
+## 1 bis. Suivi en 18 points demandé par Rebecca (3 déc., 11h43) — référence des comptes rendus par lot
+
+Référence commerciale : projet › `claude/reference-commerciale-officielle.md` (décisions validées, à ne plus redemander).
+
+| # | Lot | Statut au 3 déc. 11h55 |
+|---|---|---|
+| 1 | Affichage général iPhone | Débordements des cartes partenaires : **Déployé et vérifié** (PR #263, navigateur mobile 375/390/430 px, 14 catégories). Restent : zones de sécurité iOS (dégradé gris en haut), espace vide en bas de l'accueil, contrôle des autres pages |
+| 2 | Accueil | À développer : Restaurants & Traiteurs dans le bloc partenaires, nombre réel d'avis, bouton « laisser un avis » (vérifier l'existant), message Chabbat limité à Rebecca Services |
+| 3 | Annuaire | À développer : « Netanya · Netanya », nom « Mode & Tendances 26 », logos et visuels de remplacement, catégories Digital & Informatique et Boutiques/créations, « Voir la fiche », « professionnels référencés », présentation française d'une fiche en hébreu, priorité de mes activités partout |
+| 4 | Tests des fiches pros | Partiel : fiche Nails by Alexia validée visuellement par Rebecca ; tests automatiques des liens (WhatsApp, partage, lien direct) à faire |
+| 5 | Vitrine Mode & Tendances 26 | Publiée par Rebecca (aucun produit voulu). À corriger : menu coupé, aperçus Téléphone/Tablette/Ordinateur, bouton « Retour à l'édition », titre et « 26 » seul, espaces, intitulés boutique, WhatsApp identifiable, rubriques vides masquées |
+| 6 | Générateur de vitrines selon les métiers | À développer après vérification de l'existant (intitulés boutique / beauté / artisan, catalogue facultatif, lien catalogue externe) |
+| 7 | Prospection | Déployé (PR #256, #259). Étapes « En attente de réponse », « À relancer », « Inscription gratuite », « Formule acceptée » à ajouter ; tests de bout en bout |
+| 8 | Longue distance | Principes et repères validés ; client : remplacer « sur devis » par un montant calculé ; manque Économique Eilat |
+| 9 | Conditions restaurants | Validées (retour 3 mois, frais après 60 jours) ; à intégrer dans les documents restaurants |
+| 10 | Export des catalogues | En ligne en PDF (Mes grilles, PR #261) ; à ajouter : version texte, durées, acomptes, conditions |
+| 11 | Club Partenaires (scénario C) | À construire désactivé ; plafonds à confirmer |
+| 12 | Coursiers | Commissions déjà conformes ; recrutement fermé par l'interrupteur existant (Réglages › Pages du site) |
+| 13 | Interrupteur recrutement | Existe déjà (voir 12) ; à rendre plus visible dans l'admin |
+| 14 | Calendrier iPhone | Attente des exemples de Rebecca |
+| 15 | Package-lock, Firestore, sécurité | Package-lock **Déployé et vérifié** (PR #264) ; règles v43 testées sur l'émulateur |
+| 16 | Non-régression et mises en production | 1564/1564 tests ; chaque mise en ligne vérifiée sur le site réel |
+| 17 | Cahier des charges et feuille de route | À jour à chaque lot |
+| 18 | Hébreu | En dernier |
+
+### Ce que fait Rebecca (avec ChatGPT), liste du 3 déc. 11h42
+Développement du réseau (visuel « Professionnels, faites-vous connaître », démarchage, inscriptions gratuites, relances, formules payantes, restaurants et traiteurs, boutiques, autres métiers) · visuels publicitaires sans prix (général, restaurants, boutiques, réseau pro, transport, Nails, Hair, Slim & Lift, RegenX, Epoxy, Digital, formats stories) · livret commercial privé (après réception des catalogues) · dossier juriste · dossier comptable et réglementation.
+
 ## 2. Fiche pro de l'annuaire — les 7 points demandés
 
 | # | Point | Statut |
@@ -37,12 +65,12 @@ Responsables : [C] Claude fait seul · [R] Rebecca · [C+R] Claude prépare, Reb
 
 - **C1 — Compteurs rendez-vous et partages.** Statut : Déployé et vérifié (PR #255, 3 déc.).
 - **C2 — Dépannage de la fiche pro.** Si Rebecca signale un défaut sur iPhone, correction sur la même branche de sauvegarde. Statut : À développer (dépend de son retour).
-- **C3 — package-lock.json.** Rend `npm ci` utilisable. Statut : À développer [C+R] (décision à valider : impact sur l'installation).
+- **C3 — package-lock.json.** Déployé et vérifié (PR #264, validé par Rebecca le 3 déc.).
 - **C4 — Prospection commerciale (reconstruction).** Étape 1 Déployé et vérifié (PR #256, 3 déc.) : menu ☰ → Professionnels partenaires → Prospection commerciale. Fiche prospect, offre proposée (formule, modules, détail, montant saisi à la main), statut, historique des échanges, relances J+3 et J+10 après le premier contact (décalées au lendemain si Chabbat ou fête), rendez-vous, signature, conversion en dossier « Brouillon » de l'annuaire, inscrits gratuits avec leurs centres d'intérêt, messages WhatsApp prêts sans prix, statistiques. Données : collection `prospects`.
   - Étape 2 Déployé et vérifié (PR #259) : rendez-vous dans le Calendrier (Rebecca seule), relances et rendez-vous du jour dans la notification de 7h.
   - À essayer par Rebecca [R] : créer un prospect test, ajouter un échange, vérifier la relance, le supprimer.
 - **C5 — Simulateur commercial.** Déployé et vérifié (PR #259) dans Pages des pros › Forfait et tarif : coût total sur la durée, proposition en PDF, message WhatsApp prêt, « Garder cette proposition ». Les prix viennent du calcul existant. Reste [C+R] : relecture du texte du PDF par Rebecca ; « transformation en contrat » = bouton existant « Le client accepte ce tarif ».
-- **C6 — Mes supports commerciaux (admin).** Visible par Rebecca seule (collections admin uniquement). Export des grilles tarifaires réelles. Statut : À développer [C+R].
+- **C6 — Mes supports commerciaux (admin).** Déployé et vérifié (PR #261) : 9 grilles PDF tirées des vrais prix, versions datées, documents classés. Lot 4 « Mes modèles » : Déployé et vérifié (PR #262).
 - **C7 — Documents.** Mettre à jour cette feuille de route et `docs/etat-du-projet.md` après chaque étape, avec dates, numéros de PR, résultats de tests et état réel des déploiements.
 
 ## 4. Ce que fait Rebecca [R]
@@ -54,7 +82,6 @@ Responsables : [C] Claude fait seul · [R] Rebecca · [C+R] Claude prépare, Reb
   - conditions restaurants : retour gratuit sous 3 mois, mise à jour mensuelle incluse, frais de création après 60 jours, relance à J+5, archivage sans suppression automatique, validation juridique ;
   - Club Partenaires (reste désactivé jusqu'à validation) ;
   - grilles Beauté et Digital ;
-  - vérification finale Mode & Tendances 26 ;
   - vérification du Calendrier.
 - Publier elle-même chaque nouvelle règle Firebase, à partir de la page « Tout copier ».
 - Traduction en hébreu : en dernier.
@@ -74,5 +101,5 @@ Responsables : [C] Claude fait seul · [R] Rebecca · [C+R] Claude prépare, Reb
 
 ## 7. Chiffres de test
 
-- 1550/1550 réussis sur main (après #259). Émulateur : v43 29/29, v37 34/34.
+- 1564/1564 réussis sur main (après #264). Émulateur : v43 29/29, v37 34/34.
 - Ne pas reprendre 1500, 1507, 1511, 1514, 1516, 1524 ni 1537 : aucune mesure reproductible.

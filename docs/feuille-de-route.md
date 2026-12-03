@@ -46,6 +46,13 @@ Référence commerciale : projet › `claude/reference-commerciale-officielle.md
 | 17 | Cahier des charges et feuille de route | À jour à chaque lot |
 | 18 | Hébreu | En dernier |
 
+### Demandes du 3 déc. 12h14-12h15 (à développer, sur l'existant, sans 2e système)
+- **Mes supports commerciaux, version complète** : 6 rubriques avec miniatures — Mes catalogues de présentation (13 sections, ouverture plein écran et défilement des pages sans téléchargement) · Mes grilles tarifaires (système dynamique actuel conservé, données ACTIVES de l'admin comme source, RegenX confidentiel respecté) · Mon livret commercial (sommaire, chapitre seul ou livret complet) · Mes publicités et visuels (par activité et format, sans prix) · Mes arguments et outils commerciaux (messages, relances, objections, comparatifs, offres de lancement) · Mes documents et archives. Actions communes : voir, plein écran, imprimer, PDF, JPG/PNG, partage du vrai fichier (WhatsApp iPhone), copier le texte, versionner. Reprendre le kit commercial déjà réalisé (PDF et images du projet) sans réimport.
+- **Gros fichiers** : stockage de fichiers sécurisé (Firebase Storage) au lieu des documents Firestore ; objectifs images 10 Mo, PDF 50 Mo, livret 100 Mo ; import de plusieurs fichiers à la fois. Demandera un bloc de règles Storage à publier par Rebecca.
+- **PDF générés** : logo officiel, mise en page sans page presque vide (ex. grille Coursier du 3 déc. : 3e page quasi vide).
+- **Prospection** : accès aux supports adaptés depuis la fiche d'un prospect ; test du parcours complet (création, échanges, relances, rendez-vous, proposition, conversion).
+- **Admin iPhone** : voile gris corrigé (PR #273) ; titres en double et boutons trop hauts à alléger sur toutes les rubriques (fait sur Prospection et Mes supports).
+
 ### Nouvelle demande (3 déc. 11h56) : « Mes supports commerciaux » = espace de présentation sur iPhone — À développer, sur le système existant (pas de 2e système)
 - Onglets Présentations · Catalogues · Grilles tarifaires, classés par activité (16 activités, dont longue distance, boutiques, formules pros, Club Partenaires, coursiers).
 - Par document : consulter, plein écran, agrandir, télécharger, partager le vrai PDF (WhatsApp, e-mail), imprimer, favori, remplacer par une nouvelle version.
@@ -103,5 +110,5 @@ Développement du réseau (visuel « Professionnels, faites-vous connaître », 
 
 ## 7. Chiffres de test
 
-- 1571/1571 réussis sur main (après #271). Émulateur : v43 29/29, v37 34/34.
+- 1571/1571 réussis sur main (après #273). Émulateur : v43 29/29, v37 34/34.
 - Ne pas reprendre 1500, 1507, 1511, 1514, 1516, 1524 ni 1537 : aucune mesure reproductible.

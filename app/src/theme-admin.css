@@ -236,3 +236,13 @@ html:has(.theme-sombre), body:has(.theme-sombre) { background: #080709; }
   .theme-sombre .ts-contenu .ag-titre { min-height: 42px; }
   .theme-sombre .tdb-h2 { font-size: 1.35rem; }
 }
+
+/* 3 déc. 2026, 17h30 (capture de Rebecca, « Pages des pros ») : même allègement pour les écrans qui utilisent les
+   boutons pp-bouton / bouton-secondaire (pages des pros et des restaurants, partenaires…) et marge sur les côtés */
+@media (max-width: 600px) {
+  .theme-sombre .ts-contenu .pg-admin, .theme-sombre .ts-contenu .pg-editeur { padding-left: 14px; padding-right: 14px; box-sizing: border-box; }
+  .theme-sombre .ts-contenu .pp-bouton { padding: 10px 18px; font-size: 15px; }
+  .theme-sombre .ts-contenu .bouton-secondaire { padding: 8px 14px; font-size: 14px; }
+  .theme-sombre .ts-contenu h2 { font-size: 1.35rem; line-height: 1.25; }
+  .theme-sombre .ts-contenu .pp-bloc h3 { font-size: 1.1rem; }
+}

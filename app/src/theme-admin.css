@@ -212,3 +212,13 @@
   .theme-sombre .tdb-h2 { max-width: none; }
   .admin-tableau > * { max-width: 960px; }
 }
+
+/* 3 déc. 2026 (retour iPhone de Rebecca) : plus de voile gris au-dessus de l'en-tête de l'administration.
+   L'en-tête était semi-transparent avec un flou sur un fond en dégradé : il devient opaque, et le fond de l'appareil
+   (sous la barre d'état) prend le même noir. */
+html:has(.theme-sombre), body:has(.theme-sombre) { background: #080709; }
+.theme-sombre .ts-entete { background: #080709; -webkit-backdrop-filter: none; backdrop-filter: none; }
+/* Rangée d'onglets compacte (une seule ligne qui défile) pour les rubriques récentes */
+.theme-sombre .ts-onglets { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; padding: 2px 0 6px; margin: 0; }
+.theme-sombre .ts-onglets::-webkit-scrollbar { display: none; }
+.theme-sombre .ts-onglets > button { flex: none; min-height: 36px; padding: 6px 12px; font-size: 14px; white-space: nowrap; }

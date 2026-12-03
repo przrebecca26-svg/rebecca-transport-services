@@ -198,9 +198,8 @@ export default function SupportsCommerciaux() {
   return (
     <section>
       <div className="pp-bloc">
-        <h2>🗂️ Mes supports commerciaux</h2>
-        <p className="tb-note">Réservé à toi : ces documents ne sont jamais sur une adresse publique du site.</p>
-        <div className="tb-actions">
+        <p className="tb-note">🗂️ Réservé à toi : ces documents ne sont jamais sur une adresse publique du site.</p>
+        <div className="ts-onglets">
           {[["grilles", "📊 Mes grilles"], ["documents", "📁 Mes documents"]].map(([v, l]) => (
             <button key={v} type="button" className={vue === v ? "pp-bouton" : "bouton-secondaire"} onClick={() => setVue(v)}>{l}</button>
           ))}

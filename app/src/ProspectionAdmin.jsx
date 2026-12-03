@@ -230,10 +230,9 @@ export default function ProspectionAdmin() {
   return (
     <section>
       <div className="pp-bloc">
-        <h2>🎯 Prospection commerciale</h2>
-        <p className="tb-note">Réservé à toi : personne d'autre ne voit cette page ni ces données.</p>
+        <p className="tb-note">🎯 Réservé à toi : personne d'autre ne voit cette page ni ces données.</p>
         {erreur && <p className="tb-note" role="alert">Lecture impossible : vérifie que les règles Firebase v43 sont bien publiées.</p>}
-        <div className="tb-actions">
+        <div className="ts-onglets">
           {[["suivi", "Suivi"], ["inscrits", "🆓 Inscrits gratuits"], ["stats", "📊 Statistiques"]].map(([v, l]) => (
             <button key={v} type="button" className={vue === v ? "pp-bouton" : "bouton-secondaire"} onClick={() => setVue(v)}>{l}</button>
           ))}

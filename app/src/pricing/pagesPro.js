@@ -150,6 +150,27 @@ export const SECTIONS = [
   { id: "contact", nom: "Contact et réseaux" },
 ];
 export const nomSection = (id) => (SECTIONS.find((s) => s.id === id) || { nom: id }).nom;
+// 3 déc. 2026 (Rebecca, Mode & Tendances 26) : intitulés adaptés au métier. Une boutique parle de collections et de
+// livraison, pas de « zone d'intervention ». Un intitulé personnalisé (page.intitules[id]) passe toujours en premier.
+const MOTS_BOUTIQUE = /boutique|mode|v[êe]tement|pr[êe]t-[àa]-porter|accessoire|bijou|chaussure|maroquinerie|perruque|collection|cr[ée]ation|d[ée]co/i;
+const MOTS_BEAUTE = /onglerie|ongle|nail|coiff|esth[ée]ti|beaut[ée]|cils|sourcils|maquill|[ée]pilation|massage|soin/i;
+export function metierDePage(p) {
+  if (!p || p.type === "restaurant") return "restaurant";
+  const t = `${p.nom || ""} ${p.specialite || ""} ${p.accroche || ""}`;
+  return MOTS_BOUTIQUE.test(t) ? "boutique" : MOTS_BEAUTE.test(t) ? "beaute" : "services";
+}
+const INTITULES_METIER = {
+  boutique: { produits: "Collections", zone: "Localisation et zone de livraison", tarifs: "Prix", livraison: "Livraison et retrait" },
+  beaute: { produits: "Prestations", tarifs: "Tarifs", galerie: "Galerie de réalisations", reservation: "Prise de rendez-vous" },
+  services: { produits: "Services proposés", galerie: "Galerie de réalisations", zone: "Zone d'intervention" },
+};
+export function intituleSection(id, p) {
+  const perso = p && p.intitules && typeof p.intitules[id] === "string" && p.intitules[id].trim();
+  if (perso) return perso.slice(0, 40);
+  return (INTITULES_METIER[metierDePage(p)] || {})[id] || nomSection(id);
+}
+// Le dernier mot court d'un nom (ex. « 26 ») ne reste jamais seul sur une ligne : espace insécable avant lui
+export const nomInsecable = (nom) => String(nom || "").replace(/\s+(\S{1,3})$/, "\u00a0$1");
 const SECTIONS_REFERENCEMENT = ["presentation", "horaires", "zone", "contact"];
 const SECTIONS_VITRINE = ["presentation", "galerie", "produits", "tarifs", "horaires", "zone", "livraison", "infos", "avis", "contact"];
 // Ce que la formule permet. Changer de formule ou d'option change cette liste ; les DONNEES restent dans la page.

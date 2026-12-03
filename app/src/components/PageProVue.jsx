@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import "../pages-pro.css";
 import {
-  lienPolices, lienReseauPage, lienWhatsAppPage, messageParDefaut, messageProduit, nomSection, police,
+  lienPolices, lienReseauPage, lienWhatsAppPage, messageParDefaut, messageProduit, nomSection, intituleSection, nomInsecable, police,
 } from "../pricing/pagesPro.js";
 import { useMenuFicheResto, usePhoto } from "../pagesProBase.js";
 import { Panier } from "./RestosVitrine.jsx";
@@ -59,6 +59,8 @@ export function lisible(voulue, fond, autres = []) {
 }
 const paragraphes = (t) => String(t || "").split(/\n{2,}|\n/).filter((x) => x.trim()).map((x, i) => <p key={i}>{x}</p>);
 
+// 3 déc. 2026 : icône WhatsApp sur le bouton, pour qu'il soit reconnu tout de suite
+const IconeWa = () => <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" style={{ marginInlineEnd: 6, verticalAlign: "-3px" }}><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.7.8-.8 1-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.8 11.9 11.9 0 0 0 4.6 4c1.7.7 2.4.8 3.2.7a2.8 2.8 0 0 0 1.8-1.3 2.3 2.3 0 0 0 .2-1.3c-.1-.1-.3-.2-.5-.3Z" /></svg>;
 export default function PageProVue({ page, largeur = 0, apercu = false }) {
   const [zoom, setZoom] = useState(null);
   const [panier, setPanier] = useState(false);
@@ -108,9 +110,10 @@ export default function PageProVue({ page, largeur = 0, apercu = false }) {
   const etroit = (largeur || ecran) < 700;
   const classes = ["pv", `pv-entete-${d.entete}`, `pv-titres-${d.titres}`, `pv-produits-${d.produits}`, `pv-galerie-${d.galerie}`, `pv-largeur-${d.largeur}`, `pv-fond-${d.fond}`, `pv-boutons-${d.boutons}`, etroit ? "pv-mobile" : "", apercu ? "pv-apercu" : ""].join(" ");
 
-  const boutonWa = (label = p.boutonWhatsApp, message) => (wa ? <a className="pv-bouton" href={message ? lienWhatsAppPage(p.whatsapp || p.telephone, message) : wa} target="_blank" rel="noopener noreferrer">{label}</a> : null);
+  const boutonWa = (label = p.boutonWhatsApp, message) => (wa ? <a className="pv-bouton pv-bouton-wa" href={message ? lienWhatsAppPage(p.whatsapp || p.telephone, message) : wa} target="_blank" rel="noopener noreferrer"><IconeWa />{label}</a> : null);
   const boutonInsta = insta ? <a className="pv-bouton pv-bouton-2" href={insta} target="_blank" rel="noopener noreferrer">{p.boutonInstagram}</a> : null;
-  const titreSection = (id, n) => <h2 className="pv-h2">{d.titres === "numeros" && <span className="pv-num">{String(n).padStart(2, "0")}</span>}<span>{nomSection(id)}</span></h2>;
+  // 3 déc. 2026 (Rebecca) : intitulés adaptés au métier (une boutique n'a pas de « zone d'intervention »)
+  const titreSection = (id, n) => <h2 className="pv-h2">{d.titres === "numeros" && <span className="pv-num">{String(n).padStart(2, "0")}</span>}<span>{intituleSection(id, p)}</span></h2>;
 
   const resto = p.type === "restaurant";
   const contenus = {
@@ -198,7 +201,7 @@ export default function PageProVue({ page, largeur = 0, apercu = false }) {
       <div className="pv-entete-texte">
         {p.logo && <Img id={p.logo} alt={`Logo ${p.nom}`} className="pv-logo" />}
         {(p.specialite || p.cacherout) && <p className="pv-specialite">{[p.specialite, p.cacherout].filter(Boolean).join(" · ")}</p>}
-        <h1 className="pv-h1">{p.nom}</h1>
+        <h1 className="pv-h1">{nomInsecable(p.nom)}</h1>
         {p.accroche && <p className="pv-accroche">{p.accroche}</p>}
         <div className="pv-actions">
           {resto && p.lienCommande ? <a className="pv-bouton" href={p.lienCommande} target="_blank" rel="noopener noreferrer">{p.boutonCommande} ↗</a> : boutonWa()}
@@ -213,7 +216,7 @@ export default function PageProVue({ page, largeur = 0, apercu = false }) {
       {d.menu === "ancres" && visibles.length > 2 && (
         <nav className="pv-menu" aria-label="Sections">
           <span className="pv-menu-nom">{p.nom}</span>
-          <div>{visibles.filter((id) => id !== "contact").slice(0, 5).map((id) => <a key={id} href={`#pv-${id}`} onClick={(e) => { e.preventDefault(); const el = e.currentTarget.closest(".pv").querySelector(`[data-section="${id}"]`); if (el) el.scrollIntoView({ behavior: "smooth" }); }}>{nomSection(id)}</a>)}</div>
+          <div>{visibles.filter((id) => id !== "contact").slice(0, 5).map((id) => <a key={id} href={`#pv-${id}`} onClick={(e) => { e.preventDefault(); const el = e.currentTarget.closest(".pv").querySelector(`[data-section="${id}"]`); if (el) el.scrollIntoView({ behavior: "smooth" }); }}>{intituleSection(id, p)}</a>)}</div>
         </nav>
       )}
       {entete}

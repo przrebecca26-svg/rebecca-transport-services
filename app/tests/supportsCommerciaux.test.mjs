@@ -48,14 +48,15 @@ test("PDF d'une grille : vrai PDF, plusieurs pages si besoin", () => {
 });
 test("documents : fichier refusé si trop lourd ou mauvais type", () => {
   vrai(S.erreurFichier({ type: "application/zip", size: 10 }));
-  vrai(S.erreurFichier({ type: "application/pdf", size: 800000 }));
+  vrai(S.erreurFichier({ type: "application/pdf", size: 30 * 1024 * 1024 }));
+  egal(S.erreurFichier({ type: "application/pdf", size: 800000 }), "");
   egal(S.erreurFichier({ type: "image/jpeg", size: 300000 }), "");
 });
 test("documents : lecture tolérante, filtres, tri par version, regroupement par activité", () => {
   const l = [S.normaliserSupport({ id: "1", nom: "A", activite: "nails", version: "2026-12-01" }), S.normaliserSupport({ id: "2", nom: "B", activite: "nails", version: "2026-12-03", niveau: "confidentiel" }), S.normaliserSupport({ id: "3", activite: "pirate", niveau: "x" })];
   egal(l[2].activite, "general"); egal(l[2].niveau, "commercial");
   egal(S.filtrerSupports(l, { activite: "nails" }).map((d) => d.id).join(), "2,1");
-  egal(S.filtrerSupports(l, { niveau: "confidentiel" }).length, 1);
+  egal(S.filtrerSupports(l, { niveau: "interne" }).length, 1); // ancien « confidentiel » lu comme « interne »
   egal(S.parActivite(l).map((x) => x.activite.v).join(), "general,nails");
 });
 test("base64 aller-retour", () => {
@@ -69,4 +70,58 @@ test("version texte : mêmes lignes que le PDF, conditions de réservation (acom
   vrai(t.startsWith("REBECCA SERVICES — NAILS PRESTIGE")); vrai(t.includes("tarifs en vigueur au 03/12/2026"));
   vrai(t.includes("- Acompte à la réservation : 20 %, 10 ₪ minimum")); vrai(t.includes("- Horaires : 09:00 – 18:00"));
   vrai(t.includes("Semi-permanent (VSP)")); vrai(!/[\u202f\u00a0]/.test(t));
+});
+
+import * as T from "../src/pricing/stockageSupports.js";
+test("v2 : six rubriques, kit intégré sans prix, catégories par défaut", () => {
+  egal(S.RUBRIQUES.map((r) => r.v).join(), "catalogues,grilles,livret,publicites,arguments,archives");
+  vrai(S.KIT_INTEGRE.length >= 15);
+  vrai(S.KIT_INTEGRE.every((k) => k.integre && k.url.startsWith("/brand/kit/") && k.rubrique === "publicites"));
+  const c = S.lireConfig("");
+  egal(c.categories.catalogues.length, S.SECTIONS_CATALOGUES.length); egal((c.enCours || []).length, 0);
+  egal(S.lireConfig("{abimé").categories.publicites.length, S.FORMATS_PUBLICITE.length);
+});
+test("v2 : archives, favoris, catégories, nouvelle version", () => {
+  const a = S.normaliserSupport({ id: "a", nom: "Catalogue Nails", rubrique: "catalogues", categorie: "Beauté", activite: "nails", version: "2026-12-01" });
+  const b = S.normaliserSupport({ id: "b", nom: "Ancien", rubrique: "catalogues", archive: true });
+  const c = S.normaliserSupport({ id: "c", nom: "Flyer", rubrique: "publicites", favori: true });
+  const l = [a, b, c];
+  egal(S.filtrerSupports(l, { rubrique: "catalogues" }).map((d) => d.id).join(), "a");
+  egal(S.filtrerSupports(l, { rubrique: "archives" }).length, 3);
+  egal(S.filtrerSupports(l, { favoris: true }).map((d) => d.id).join(), "c");
+  egal(S.filtrerSupports(l, { texte: "nails" }).map((d) => d.id).join(), "a");
+  egal(S.parCategorie([a, c], ["Beauté"]).map((g) => g.categorie).join(), "Beauté,Autres");
+  const v = S.nouvelleVersion(a, { id: "a2", version: "2026-12-03" });
+  egal(v.numero, 2); egal(v.versionDe, "a"); egal(v.archive, false); egal(v.categorie, "Beauté");
+});
+test("stockage découpé : morceaux, compteur, alertes 50/70/80, réserve pour le site", () => {
+  const b64 = "x".repeat(T.TAILLE_MORCEAU * 2 + 5);
+  const m = T.decouper(b64);
+  egal(m.length, 3); egal(m.join(""), b64);
+  egal(T.idMorceau("abc", 2), "c_abc_2");
+  vrai(T.PLAFOND_SUPPORTS <= T.CAPACITE_FIRESTORE - 400 * 1024 * 1024);
+  const doc = (o) => ({ octets: Math.floor(o * 3 / 4), morceaux: 1, octetsMiniature: 0, stockage: "firestore" }); // place réelle = base64 (×4/3)
+  egal(T.compteurStockage([]).alerte, 0);
+  egal(T.compteurStockage([doc(T.PLAFOND_SUPPORTS * 0.55)]).alerte, 50);
+  egal(T.compteurStockage([doc(T.PLAFOND_SUPPORTS * 0.75)]).alerte, 70);
+  egal(T.compteurStockage([doc(T.PLAFOND_SUPPORTS * 0.85)]).alerte, 80);
+  egal(T.compteurStockage([doc(T.PLAFOND_SUPPORTS * 0.9)], T.PLAFOND_SUPPORTS * 0.2).possible, false);
+  egal(T.compteurStockage([{ ...doc(50 * 1024 * 1024), stockage: "site" }]).utilise, 0); // kit du site non compté
+  vrai(T.estimationCouts([doc(1e6)]).stockage.startsWith("0 ₪"));
+});
+test("stockage : doublons et imports interrompus à nettoyer", () => {
+  egal(T.doublon([{ id: "1", hash: "h1" }, { id: "2", hash: "h2", archive: true }], "h1").id, "1");
+  egal(T.doublon([{ id: "1", hash: "h1" }], "zz"), null);
+  const maintenant = 1_000_000_000;
+  const n = T.importsANettoyer([{ id: "vieux", debutMs: maintenant - 20 * 60000 }, { id: "recent", debutMs: maintenant - 60000 }, { id: "fini", debutMs: maintenant - 30 * 60000 }], [{ id: "fini" }], maintenant);
+  egal(n.map((x) => x.id).join(), "vieux");
+});
+test("PDF des grilles : pas de dernière page presque vide (espacements resserrés, texte inchangé)", () => {
+  const g = S.grilleCoursierTransport(TARIFS);
+  const normal = S.miseEnPageGrille(g, "2026-12-03", 1);
+  const serre = [0.92, 0.85, 0.78].map((k) => S.miseEnPageGrille(g, "2026-12-03", k));
+  vrai(serre.every((x) => x.pages.length <= normal.pages.length));
+  const tailles = serre.flatMap((x) => x.pages.flat()).filter((e) => e.t === "texte").map((e) => e.taille);
+  vrai(Math.min(...tailles) >= 9);
+  vrai(S.grillePdf(g, "2026-12-03").length > 1000);
 });

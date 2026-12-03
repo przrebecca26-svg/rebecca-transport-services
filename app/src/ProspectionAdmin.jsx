@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { collection, deleteDoc, doc, onSnapshot, serverTimestamp, setDoc } from "firebase/firestore";
 import { db } from "./firebase.js";
+import SupportsCommerciaux from "./SupportsCommerciaux.jsx";
 import { aujourdhuiIsrael, enregistrerDossiers, useCategoriesPros, useDossiersPros } from "./prosBase.js";
 import { FORMULES_PRO, INTERETS_PRO, libelleFormule, libellesInterets, nomCategorie } from "./pricing/pros.js";
 import { lienWhatsApp } from "./pricing/navigation.js";
@@ -43,6 +44,7 @@ function FicheProspect({ initial, categories, dossiers, onFermer, auj }) {
   const [e, setE] = useState({});
   const [info, setInfo] = useState("");
   const [ech, setEch] = useState({ date: auj, type: "whatsapp", texte: "" });
+  const [supports, setSupports] = useState(false);
   const maj = (k, v) => setP({ ...p, [k]: v });
   const enregistrer = async (q = p, message = "✓ Enregistré.") => {
     const err = erreursProspect(q);
@@ -74,6 +76,12 @@ function FicheProspect({ initial, categories, dossiers, onFermer, auj }) {
     if (!window.confirm || !window.confirm(`Supprimer définitivement le prospect « ${p.nom || p.contact} » ?`)) return;
     try { await supprimerProspect(p.id); onFermer(); } catch (x) { setInfo("Suppression impossible."); }
   };
+  if (supports) return (
+    <div>
+      <button type="button" className="tdb-retour" onClick={() => setSupports(false)}>← Fiche de {p.nom || p.contact || "ce prospect"}</button>
+      <SupportsCommerciaux filtreProspect={{ nom: p.nom || p.contact, activite: p.activite === "restaurants" ? "restos" : "" }} />
+    </div>
+  );
   return (
     <div className="pp-bloc">
       <button type="button" className="tdb-retour" onClick={onFermer}>← Tous les prospects</button>
@@ -86,6 +94,7 @@ function FicheProspect({ initial, categories, dossiers, onFermer, auj }) {
           <a className="bouton-secondaire" href={`tel:${tel}`}>📞 Appeler</a>
         </div>
       )}
+      <div className="tb-actions"><button type="button" className="bouton-secondaire" onClick={() => setSupports(true)}>🗂 Mes supports commerciaux (catalogues, grilles, visuels)</button></div>
 
       <h4>Coordonnées</h4>
       <Champ label="Commerce ou activité" erreur={e.nom}><input value={p.nom} onChange={(x) => maj("nom", x.target.value)} /></Champ>

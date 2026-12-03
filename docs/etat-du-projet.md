@@ -1,4 +1,4 @@
-# État du projet Rebecca Services — mis à jour le 3 décembre 2026 (11h40)
+# État du projet Rebecca Services — mis à jour le 3 décembre 2026 (18h45)
 
 Document de continuité : à lire en premier à chaque nouvelle conversation.
 Légende : Validé · À développer · En développement · Développé et testé · Sauvegardé sur GitHub · Déployé et vérifié.
@@ -17,14 +17,14 @@ Légende : Validé · À développer · En développement · Développé et test
 | #252 | Fiche pro de l'annuaire : boutons lisibles et séparés, prestations à la ligne, photos agrandissables, partage de la fiche, bouton WhatsApp flottant masqué sur l'annuaire | 1523/1523 + compilation OK | Fusionnée (commit 1592d99) · déployée (deploy 6b11296c96536b4bed1a8505, état ready) · code publié vérifié (empreinte identique au build de main) · **affichage sur iPhone à vérifier par Rebecca** |
 | #255 | Compteurs « demandes de rendez-vous » et « partages » de la fiche pro ; `firestore.rules` du dépôt = v43 | 1528/1528 + émulateur v43 29/29, v37 34/34 | Fusionnée (328c27c) · déployée (6b112eea035f71a0483be52a, ready) · code publié vérifié |
 | #256 | Admin « Prospection commerciale » (étape 1) | 1543/1543 + compilation OK | Fusionnée (e0ad284) · déployée (6b1130814ed83b3c78d5181d, ready) · code publié vérifié · essai réel par Rebecca à faire |
+| #285 | Décisions du 3 déc. 17 h 48 : drainage Slim & Lift 250 ₪ / 60 min, Économique 90 ₪ au-delà de 120 km réglable + rentabilité, Eilat en estimation indicative + simulation, Club Partenaires, corrections du calendrier iPhone, tests de cohérence des tarifs | 1629/1629 + compilation OK + émulateur 17/17 | Fusionnée (987616b) · déployée (6b1196977f48cdaec3965000, ready) · vérifiée en ligne · drainage à publier par Rebecca (1 clic) |
 | #259 | Simulateur commercial (durée, PDF, WhatsApp, proposition gardée) + Prospection étape 2 (Calendrier, notification 7h) | 1550/1550 + compilation OK | Fusionnée (7e60972) · déployée (6b11341d166be88ae04359c0, ready) · code publié vérifié · notification de 7h à constater |
 
 ## En attente (à ne pas considérer comme fait)
-- **Mes supports commerciaux** (admin) : Statut : À développer.
 - **Vérification des tests de l'environnement complet** : `npm ci` ne fonctionne pas (aucun fichier package-lock.json dans le dépôt). Les tests sont lancés avec `npm test` (1550 réussis), la compilation avec `npx vite build` après `npm install --no-save`. À ajouter : un package-lock.json pour rendre l'installation reproductible.
 
 ## Chiffres de tests
-- 1550 / 1550 réussis sur main (3 déc., après #259).
+- 1629 / 1629 réussis sur main (3 déc., après #285).
 - Les chiffres 1500, 1507, 1511, 1514, 1516, 1524 et 1537 figurant dans d'anciens documents ne correspondent à aucune mesure reproductible. Ne pas les reprendre.
 
 ## Décisions validées (3 déc.) — inchangées
@@ -44,5 +44,5 @@ Légende : Validé · À développer · En développement · Développé et test
 ## Déploiement (procédure)
 1. `git checkout main && git pull --ff-only origin main`
 2. Dans `app/` : `npm install --no-save` puis `npx vite build` (doit réussir).
-3. Depuis la racine du dépôt : `npx -y @netlify/mcp@latest --site-id c407a8e6-6e29-4623-a3ef-6adb42777726 --proxy-path "<chemin fourni par l'outil Netlify>"`.
+3. Avant l'envoi : retirer `app/node_modules` et `app/dist` (sinon l'envoi est refusé, erreur 500). Depuis la racine du dépôt : `npx -y @netlify/mcp@latest --site-id c407a8e6-6e29-4623-a3ef-6adb42777726 --proxy-path "<chemin fourni par l'outil Netlify>"`.
 4. Vérifier sur https://rebeccaservices.com que le bundle publié correspond au build.

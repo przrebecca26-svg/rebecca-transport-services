@@ -158,7 +158,20 @@ export function prestationsAffichees(activite, enBase = [], depart = []) {
   if (base.length) return trier(base);
   return trier((depart || []).filter((p) => p.activite === activite && p.publiee === true && p.typePrix !== "prive"));
 }
-export function grilleCatalogue(activite, nom, prestations, ajustementPourcent = 0) {
+// Conditions de réservation d'une activité (réglages Admin › Activités) : jours, horaires, acompte, délai
+const JOURS_COURTS = ["dim.", "lun.", "mar.", "mer.", "jeu.", "ven.", "sam."];
+export function conditionsActivite(a) {
+  if (!a) return [];
+  const l = [];
+  if (Array.isArray(a.jours) && a.jours.length) l.push({ libelle: "Jours", valeur: a.jours.map((j) => JOURS_COURTS[j]).join(", ") });
+  if (a.debut && a.fin) l.push({ libelle: "Horaires", valeur: `${a.debut} – ${a.fin}` });
+  if (a.acomptePourcent) l.push({ libelle: "Acompte à la réservation", valeur: `${a.acomptePourcent} %${a.acompteMin ? `, ${shek(a.acompteMin)} minimum` : ""}` });
+  if (a.delaiAcompteHeures) l.push({ libelle: "Délai pour régler l'acompte", valeur: `${a.delaiAcompteHeures} h` });
+  if (a.fabricationJours) l.push({ libelle: "Délai de fabrication", valeur: `${a.fabricationJours} jours` });
+  if (a.ajustementPourcent) l.push({ libelle: "Ajustement appliqué à tous les prix", valeur: `${a.ajustementPourcent > 0 ? "+" : ""}${a.ajustementPourcent} % (déjà compris ci-dessus)` });
+  return l;
+}
+export function grilleCatalogue(activite, nom, prestations, ajustementPourcent = 0, activiteReglages = null) {
   const parCat = new Map();
   for (const p of prestations) {
     const a = avecAjustement(p, ajustementPourcent);
@@ -167,7 +180,21 @@ export function grilleCatalogue(activite, nom, prestations, ajustementPourcent =
     const duree = libelleDuree(a);
     parCat.get(cat).push({ libelle: `${a.nom}${duree ? ` (${duree})` : ""}`, valeur: libellePrix(a) });
   }
-  return { id: activite, titre: nom, sousTitre: "Tarifs", activite, sections: [...parCat.entries()].map(([titre, lignes]) => ({ titre, lignes, notes: [] })) };
+  const cond = conditionsActivite(activiteReglages);
+  return { id: activite, titre: nom, sousTitre: "Tarifs", activite, sections: [...parCat.entries()].map(([titre, lignes]) => ({ titre, lignes, notes: [] })).concat(cond.length ? [{ titre: "Conditions de réservation", lignes: cond, notes: ["Aucun service pendant Chabbat et les fêtes."] }] : []) };
+}
+// Version texte copiable d'une grille (pour ChatGPT, WhatsApp, notes) : mêmes données que le PDF
+export function grilleTexte(g, date = "") {
+  const l = [`REBECCA SERVICES — ${g.titre.toUpperCase()}`, `${g.sousTitre}${date ? ` · tarifs en vigueur au ${fr(date)}` : ""}`, ""];
+  for (const s of g.sections) {
+    if (!s.lignes.length && !s.notes.length) continue;
+    l.push(`## ${s.titre}`);
+    for (const x of s.lignes) l.push(`- ${x.libelle} : ${x.valeur}`);
+    for (const n of s.notes) l.push(`  (${n})`);
+    l.push("");
+  }
+  l.push("rebeccaservices.com · WhatsApp +972 54-738-0193");
+  return l.join("\n").replace(/[\u202f\u00a0]/g, " ");
 }
 
 /* ---------- PDF d'une grille (plusieurs pages si besoin) ---------- */

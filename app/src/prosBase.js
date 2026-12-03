@@ -82,9 +82,11 @@ export function useCandidaturesPros(actif) {
 }
 export const supprimerCandidature = (cle) => deleteDoc(doc(db, "prosCandidatures", cle));
 
-// Compteurs d'une fiche (visites, clics WhatsApp) : +1 seulement ; sans les regles v37, rien ne se passe
+// Compteurs d'une fiche : visites, clics WhatsApp (v37), demandes de rendez-vous et partages (v43).
+// +1 seulement ; sans les regles qui l'autorisent, rien ne se passe (aucune erreur visible).
+export const CHAMPS_STATS_PRO = ["visites", "whatsapp", "rdv", "partages"];
 export function compterPro(id, champ) {
-  if (!id || !["visites", "whatsapp"].includes(champ)) return;
+  if (!id || !CHAMPS_STATS_PRO.includes(champ)) return;
   setDoc(doc(db, "prosStats", id), { [champ]: increment(1) }, { merge: true }).catch(() => {});
 }
 export function useStatsPros(actif) {

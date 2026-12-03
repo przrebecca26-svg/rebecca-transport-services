@@ -1,6 +1,7 @@
 // TESTS DU RESEAU DE PROFESSIONNELS PARTENAIRES (25 nov. 2026)
 import { test, egal, vrai, section } from "./outils.mjs";
 import * as P from "../src/pricing/pros.js";
+import { readFileSync } from "fs";
 
 section("Réseau de professionnels partenaires");
 const AUJ = "2026-11-25";
@@ -101,4 +102,32 @@ test("textes : français et hébreu ont les mêmes clés, toutes les conditions 
   egal(T.sens("he"), "rtl");
   egal(P.lireCategories(null).find((c) => c.id === "menage").nomHe, "ניקיון ותחזוקה");
   egal(T.erreursTraduites({ nom: "Votre nom." }, T.TEXTES.he).nom, "השם שלכם.");
+});
+
+// 3 déc. 2026 (règles v43) : compteurs « demandes de rendez-vous » et « partages » de la fiche
+section("Fiche pro : compteurs rendez-vous et partages (v43)");
+test("tableau du réseau : rdv et partages lus séparément des clics WhatsApp", () => {
+  const d = { ...base(), statut: "accepte", formule: "gratuit" };
+  const t = P.tableauReseau({ dossiers: [d], categories: CATS, stats: { p1: { visites: 7, whatsapp: 3, rdv: 2, partages: 4 } }, aujourdhui: AUJ });
+  const l = t.lignes.find((x) => x.id === "p1");
+  egal(l.visites, 7); egal(l.clics, 3); egal(l.rdv, 2); egal(l.partages, 4);
+});
+test("tableau du réseau : fiche sans compteur = 0 partout", () => {
+  const d = { ...base(), statut: "accepte", formule: "gratuit" };
+  const l = P.tableauReseau({ dossiers: [d], categories: CATS, stats: {}, aujourdhui: AUJ }).lignes[0];
+  egal([l.visites, l.clics, l.rdv, l.partages].join(","), "0,0,0,0");
+});
+test("fiche : « Demander un rendez-vous » compte rdv, le partage compte partages, WhatsApp reste whatsapp", () => {
+  const src = readFileSync(new URL("../src/components/ProsAnnuaire.jsx", import.meta.url), "utf8");
+  vrai(src.includes('onClick={onRdv}>{t.demanderRdv}'));
+  vrai(src.includes('onRdv={() => !apercu && compterPro(f.id, "rdv")}'));
+  vrai(src.includes('onPartage={() => !apercu && compterPro(f.id, "partages")}'));
+  vrai(src.includes('onClic={() => !apercu && compterPro(f.id, "whatsapp")}'));
+  const base2 = readFileSync(new URL("../src/prosBase.js", import.meta.url), "utf8");
+  vrai(base2.includes('["visites", "whatsapp", "rdv", "partages"]'));
+});
+test("règles du dépôt = v43 : prosStats accepte rdv et partages, blocs admin présents", () => {
+  const r = readFileSync(new URL("../../firestore.rules", import.meta.url), "utf8");
+  vrai(r.includes('hasOnly(["visites", "whatsapp", "rdv", "partages"])'));
+  ["prospects", "propositionsCommerciales", "supportsCommerciaux"].forEach((c) => vrai(r.includes(`match /${c}/{id}`)));
 });

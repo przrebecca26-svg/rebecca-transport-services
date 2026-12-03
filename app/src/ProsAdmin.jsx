@@ -296,7 +296,7 @@ function FicheDossier({ initial, categories, dossiers, stats, onFermer, donnees 
       <h3 style={{ marginBottom: 4 }}>{d.nomCommercial || "Nouveau professionnel"}</h3>
       <p className="tb-note">
         {libelleStatutPro(d.statut)} · {libelleFormule(d.formule)}{d.badge ? " · ✅ vérifié" : ""}{d.source === "inscription" ? " · inscrit depuis le site" : ""}
-        {(st.visites || st.whatsapp) ? ` · 👁 ${st.visites || 0} visites · 💬 ${st.whatsapp || 0} clics` : ""}
+        {(st.visites || st.whatsapp || st.rdv || st.partages) ? ` · 👁 ${st.visites || 0} visites · 💬 ${st.whatsapp || 0} clics WhatsApp · 📅 ${st.rdv || 0} demandes de rendez-vous · 🔗 ${st.partages || 0} partages` : ""}
       </p>
       {tel && <a className="bouton-secondaire" href={lienWhatsApp(tel, `Bonjour ${d.prenom || d.nomCommercial}, c'est Rebecca de Rebecca Services, au sujet de votre fiche dans l'annuaire des professionnels.`)} target="_blank" rel="noopener noreferrer">💬 WhatsApp</a>}
 
@@ -497,7 +497,7 @@ function TableauReseau({ dossiers, categories, stats, donnees }) {
       <p>Total : <b>{shek(t.total)}</b></p>
       <p className="tb-note">Trois comptes séparés : la création Digital et les abonnements ne se mélangent jamais avec les livraisons. Les dépenses (essence…) des livraisons restent dans Finances et Statistiques.</p>
       <h4>Par professionnel</h4>
-      {t.lignes.map((l) => <p key={l.id} className="tb-note"><b>{l.nom}</b> · {l.formule} · Digital {shek(l.digital)} · abonnement {shek(l.abonnementPeriode)} · livraisons {l.livraisons} ({shek(l.livraisonsEncaisse)}) · 👁 {l.visites} · 💬 {l.clics}</p>)}
+      {t.lignes.map((l) => <p key={l.id} className="tb-note"><b>{l.nom}</b> · {l.formule} · Digital {shek(l.digital)} · abonnement {shek(l.abonnementPeriode)} · livraisons {l.livraisons} ({shek(l.livraisonsEncaisse)}) · 👁 {l.visites} · 💬 {l.clics} · 📅 {l.rdv} · 🔗 {l.partages}</p>)}
     </div>
   );
 }
@@ -660,7 +660,7 @@ export default function ProsAdmin() {
                 <button key={d.id} type="button" className="bouton-secondaire" style={{ display: "block", width: "100%", textAlign: "left", margin: "6px 0" }} onClick={() => setOuvert(d)}>
                   <b>{d.nomCommercial}</b>{d.demo ? " 🧪 démo" : ""}{pub && pub.verifie ? " ✅" : ""}
                   <br />
-                  <small>{nomCategorie(categories, d.categorie)} · {d.villes} · {libelleStatutPro(d.statut)} · {libelleFormule(d.formule)}{pub ? " · 🌐 dans l'annuaire" : ` · ⛔ pas dans l'annuaire (${pourquoi})`}{libellesInterets(d.interets).length ? ` · 💡 ${libellesInterets(d.interets).join(", ")}` : ""}{st.visites ? ` · 👁 ${st.visites}` : ""}{st.whatsapp ? ` · 💬 ${st.whatsapp}` : ""}</small>
+                  <small>{nomCategorie(categories, d.categorie)} · {d.villes} · {libelleStatutPro(d.statut)} · {libelleFormule(d.formule)}{pub ? " · 🌐 dans l'annuaire" : ` · ⛔ pas dans l'annuaire (${pourquoi})`}{libellesInterets(d.interets).length ? ` · 💡 ${libellesInterets(d.interets).join(", ")}` : ""}{st.visites ? ` · 👁 ${st.visites}` : ""}{st.whatsapp ? ` · 💬 ${st.whatsapp}` : ""}{st.rdv ? ` · 📅 ${st.rdv}` : ""}{st.partages ? ` · 🔗 ${st.partages}` : ""}</small>
                 </button>
               );
             })}

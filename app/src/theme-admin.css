@@ -222,3 +222,17 @@ html:has(.theme-sombre), body:has(.theme-sombre) { background: #080709; }
 .theme-sombre .ts-onglets { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; padding: 2px 0 6px; margin: 0; }
 .theme-sombre .ts-onglets::-webkit-scrollbar { display: none; }
 .theme-sombre .ts-onglets > button { flex: none; min-height: 36px; padding: 6px 12px; font-size: 14px; white-space: nowrap; }
+
+/* 3 déc. 2026 (retour iPhone de Rebecca, suite) : titres et boutons allégés dans toutes les rubriques
+   (Demandes, Finances, Calendrier, Réglages…), seulement sur téléphone. Rien ne change sur ordinateur. */
+@media (max-width: 600px) {
+  .theme-sombre .ts-contenu .tb-bouton { min-height: 42px; padding: 8px 14px; font-size: 15px; }
+  .theme-sombre .ts-contenu .tb-filtres { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; gap: 6px; }
+  .theme-sombre .ts-contenu .tb-filtres::-webkit-scrollbar { display: none; }
+  .theme-sombre .ts-contenu .tb-filtre { flex: none; min-height: 36px; padding: 6px 12px; font-size: 14px; white-space: nowrap; }
+  .theme-sombre .ts-contenu .tb-bloc h3 { font-size: 16px; }
+  .theme-sombre .ts-contenu .fm-petit { min-height: 38px; padding: 6px 12px; }
+  .theme-sombre .ts-contenu .dp-fleche, .theme-sombre .ts-contenu .ag-fleche { min-height: 42px; }
+  .theme-sombre .ts-contenu .ag-titre { min-height: 42px; }
+  .theme-sombre .tdb-h2 { font-size: 1.35rem; }
+}

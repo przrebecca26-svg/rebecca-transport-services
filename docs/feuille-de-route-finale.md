@@ -1,6 +1,6 @@
 # Rebecca Services — Feuille de route jusqu'à la finalisation
 
-*Mise à jour : jeudi 3 décembre 2026, 13 h (heure d'Israël). Dernière PR fusionnée : #276. Site en ligne vérifié après le déploiement de 12 h 50.*
+*Mise à jour : jeudi 3 décembre 2026, 13 h 40 (heure d'Israël). Dernière PR fusionnée : #278. Site en ligne vérifié après le déploiement de 13 h 35.*
 
 **Légende**
 - ✅ Déployé et vérifié
@@ -25,42 +25,39 @@ Les décisions déjà validées ne sont pas reprises : elles sont dans `claude/r
 - ⬜ Contrôler les liens Waze, Google Maps et Plans (terminaux de l'aéroport).
 - ⬜ Vérifier les notifications et les compteurs réels.
 
-### 2. Mes supports commerciaux (PR #261, #269, #276)
-- ✅ Six rubriques distinctes : catalogues, grilles, livret, publicités, arguments, documents et archives.
-- ✅ Kit commercial intégré sans réimport : 17 visuels classés dans Publicités, sans prix.
-- ✅ Miniatures de chaque document (images et 1re page des PDF).
-- ✅ Plein écran, glissement entre les pages, zoom, mode présentation sans boutons admin.
-- ✅ Impression ; partage du vrai fichier par WhatsApp, un seul ou plusieurs à la fois ; copie du texte.
-- ✅ Recherche, filtres (activité, type, mois), favoris.
-- ✅ Catégories et sous-catégories créées par toi (ajouter, renommer, monter, retirer).
-- ✅ Ajouter (plusieurs fichiers à la fois), remplacer (nouvelle version, l'ancienne est archivée), renommer, déplacer, archiver, supprimer avec confirmation.
-- ✅ Grilles consultables à l'écran, tirées des tarifs ACTIFS de l'admin ; RegenX marquée interne.
-- ✅ PDF des grilles : logo officiel, plus de dernière page presque vide.
-- ✅ Livret : choix des chapitres, couverture avec logo, sommaire, numéros de page, un seul PDF.
-- ✅ Accès depuis la fiche prospect (bouton « Mes supports commerciaux »).
-- 🟡 Essai réel sur ton iPhone avec tes propres fichiers (voir partie B).
-- ⬜ Téléchargement d'un PDF en JPG/PNG page par page (aujourd'hui : PDF ou image d'origine).
-- ⬜ Ajouter dans « Arguments » les textes du kit : avantages, comparatif des formules, réponses aux objections, offres de lancement.
+### 2. Mes supports commerciaux (PR #261, #269, #276, #278)
+- ✅ Six rubriques ; recherche, filtres (activité, public, date), favoris ; catégories et sous-catégories créées par toi.
+- ✅ Kit v4 + présentations du 3 déc. intégrés : 46 documents (allégés sans perte visible, miniatures entières), classés par activité et catégorie, statut actif ou brouillon selon ton tri du 13 h 07, notes de correction sur chaque brouillon.
+- ✅ 17 visuels publicitaires d'origine (QR restaurant d'origine conservé tel quel) ; miniatures entières, sans rognage.
+- ✅ Catalogues générés par le site pour chaque activité (couverture avec le logo de l'activité, grille complète, conditions).
+- ✅ 9 livrets prêts (général, Transport & Livraison, Beauté, Epoxy, Digital, Restaurants & Traiteurs, Boutiques & Commerces, Professionnels, complet) + livret personnalisé ; couverture, sommaire, pagination.
+- ✅ Grilles complètes : prix actifs + conditions validées (calcul du prix, ramassage, longue distance, suppléments, restaurants, pros, Nails, Hair 40 %, RegenX, Epoxy, Digital) ; logo de chaque activité ; PDF, texte, impression.
+- ✅ 26 textes commerciaux classés (présentation, prospection, argumentaire, comparatif, objections, relances, remerciements, fidélisation, parrainage en brouillon) : lecture, modification, copie, WhatsApp, prénom / entreprise / activité, favoris ; accès depuis la fiche prospect.
+- ✅ Sur chaque carte : 👁 voir · ⬇ télécharger · 🖨 imprimer · 💬 WhatsApp (vrai fichier) ; pages en JPG ou PNG ; envoi de plusieurs fichiers.
+- ✅ Archives : documents actifs, anciennes versions, archivés, confidentiels ; « afficher aussi dans » sans copie du fichier ; dates réelles.
+- ✅ Messages temporaires effacés après quelques secondes et au changement de rubrique ; champ de date vide remplacé par une liste des mois.
+- ✅ Import classé automatiquement (nom du fichier : rubrique, catégorie, interne, brouillon, anciennes grilles archivées).
+- 🟡 Essai sur ton iPhone (partie B).
+- ⬜ Corriger le texte des PDF brouillons (« tout Israël », mention Chabbat des partenaires, longue distance, acompte mariée, RegenX, maintenance Digital) puis les repasser en « actif ».
 - ⬜ Contrôle de cohérence PDF ↔ admin ↔ site client, rubrique par rubrique.
 
 ### 3. Stockage et sécurité des documents
-- ✅ Stockage Firestore découpé, gratuit, 25 Mo par fichier, 600 Mo réservés : le site garde toujours au moins 400 Mo.
-- ✅ Compteur, alertes à 50, 70 et 80 %, estimation des coûts (0 ₪ aujourd'hui).
-- ✅ Compression des images sans perte visible ; doublons détectés ; contrôle d'intégrité à chaque ouverture.
-- ✅ Imports interrompus nettoyés automatiquement ; suppression complète des morceaux.
-- ✅ Cache sur le téléphone ; sauvegarde complète en ZIP.
-- ✅ Confidentialité vérifiée sur l'émulateur (51 contrôles) : public, clientes, partenaires et e-mail non vérifié refusés.
-- ⏸ Exclusion des données binaires des index Firestore : réglage dans la console, à faire par toi (partie B).
-- ⬜ Migration future vers Firebase Storage (seulement si tu décides un jour du forfait payant) : les catégories, favoris et archives sont déjà prévus pour suivre.
+- ✅ Stockage Firestore découpé, gratuit, 25 Mo par fichier, 600 Mo réservés aux supports sur le 1 Go gratuit ; compteur, alertes 50 / 70 / 80 %, coûts estimés (0 ₪).
+- ✅ Compression, doublons (empreinte du fichier d'origine), intégrité, nettoyage des imports interrompus, cache, sauvegarde ZIP.
+- ✅ Confidentialité vérifiée sur l'émulateur (51 contrôles). Le kit intégré au site ne contient aucun document interne (test automatique) et n'est pas indexé par Google.
+- ✅ Kit intégré servi par le site : 0 octet de ton quota Firestore.
+- ⏸ Exclusion des contenus des index Firestore : réglage console (partie B), facultatif.
+- ⬜ Migration future vers Firebase Storage seulement si tu décides un jour du forfait payant.
 
 ### 4. Catalogues
-- ⬜ Ajouter : ramassage scolaire ; les 3 formules longue distance ; explication RegenX (diagnostic seul) ; Nails, dépose offerte pour tes poses (60/80 ₪ sinon) ; Hair, acompte mariée 40 % ; conditions de maintenance Digital (250/450/750 ₪ par mois, sans engagement).
-- ⬜ Export complet des catalogues (PDF + texte copiable) depuis la rubrique.
+- ✅ Grilles et catalogues générés : ramassage, 3 formules longue distance, RegenX (diagnostic seul), dépose Nails offerte, acompte mariée 40 %, maintenance Digital.
+- ⬜ Nouveaux visuels de couverture : Restaurants & Traiteurs, Boutiques & Commerces, Réseau de professionnels (ChatGPT), puis intégration.
 
 ### 5. Tarifs et moteur de calcul
 - ⬜ Comparer admin, PDF et moteur de réservation (transport, courses, Hatan & Kala, déménagement, scolaire, restaurants, pros, Beauté, Digital).
 - ⬜ Vérifier plafond Netanya, prix fixes par ville, aller-retour, suppléments (nuit, urgence, attente, arrêts, bagages, péages).
-- ⬜ Appliquer l'acompte mariée de 40 % à la réservation Hair.
+- ✅ Acompte mariée 40 % appliqué à la réservation Hair, même si la prestation de l'admin n'a pas son propre acompte (PR #278).
+- ✅ Contrôle ChatGPT du 3 déc. : plafond Netanya 100 ₪ et nuit +10 % sont bien les tarifs validés de la refonte des 25-26 nov. (45 ₪ = palier 5 km, 15 % = ancienne grille). Aucun changement.
 
 ### 6. Transport privé et coursier
 - ⬜ Montant estimatif longue distance affiché au client (moteur du Devis rapide réutilisé).
@@ -118,13 +115,10 @@ Les décisions déjà validées ne sont pas reprises : elles sont dans `claude/r
 ## B. Ce que Rebecca doit faire
 
 ### Aujourd'hui, sur l'iPhone (5 minutes)
-- [ ] Admin › Mes supports commerciaux : ouvrir les 6 rubriques et vérifier que tout s'affiche.
-- [ ] Publicités : ouvrir un visuel en plein écran, glisser vers le suivant, essayer « Présenter ».
-- [ ] « Sélectionner » 2 visuels › « Partager » › WhatsApp : vérifier que les vraies images partent.
-- [ ] Catalogues › « Ajouter » : importer 1 PDF et 2 images (plusieurs à la fois).
-- [ ] Grilles : ouvrir une grille, puis « PDF / WhatsApp » (logo en haut, pas de page presque vide).
-- [ ] Livret : cocher 3 chapitres, « Créer le livret ».
-- [ ] Prospection : ouvrir une fiche prospect › « Mes supports commerciaux ».
+- [ ] Admin › Mes supports commerciaux : ouvrir les 6 rubriques (catalogues, livrets et textes sont déjà remplis).
+- [ ] Livret : ouvrir « Livret complet », puis le télécharger ou l'envoyer.
+- [ ] Arguments : écrire un prénom et une entreprise, puis « Copier » ou « WhatsApp » sur un texte.
+- [ ] **Importer tes 2 documents internes** (ils ne peuvent pas être mis sur le site, qui est public) : rubrique « Mes arguments et outils » › « Ajouter » › choisir « 01-Argumentaires-et-messages-par-metier.pdf » et « 02-Plan-terrain-objections-et-relances.pdf » (ou « Argumentaire-et-Prospection-INTERNE.pdf », c'est le même). Ils se classent tout seuls en 🔒 interne.
 - [ ] Me dire ce qui ne va pas, avec une capture si possible.
 
 ### Réglage Firebase (facultatif, recommandé, 3 minutes)
@@ -149,6 +143,8 @@ Ce réglage évite d'indexer inutilement le contenu des fichiers. Il ne change r
 
 ## C. Liste pour ChatGPT (relecture et visuels, jamais de prix)
 
+- [ ] Nouvelles couvertures : Restaurants & Traiteurs (restauration), Boutiques & Commerces (commerces, vêtements), Réseau de professionnels (plusieurs métiers, différente du Digital).
+- [ ] Envoyer les originaux des visuels créés depuis le 8 nov. (les fichiers « Jette un œil à cette image » sont des liens, pas les images) : professionnels partenaires, restaurants ×2, partenaires ×2, référencement gratuit, boutiques, vitrines.
 - [ ] Créer les visuels publicitaires sans prix (posts, stories, flyers) dans l'identité noir, or rose, rose poudré, avec les vrais logos. Les ajouter ensuite dans « Mes publicités et visuels ».
 - [ ] Relire les textes des catalogues ajoutés (ramassage, longue distance, RegenX, maintenance Digital) : style et clarté seulement.
 - [ ] Proposer des réponses aux objections et des arguments de vente. Claude vérifie leur cohérence avec le site avant de les intégrer.

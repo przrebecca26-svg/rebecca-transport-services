@@ -1,10 +1,10 @@
 # Cahier des charges intégral — Rebecca Services
 
-*Version consolidée du 3 décembre 2026 (mise à jour 13 h, après la PR #276). Elle remplace les versions du 25 novembre et les sections 9 et 10, qui restent en archive dans le projet.*
+*Version consolidée du 3 décembre 2026 (mise à jour 13 h 40, après la PR #278). Elle remplace les versions du 25 novembre et les sections 9 et 10, qui restent en archive dans le projet.*
 
 ## 1. Le projet
 
-**Rebecca Services** (anciennement Rebecca Transport & Services), à Netanya, intervient dans toute Israël.
+**Rebecca Services** (anciennement Rebecca Transport & Services), à Netanya, intervient dans tout Israël.
 
 - **Signature** : « Votre temps est précieux, je vous aide à en profiter. »
 - **WhatsApp** : 054-738-0193 · **Instagram** : @rebecca_services · **Site** : rebeccaservices.com.
@@ -266,7 +266,7 @@ Formules : Référencement gratuit, Vitrine, Business + modules, Pack Pro (prix 
 
 ## 11. Méthode de travail
 
-- Branche, puis tests automatiques (1 576 réussis au 3 décembre, 13 h), compilation, PR, fusion et mise en ligne Netlify par Claude (autorisé par Rebecca).
+- Branche, puis tests automatiques (1 581 réussis au 3 décembre, 13 h 40), compilation, PR, fusion et mise en ligne Netlify par Claude (autorisé par Rebecca).
 - À chaque fin de lot :
   - ce qui est réalisé et ce qui est publié ;
   - les tests et les anomalies ;
@@ -316,3 +316,18 @@ Formules : Référencement gratuit, Vitrine, Business + modules, Pack Pro (prix 
 **Reste à faire** : voir `claude/feuille-de-route-finale-3-dec.md` (Claude / Rebecca / ChatGPT).
 
 **Point de reprise** : partie A, section 1 (admin iPhone, autres rubriques), puis catalogues manquants, logos de l'annuaire et multi-sous-catégories, montant longue distance, tournées groupées.
+
+### 12 bis. Suite du 3 décembre, 13 h 40 — PR #278 (déployée et vérifiée en ligne)
+
+**Supports commerciaux v3** :
+- Kit commercial v4 (base prioritaire) + présentations du 3 déc. (00 h) intégrés au site : 46 PDF dans `app/public/brand/kit/docs/` (allégés sans perte visible, 23 Mo), miniatures dans `docs/mini/`, liste dans `pricing/kitDocuments.js`. Aucun document interne (test automatique) ; dossier non indexé (robots.txt). Kits v1 et v3 : versions antérieures, non intégrées (pas de doublon).
+- Documents internes (08 Prospection : argumentaires par métier, plan terrain / objections / relances = « Argumentaire INTERNE ») : jamais sur le site (dépôt public) ; Rebecca les importe dans le stockage privé, classement 🔒 automatique.
+- Catalogues générés par activité (`cataloguesGeneres.js`) et 9 livrets préparés (`LIVRETS_PREPARES`), refaits à chaque ouverture : toujours à jour.
+- Grilles complètes : `pricing/conditionsCommerciales.js` (textes des décisions validées, aucun prix nouveau), descriptions des prestations, plus de durée répétée, Netanya retirée des villes fixes (prix selon la distance).
+- 26 textes commerciaux (`pricing/messagesCommerciaux.js`), personnalisables ; import classé par nom de fichier (`classerImport`).
+- Acompte mariée 40 % appliqué à la réservation même si la prestation de l'admin n'a pas son acompte (`acomptes.js`).
+- « toute Israël » corrigé en « tout Israël » sur le site.
+
+**Contrôle des grilles (remarques ChatGPT)** : plafond Netanya 100 ₪ et nuit +10 % = tarifs validés de la refonte des 25-26 nov. (45 ₪ = palier 5 km ; 15 % = ancienne grille) : aucun changement. Urgence : transport +5 / +10 ₪ dans l'heure, livraison +10 ₪ (expliqué dans la grille).
+
+**Vérification des PDF du kit** (aucun prix dans les présentations) : à corriger dans les brouillons — « toute Israël », mention Chabbat sur les documents partenaires, longue distance « sur devis », paiement sans virement ni PayPal (Transport), maintenance sans engagement absente (Digital), acompte mariée et tarif RegenX après diagnostic absents (Beauté), drainage cité sur un visuel mais absent du catalogue du site (Slim & Lift).

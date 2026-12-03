@@ -1,6 +1,6 @@
 # Cahier des charges intégral — Rebecca Services
 
-*Version consolidée du 3 décembre 2026 (mise à jour 13 h 40, après la PR #278). Elle remplace les versions du 25 novembre et les sections 9 et 10, qui restent en archive dans le projet.*
+*Version consolidée du 3 décembre 2026 (mise à jour 13 h 55, après la PR #280). Elle remplace les versions du 25 novembre et les sections 9 et 10, qui restent en archive dans le projet.*
 
 ## 1. Le projet
 
@@ -331,3 +331,12 @@ Formules : Référencement gratuit, Vitrine, Business + modules, Pack Pro (prix 
 **Contrôle des grilles (remarques ChatGPT)** : plafond Netanya 100 ₪ et nuit +10 % = tarifs validés de la refonte des 25-26 nov. (45 ₪ = palier 5 km ; 15 % = ancienne grille) : aucun changement. Urgence : transport +5 / +10 ₪ dans l'heure, livraison +10 ₪ (expliqué dans la grille).
 
 **Vérification des PDF du kit** (aucun prix dans les présentations) : à corriger dans les brouillons — « toute Israël », mention Chabbat sur les documents partenaires, longue distance « sur devis », paiement sans virement ni PayPal (Transport), maintenance sans engagement absente (Digital), acompte mariée et tarif RegenX après diagnostic absents (Beauté), drainage cité sur un visuel mais absent du catalogue du site (Slim & Lift).
+
+### 12 ter. Incident Mode & Tendances 26 (3 déc., 13 h 23) — PR #280, déployée et vérifiée en ligne
+
+**Constat (données publiques lues avant toute intervention, copies dans `docs/incidents/`)** : la vitrine `/p/mode-et-tendances26` est intacte (spécialité, présentation, tarifs « sur demande », zone, logo, couverture, WhatsApp, Instagram, publiée le 28 nov. à 19 h 14). La fiche de l'annuaire ne contient que nom, métier « mode », Netanya, téléphone / WhatsApp, Instagram, formule Business, lien de la page et « Sur devis ».
+**Cause** : la fiche a été créée le 28 nov. depuis le générateur de pages, qui ne recopiait dans l'annuaire que nom, métier, ville, WhatsApp, formule et Instagram. Le contenu saisi ensuite dans la vitrine reste dans la vitrine (deux enregistrements séparés). Ce ne sont donc pas des données effacées : elles sont présentes dans la vitrine mais n'ont jamais été copiées dans la fiche. Les 10 autres fiches de l'annuaire (inscriptions et activités Rebecca Services) sont complètes : le problème n'est pas général. Le passage démo → vraie fiche ne change que le champ « démo » (testé).
+**Risque réel trouvé et corrigé** : toute la liste des dossiers était réécrite à chaque enregistrement, d'après la copie de l'écran ; une copie périmée (autre onglet, écran ouvert longtemps) pouvait remettre une ancienne version ou effacer un dossier ajouté entre-temps.
+**Corrections** : écriture par transaction (relecture du serveur, version la plus récente gardée, aucun dossier retiré sans demande explicite) ; copies de sécurité automatiques (version précédente + première version de chaque jour) ; outil « 🛟 Récupérer des informations » dans la fiche (vitrine, copies, sauvegardes du dimanche ; seulement les champs vides cochés, noté au journal) ; à chaque publication de vitrine, la fiche reprend ses champs vides ; bouton du badge bloqué tant que justificatifs ou n° d'osek manquent.
+**Tests** : 9 tests de l'incident (liste périmée, enregistrement d'un seul champ, 4 modules gardés, suppression explicite, démo → vraie fiche, double normalisation, récupération vitrine et sauvegarde, badge) ; 1 590 / 1 590.
+**À contrôler par Rebecca** (données privées, lisibles seulement connectée) : modules, abonnement, espace pro et note privée dans la fiche ; puis « Récupérer des informations » › cocher spécialité, présentation, zone › « Compléter ».

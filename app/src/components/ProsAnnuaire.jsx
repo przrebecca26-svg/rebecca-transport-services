@@ -145,6 +145,8 @@ function Fiche({ f, categories, ouverte, onOuvrir, apercu, t, langue }) {
           <br />
           <small>{[nomMetier(categories.find((c) => c.id === f.categorie), langue) || nomCategorie(categories, f.categorie), f.metier].filter(Boolean).map((x, i) => <Fragment key={i}>{i > 0 && " · "}<bdi>{x}</bdi></Fragment>)}</small>
           <br />
+          {!ouverte && f.description && <small className="fp-resume" dir="auto">{String(f.description).replace(/\s+/g, " ").slice(0, 110)}{String(f.description).length > 110 ? "…" : ""}</small>}
+          {!ouverte && f.description && <br />}
           <small>📍 <bdi>{lieuFiche(f.villes, f.zone)}</bdi></small>
           <br />
           <small className="fp-voir" aria-hidden="true">{ouverte ? "Refermer ⌃" : "Voir la fiche ›"}</small>

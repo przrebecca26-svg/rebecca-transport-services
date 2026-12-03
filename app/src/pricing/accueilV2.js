@@ -68,7 +68,7 @@ export const CATEGORIES_V2_DEFAUT = [
   { id: "epicerie", nom: "Épicerie & Supermarché", icone: "chariot", anciens: [], specialites: ["Épiceries", "Supermarchés", "Primeurs", "Boucheries", "Produits du monde", "Boissons"] },
   { id: "travaux", nom: "Travaux & Dépannage", icone: "cle", anciens: ["travaux"], specialites: ["Plomberie", "Électricité", "Serrurerie", "Peinture", "Climatisation", "Petits travaux", "Rénovation"] },
   { id: "beaute", nom: "Beauté & Esthétique", icone: "ciseaux", anciens: ["beaute"], specialites: ["Coiffure", "Onglerie", "Esthétique", "Maquillage", "Épilation", "Cils et sourcils", "Massage"] },
-  { id: "mode", nom: "Mode & Boutiques", icone: "sac", anciens: [], specialites: ["Prêt-à-porter", "Accessoires", "Bijoux", "Perruques", "Chaussures", "Créateurs"] },
+  { id: "mode", nom: "Mode & Boutiques", icone: "sac", anciens: [], specialites: ["Vêtements", "Mode féminine", "Prêt-à-porter", "Maroquinerie", "Sacs", "Chaussures", "Accessoires", "Bijoux", "Perruques", "Créateurs"] }, // 3 déc. 2026 : sous-catégories Mode complétées
   { id: "maison", nom: "Maison & Entretien", icone: "maison", anciens: ["menage"], specialites: ["Ménage", "Repassage", "Nettoyage", "Jardinage", "Décoration"] },
   { id: "famille", nom: "Famille & Enfants", icone: "bebe", anciens: ["garde"], specialites: ["Garde d'enfants", "Activités enfants", "Anniversaires", "Puériculture"] },
   { id: "sante", nom: "Santé & Bien-être", icone: "coeur", anciens: ["sante"], specialites: ["Bien-être", "Sport et coaching", "Diététique", "Paramédical", "Accompagnement"] },

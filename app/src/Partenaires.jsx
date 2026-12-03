@@ -1,4 +1,6 @@
 import { useEffect, useState } from "react";
+import IncidentsCoursiers from "./components/IncidentsCoursiers.jsx";
+import { FREQUENCES_VERSEMENT, lireFrequence } from "./pricing/coursiers.js";
 import { addDoc, collection, deleteDoc, doc, getDocs, onSnapshot, orderBy, query, serverTimestamp, setDoc, updateDoc, where } from "firebase/firestore";
 import { db } from "./firebase.js";
 import { SITE } from "./site.js";
@@ -296,7 +298,7 @@ function Coursiers({ candidatures, setInfo }) {
                   {k.statut === "actif" && <Versement k={k} setInfo={setInfo} />}
                 </div>
                 {k.statut !== "a_activer" && <TauxRetenue k={k} setInfo={setInfo} />}
-                {k.statut !== "a_activer" && <CompteCoursier vueAdmin nom={k.prenom} telephone={k.telephone} courses={ms.map(courseDeMission)} reglements={rs} tauxRetenue={k.tauxRetenue || 0} />}
+                {k.statut !== "a_activer" && <CompteCoursier vueAdmin nom={k.prenom} telephone={k.telephone} courses={ms.map(courseDeMission)} reglements={rs} tauxRetenue={k.tauxRetenue || 0} frequence={lireFrequence(reglages.frequence)} />}
               </div>
             )}
           </div>
@@ -313,6 +315,13 @@ function Coursiers({ candidatures, setInfo }) {
           <button className="tb-bouton" onClick={enregistrerTaux}>Enregistrer</button>
         </div>
       )}
+      <label className="pm-champ">Fréquence des versements (choisie à l'ouverture du recrutement)
+        <select value={lireFrequence(reglages.frequence)} onChange={(e) => setDoc(doc(db, "reglages", "coursiers"), { frequence: e.target.value, majLe: serverTimestamp() }, { merge: true }).then(() => setInfo("Fréquence des versements enregistrée ✓"), () => setInfo("Enregistrement impossible."))}>
+          {FREQUENCES_VERSEMENT.map((f) => <option key={f.v} value={f.v}>{f.l}</option>)}
+        </select>
+      </label>
+      <p className="tb-note">Frais des courses (carburant, parking, péages, entretien, assurance) : à la charge du coursier. Aucune avance d'argent. Conditions sous réserve de validation juridique avant application.</p>
+      <IncidentsCoursiers coursiers={coursiers} setInfo={setInfo} />
       <p className="tb-note">Pour confier une course : ouvre une livraison ou des courses acceptée dans « Demandes », bloc « 🛵 Coursier partenaire ».</p>
     </div>
   );

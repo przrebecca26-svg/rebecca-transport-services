@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { tableauCoursier, bornesMois, bornesSemaine, messageReleve } from "../pricing/coursiers.js";
+import { tableauCoursier, bornesMois, bornesSemaine, bornesPeriode, messageReleve, releveCsv } from "../pricing/coursiers.js";
 import "../coursiers.css";
 
 // TABLEAU DE BORD D'UN COURSIER PARTENAIRE (Rebecca, 18 nov. 2026, 12h27)
@@ -25,14 +25,16 @@ const ajouterJours = (iso, n) => {
 };
 const jjmm = (iso) => `${iso.slice(8, 10)}/${iso.slice(5, 7)}`;
 
-export default function CompteCoursier({ nom = "", telephone = "", courses = [], reglements = [], vueAdmin = false, moisDepart, tauxRetenue = 0 }) {
+export default function CompteCoursier({ nom = "", telephone = "", courses = [], reglements = [], vueAdmin = false, moisDepart, tauxRetenue = 0, frequence = "mois" }) {
   const [mois, setMois] = useState(moisDepart || new Date().toISOString().slice(0, 7));
-  const [periode, setPeriode] = useState("mois"); // "mois" | "semaine"
+  // 3 déc. 2026 : la période de départ suit la fréquence de versement choisie par Rebecca (semaine, 15 jours, mois)
+  const [periode, setPeriode] = useState(frequence === "semaine" ? "semaine" : frequence === "quinzaine" ? "quinzaine" : "mois");
+  const [quinzaine, setQuinzaine] = useState(bornesPeriode(jourIso(new Date()), "quinzaine").debut);
   const [semaine, setSemaine] = useState(bornesSemaine(jourIso(new Date())).debut);
   const [ouverte, setOuverte] = useState("");
-  const bornes = periode === "semaine" ? bornesSemaine(semaine) : bornesMois(mois);
+  const bornes = periode === "semaine" ? bornesSemaine(semaine) : periode === "quinzaine" ? bornesPeriode(quinzaine, "quinzaine") : bornesMois(mois);
   const t = useMemo(() => tableauCoursier({ courses, reglements, ...bornes, tauxRetenue }), [courses, reglements, bornes.debut, bornes.fin, tauxRetenue]); // eslint-disable-line react-hooks/exhaustive-deps
-  const libellePeriode = periode === "semaine" ? `du ${jjmm(bornes.debut)} au ${jjmm(bornes.fin)}` : "de " + libelleMois(mois);
+  const libellePeriode = periode === "mois" ? "de " + libelleMois(mois) : `du ${jjmm(bornes.debut)} au ${jjmm(bornes.fin)}`;
   const toi = vueAdmin ? nom || "le coursier" : "toi";
   const reste = t.resteAPayer;
   const texteReste = reste > 0 ? (vueAdmin ? `Tu dois lui verser ${shekels(reste)}` : `Rebecca te doit ${shekels(reste)}`) : reste < 0 ? (vueAdmin ? `Il te doit ${shekels(-reste)}` : `Tu dois ${shekels(-reste)} à Rebecca`) : "Tout est réglé";
@@ -43,9 +45,16 @@ export default function CompteCoursier({ nom = "", telephone = "", courses = [],
     <div className="cc">
       <div className="tb-filtres" style={{ marginBottom: 8 }}>
         <button className={"tb-filtre" + (periode === "semaine" ? " actif" : "")} onClick={() => setPeriode("semaine")}>Semaine</button>
+        <button className={"tb-filtre" + (periode === "quinzaine" ? " actif" : "")} onClick={() => setPeriode("quinzaine")}>15 jours</button>
         <button className={"tb-filtre" + (periode === "mois" ? " actif" : "")} onClick={() => setPeriode("mois")}>Mois</button>
       </div>
-      {periode === "mois" ? (
+      {periode === "quinzaine" ? (
+        <div className="cc-mois">
+          <button className="cc-fleche" onClick={() => setQuinzaine(bornesPeriode(ajouterJours(bornes.debut, -1), "quinzaine").debut)} aria-label="Quinzaine précédente">‹</button>
+          <strong>Quinzaine {libellePeriode}</strong>
+          <button className="cc-fleche" onClick={() => setQuinzaine(ajouterJours(bornes.fin, 1))} aria-label="Quinzaine suivante">›</button>
+        </div>
+      ) : periode === "mois" ? (
         <div className="cc-mois">
           <button className="cc-fleche" onClick={() => setMois(decaler(mois, -1))} aria-label="Mois précédent">‹</button>
           <strong>{libelleMois(mois)}</strong>
@@ -82,6 +91,8 @@ export default function CompteCoursier({ nom = "", telephone = "", courses = [],
           {t.pourboires > 0 && <p className="cc-gris">+ Pourboires : {shekels(t.pourboires)} (100 % pour {toi}) → total pour {toi} : {shekels(t.partCoursier)}</p>}
         </div>
         {t.retenue > 0 && <p className="cc-note">Retenue à la source ({t.tauxRetenue.toLocaleString("fr-FR")} %) : − {shekels(t.retenue)}, versée aux impôts pour {toi} (déjà déduite du reste à payer).</p>}
+        {t.retenues > 0 && <p className="cc-note">Retenues validées par Rebecca après un incident : − {shekels(t.retenues)} (déjà déduites).</p>}
+        {t.remboursements > 0 && <p className="cc-note">Remboursements : + {shekels(t.remboursements)}.</p>}
         {(t.versesAuCoursier > 0 || t.payesParCoursier > 0) && (
           <p className="cc-note">Déjà réglé sur la période : {t.versesAuCoursier > 0 && `${shekels(t.versesAuCoursier)} versés par Rebecca`}{t.versesAuCoursier > 0 && t.payesParCoursier > 0 && " · "}{t.payesParCoursier > 0 && `${shekels(t.payesParCoursier)} payés à Rebecca`}</p>
         )}
@@ -128,6 +139,9 @@ export default function CompteCoursier({ nom = "", telephone = "", courses = [],
         })}
       </section>
 
+      {vueAdmin && (
+        <a className="tdb-bouton tb-clair" style={{ marginBottom: 8 }} download={`releve-${(nom || "coursier").replace(/[^A-Za-z0-9-]/g, "")}-${bornes.debut}-${bornes.fin}.csv`} href={`data:text/csv;charset=utf-8,${encodeURIComponent(releveCsv(t, { nom, ...bornes }))}`}>⬇ Exporter le relevé (tableur)</a>
+      )}
       {vueAdmin && lienWhatsApp && (
         <a className="tdb-bouton cc-whatsapp" href={lienWhatsApp} target="_blank" rel="noopener noreferrer">Envoyer le relevé par WhatsApp</a>
       )}

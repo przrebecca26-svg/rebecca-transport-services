@@ -71,6 +71,7 @@ await import("./suiteClient.test.mjs");
 await import("./parts.test.mjs");
 await import("./prospection.test.mjs");
 await import("./propositionCommerciale.test.mjs");
+await import("./supportsCommerciaux.test.mjs");
 const r = bilan();
 console.log(`Tests reussis : ${r.ok} / ${r.ok + r.echecs.length}`);
 r.echecs.forEach((e) => console.log("ECHEC  " + e));

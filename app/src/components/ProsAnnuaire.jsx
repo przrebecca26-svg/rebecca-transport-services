@@ -5,6 +5,7 @@ import { compterPro, demanderRdvPro, useAgendaPro, useAnnuairePros, useCategorie
 import { useHebreuPros } from "../prosBase.js";
 import { useAccueilV2 } from "../accueilV2Base.js";
 import { prestationDeFiche } from "../pricing/recherche.js";
+import "./fiche-pro-annuaire.css";
 import "../partenariat.css";
 import { ajouterJoursDate, creneauxLibres, erreursDemandeClient } from "../pricing/prosAgenda.js";
 import { LANGUES_SITE, erreursTraduites, langueDepart, locale, memoriserLangue, nomMetier, sens, traduction } from "../pricing/prosTextes.js";
@@ -23,9 +24,9 @@ function Contact({ fiche, onClic, t }) {
   const r = lienContactPro(fiche, null, { rdv: true, texte: t.msgRdv(fiche.nomCommercial) });
   if (!c.lien) return <p className="tb-note" role="status">{t.pasDeNumero}</p>;
   return (
-    <div className="tb-actions">
-      <a className="pp-bouton" href={c.lien} target="_blank" rel="noopener noreferrer" onClick={onClic}>{t.contacter}</a>
-      <a className="bouton-secondaire" href={r.lien} target="_blank" rel="noopener noreferrer" onClick={onClic}>{t.demanderRdv}</a>
+    <div className="fp-actions">
+      <a className="fp-bouton fp-bouton-plein" href={c.lien} target="_blank" rel="noopener noreferrer" onClick={onClic}>{t.contacter}</a>
+      <a className="fp-bouton fp-bouton-contour" href={r.lien} target="_blank" rel="noopener noreferrer" onClick={onClic}>{t.demanderRdv}</a>
     </div>
   );
 }
@@ -100,8 +101,34 @@ function ReserverPro({ f, apercu, t, langue }) {
   );
 }
 
+// Partage de la fiche : lien direct vers la fiche, par WhatsApp ou le partage natif du téléphone
+function PartagerFiche({ f, t }) {
+  const lien = `${window.location.origin}${window.location.pathname}#/pros/${f.id}`;
+  const texte = t.partageTexte(f.nomCommercial);
+  const partager = async () => {
+    if (navigator.share) { try { await navigator.share({ title: f.nomCommercial, text: texte, url: lien }); return; } catch (e) { return; } }
+    window.open(`https://wa.me/?text=${encodeURIComponent(`${texte}\n${lien}`)}`, "_blank", "noopener,noreferrer");
+  };
+  return <div className="fp-actions"><button type="button" className="fp-bouton fp-bouton-contour" onClick={partager}>{t.partager}</button></div>;
+}
+
+// Agrandissement d'une photo : un clic ouvre, un clic ou Échap ferme
+function Agrandie({ src, onFermer }) {
+  useEffect(() => {
+    const k = (e) => { if (e.key === "Escape") onFermer(); };
+    window.addEventListener("keydown", k);
+    return () => window.removeEventListener("keydown", k);
+  }, [onFermer]);
+  return (
+    <div className="fp-zoom" role="dialog" aria-modal="true" onClick={onFermer}>
+      <img src={src} alt="" />
+    </div>
+  );
+}
+
 function Fiche({ f, categories, ouverte, onOuvrir, apercu, t, langue }) {
   const img = useImagesPro(f.id);
+  const [zoom, setZoom] = useState(null);
   useEffect(() => {
     if (ouverte && !apercu) compterPro(f.id, "visites");
   }, [ouverte, f.id, apercu]);
@@ -123,11 +150,11 @@ function Fiche({ f, categories, ouverte, onOuvrir, apercu, t, langue }) {
         <div style={{ marginTop: 10 }}>
           {(img.photos || []).length > 0 && (
             <div style={{ display: "flex", gap: 6, overflowX: "auto", margin: "8px 0" }}>
-              {img.photos.map((p, i) => <img key={i} src={p} alt="" style={{ height: 130, borderRadius: 10 }} />)}
+              {img.photos.map((p, i) => <button key={i} type="button" className="fp-photo" onClick={() => setZoom(p)} aria-label="Agrandir la photo"><img src={p} alt="" /></button>)}
             </div>
           )}
           {f.description && <p dir="auto" style={{ whiteSpace: "pre-line" }}>{f.description}</p>}
-          {f.prestations && <p style={{ whiteSpace: "pre-line" }}><b>{t.prestations}</b> <bdi style={{ whiteSpace: "pre-line" }}>{f.prestations}</bdi></p>}
+          {f.prestations && <div className="fp-prestations"><b>{t.prestations}</b><bdi className="fp-liste">{f.prestations}</bdi></div>}
           <p><b>{t.tarifs}</b> {f.tarifs === "Sur devis" ? t.surDevis : <bdi>{f.tarifs}</bdi>}</p>
           {f.horaires && <p>🕒 <bdi>{f.horaires}</bdi></p>}
           {(f.langues || []).length > 0 && <p>🗣️ {f.langues.map((l) => (t.nomsLangues && t.nomsLangues[l]) || l).join(", ")}</p>}
@@ -139,6 +166,7 @@ function Fiche({ f, categories, ouverte, onOuvrir, apercu, t, langue }) {
           )}
           {f.activiteRS && <p><a className="pp-bouton" href={prestationDeFiche(f) ? `#/rs/${prestationDeFiche(f)}` : "https://rebeccaservices.com"}>{prestationDeFiche(f) ? "Voir les prestations, les tarifs et réserver" : t.voirSiteRS}</a></p>}
           <Contact fiche={f} t={t} onClic={() => !apercu && compterPro(f.id, "whatsapp")} />
+          <PartagerFiche f={f} t={t} />
           <ReserverPro f={f} apercu={apercu} t={t} langue={langue} />
           <p className="tb-note" style={{ marginTop: 8 }}>
             {f.activiteRS ? <><b>{t.activiteRS}.</b> {t.activiteRSTexte}</> : <><b>{t.independant}</b> {t.independantTexte}</>}
@@ -146,6 +174,7 @@ function Fiche({ f, categories, ouverte, onOuvrir, apercu, t, langue }) {
           </p>
         </div>
       )}
+      {zoom && <Agrandie src={zoom} onFermer={() => setZoom(null)} />}
     </article>
   );
 }

@@ -15,7 +15,6 @@ Légende : Validé · À développer · En développement · Développé et test
 | #250 | Numéro d'osek facultatif (gratuit), obligatoire (badge et formules payantes) | 1523/1523 | Fusionnée · en ligne |
 | #251 | Catégorie Coursiers « Prochainement » | 1523/1523 | Fusionnée · en ligne |
 | #252 | Fiche pro de l'annuaire : boutons lisibles et séparés, prestations à la ligne, photos agrandissables, partage de la fiche, bouton WhatsApp flottant masqué sur l'annuaire | 1523/1523 + compilation OK | Fusionnée (commit 1592d99) · déployée (deploy 6b11296c96536b4bed1a8505, état ready) · code publié vérifié (empreinte identique au build de main) · **affichage sur iPhone à vérifier par Rebecca** |
-
 | #255 | Compteurs « demandes de rendez-vous » et « partages » de la fiche pro ; `firestore.rules` du dépôt = v43 | 1528/1528 + émulateur v43 29/29, v37 34/34 | Fusionnée (328c27c) · déployée (6b112eea035f71a0483be52a, ready) · code publié vérifié |
 | #256 | Admin « Prospection commerciale » (étape 1) | 1543/1543 + compilation OK | Fusionnée (e0ad284) · déployée (6b1130814ed83b3c78d5181d, ready) · code publié vérifié · essai réel par Rebecca à faire |
 

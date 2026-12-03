@@ -267,3 +267,10 @@ body.na-corps { padding-bottom: 0 !important; }
 /* 3 déc. 2026 (retour iPhone de Rebecca) : rien ne dépasse jamais sur la droite, sur toutes les pages du nouvel accueil */
 .na-mode main, .na-mode .na-resultats, .na-mode .na-titre-page { min-width: 0; max-width: 100%; }
 .na-mode { overflow-x: clip; }
+
+/* 3 déc. 2026 (retour iPhone de Rebecca, lot 1) :
+   - en haut : la zone de sécurité iOS n'est comptée qu'une fois (dans l'en-tête collant), plus de bande grise au-dessus ;
+   - en bas : le pied de page ne garde plus les 170 px prévus pour les anciens boutons flottants (la barre du bas a déjà sa marge). */
+.appli.na-mode main { padding-top: 0; }
+.appli.na-mode footer { padding-bottom: 12px; }
+html:has(.appli.na-mode), body:has(.appli.na-mode) { background: #080709; }

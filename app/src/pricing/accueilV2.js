@@ -239,9 +239,12 @@ export const nombrePartenairesReels = (config, partenaires) => Object.fromEntrie
 export const nombreParCategorie = (config, partenaires) => Object.fromEntries(config.categories.map((c) => [c.id, partenaires.filter((p) => categoriesDuPartenaire(config, p).includes(c.id)).length]));
 // Catégories montrées aux clientes : visibles, et non vides (sauf si Rebecca a décoché « masquer si vide »).
 // Seuls les PARTENAIRES comptent : les prestations de Rebecca ne remplissent jamais une catégorie partenaire.
+// 3 déc. 2026 (Rebecca) : Restaurants & Traiteurs, priorité commerciale, reste toujours sur l'accueil, même vide
+// (comme Coursiers, affichée « Prochainement »). Une catégorie que Rebecca cache (visible: false) reste cachée.
+export const CATEGORIES_TOUJOURS_AFFICHEES = ["restaurants", "coursiers"];
 export function categoriesAffichees(config, partenaires) {
   const n = nombreParCategorie(config, partenaires);
-  return config.categories.filter((c) => c.visible && (n[c.id] > 0 || !c.masquerSiVide));
+  return config.categories.filter((c) => c.visible && (n[c.id] > 0 || !c.masquerSiVide || CATEGORIES_TOUJOURS_AFFICHEES.includes(c.id)));
 }
 export const specialitesAffichees = (config, partenaires, categorie) => categorie.specialites.filter((s) => s.visible && (partenaires.some((p) => categoriesDuPartenaire(config, p).includes(categorie.id) && specialitesDuPartenaire(config, p, categorie).includes(s.id)) || !categorie.masquerSiVide));
 // Mises en avant : partenaires seulement (mes activités sont déjà toujours en premier)

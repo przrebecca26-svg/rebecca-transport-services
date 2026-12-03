@@ -90,7 +90,9 @@ test("mis en avant d'abord, dans l'ordre choisi", () => {
 });
 test("villes proposées sans doublons", () => egal(villesDesPartenaires(P), ["Hadera", "Netanya"]));
 
-test("cas réel du 27 nov. : mes fiches seules suffisent à montrer Beauté & Esthétique (+ Coursiers « Prochainement », toujours affichée)", () => egal(categoriesAffichees(C, partenairesDepuis([FICHES[3]], [])).map((c) => c.id), ["beaute", "coursiers"]));
+// 3 déc. 2026 (Rebecca) : Restaurants & Traiteurs toujours affichée sur l'accueil, comme Coursiers
+test("cas réel du 27 nov. : mes fiches seules suffisent à montrer Beauté & Esthétique (+ Restaurants & Traiteurs et Coursiers, toujours affichées)", () => egal(categoriesAffichees(C, partenairesDepuis([FICHES[3]], [])).map((c) => c.id), ["restaurants", "beaute", "coursiers"]));
+test("une catégorie toujours affichée reste cachée si Rebecca la cache", () => vrai(!categoriesAffichees({ ...C, categories: C.categories.map((c) => (c.id === "restaurants" ? { ...c, visible: false } : c)) }, []).some((c) => c.id === "restaurants")));
 test("ancien réglage « Aussi chez Rebecca » ignoré", () => vrai(!("rebecca" in lireAccueil({ categories: [{ id: "beaute", nom: "Beauté", rebecca: ["hair"] }] }).categories[0])));
 
 section("Nouvel accueil : recherche générale");

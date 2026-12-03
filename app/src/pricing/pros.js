@@ -52,10 +52,26 @@ export const CATEGORIES_DEFAUT = [
   { id: "mode", nom: "Mode et boutiques", icone: "👗", visible: true },
   // 3 déc. 2026 (Rebecca) : catégorie Coursiers conservée dans le réseau, même avant l'ouverture du recrutement
   { id: "coursiers", nom: "Coursiers (prochainement)", icone: "🛵", visible: true },
+  // 3 déc. 2026 (Rebecca, retour iPhone) : de vraies catégories pour le numérique et pour les boutiques et créations
+  { id: "digital", nom: "Digital et informatique", icone: "💻", visible: true },
+  { id: "creations", nom: "Boutiques, artisanat et créations", icone: "🎨", visible: true },
   { id: "autres", nom: "Autres métiers", icone: "✨", visible: true },
 ];
 // Catégories ajoutées après coup : présentes même si la liste enregistrée par Rebecca est plus ancienne (placées avant « Autres »)
-const CATEGORIES_GARANTIES = ["mode", "coursiers"];
+const CATEGORIES_GARANTIES = ["mode", "coursiers", "digital", "creations"];
+// 3 déc. 2026 : mes activités enregistrées dans « Autres métiers » vont dans leur vraie catégorie (sans toucher aux dossiers)
+export const CATEGORIE_RS_ANNUAIRE = { epoxy: "creations", digital: "digital" };
+// Localisation sans répétition : « Netanya · Netanya – sur rendez-vous » devient « Netanya – sur rendez-vous »
+export function lieuFiche(villes, zone) {
+  const v = String(Array.isArray(villes) ? villes.join(", ") : villes || "").trim();
+  const z = String(zone || "").trim();
+  if (!z) return v;
+  if (!v) return z;
+  const n = (s) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/\s+/g, " ");
+  if (n(z).startsWith(n(v)) || n(z).includes(n(v))) return z;
+  if (n(v).includes(n(z))) return v;
+  return `${v} · ${z}`;
+}
 
 const txt = (x, n) => String(x == null ? "" : x).trim().slice(0, n);
 const idOk = (x) => typeof x === "string" && /^[a-z0-9_-]{2,40}$/.test(x);
@@ -404,7 +420,8 @@ export function fichePublique(dossier, categories, aujourdhui) {
     activiteRS: d.activiteRS,
   };
 }
-export const annuairePublic = (dossiers, categories, aujourdhui) => (dossiers || []).map((d) => fichePublique(d, categories, aujourdhui)).filter(Boolean);
+export const annuairePublic = (dossiers, categories, aujourdhui) => (dossiers || []).map((d) => fichePublique(d, categories, aujourdhui)).filter(Boolean)
+  .map((f) => (f.activiteRS && f.categorie === "autres" && CATEGORIE_RS_ANNUAIRE[prestationDeFiche(f)] ? { ...f, categorie: CATEGORIE_RS_ANNUAIRE[prestationDeFiche(f)] } : f));
 export function lireAnnuaire(json) {
   let l = [];
   try {
@@ -415,6 +432,7 @@ export function lireAnnuaire(json) {
   // 2 déc. 2026 (Rebecca : « RegenX by rebecca, ce n'est pas mon logo ») : mes activités gardent toujours leur nom officiel
   return Array.isArray(l) ? l.filter((f) => f && typeof f.id === "string" && f.nomCommercial).slice(0, 400).map((f) => (f.activiteRS && NOMS_RS[prestationDeFiche(f)] ? { ...f, nomCommercial: NOMS_RS[prestationDeFiche(f)] } : f))
     // 3 déc. 2026 : fiche publiée avant la catégorie Mode (ou rangée dans « Autres ») → rangée selon son activité, tout de suite
+    .map((f) => (f.activiteRS && f.categorie === "autres" && CATEGORIE_RS_ANNUAIRE[prestationDeFiche(f)] ? { ...f, categorie: CATEGORIE_RS_ANNUAIRE[prestationDeFiche(f)] } : f))
     .map((f) => { const a = f.categorie === "autres" && !f.activiteRS ? categorieAnnuaireDepuisTexte(`${f.nomCommercial} ${f.metier || ""} ${f.prestations || ""} ${f.description || ""}`) : ""; return a ? { ...f, categorie: a } : f; }) : [];
 }
 export const NOMS_RS = { nails: "Nails Prestige", hair: "Prestige Hair", regenx: "RegenX", slim: "Prestige Slim & Lift", epoxy: "Boutique Epoxy", digital: "Digital & Applications" };
@@ -552,8 +570,8 @@ export const ACTIVITES_RS_FICHES = [
   { nomCommercial: "Nails Prestige", categorie: "beaute", metier: "Onglerie – semi-permanent, extensions, nail art", description: "Onglerie à Netanya : pose de semi-permanent, extensions, nail art et soins des mains, dans un cadre soigné et sur rendez-vous.", prestations: "• Semi-permanent mains et pieds\n• Extensions et remplissage\n• Nail art\n• Soins des mains" },
   { nomCommercial: "Prestige Hair", categorie: "beaute", metier: "Coiffure femme – coupe, couleur, coiffure de mariée", description: "Près de 30 ans d'expérience en coiffure : coupe, couleur, brushing et coiffures de soirée ou de mariée, sur rendez-vous à Netanya.", prestations: "• Coupe et brushing\n• Couleur\n• Coiffure de soirée\n• Coiffure de mariée" },
   { nomCommercial: "Prestige Slim & Lift", categorie: "beaute", metier: "Soins minceur et raffermissement", description: "Soins esthétiques minceur et raffermissement (radiofréquence, cavitation, anti-cellulite), approche non médicale, sur rendez-vous à Netanya.", prestations: "• Radiofréquence\n• Cavitation\n• Soins anti-cellulite\n• Programmes en plusieurs séances" },
-  { nomCommercial: "Boutique Epoxy", categorie: "autres", metier: "Créations personnalisées en résine", description: "Créations en résine faites main et personnalisées : décoration, rangement, objets de Chabbat et de fêtes, lampes, bougies, cadeaux.", prestations: "• Décoration personnalisée\n• Objets de Chabbat et de fêtes\n• Lampes et bougies\n• Cadeaux sur mesure", zone: "Toute Israël – livraison possible" },
-  { nomCommercial: "Digital & Applications", categorie: "autres", metier: "Création de sites web et d'applications pour professionnels", description: "Création de sites et d'applications pour les professionnels : page vitrine, espace de gestion, agenda en ligne, réservation et suivi des clients.", prestations: "• Page vitrine\n• Site Business avec espace administrateur\n• Pack Pro : agenda, fichier clients, rappels\n• Maintenance", zone: "Toute Israël – à distance" },
+  { nomCommercial: "Boutique Epoxy", categorie: "creations", metier: "Créations personnalisées en résine", description: "Créations en résine faites main et personnalisées : décoration, rangement, objets de Chabbat et de fêtes, lampes, bougies, cadeaux.", prestations: "• Décoration personnalisée\n• Objets de Chabbat et de fêtes\n• Lampes et bougies\n• Cadeaux sur mesure", zone: "Toute Israël – livraison possible" },
+  { nomCommercial: "Digital & Applications", categorie: "digital", metier: "Création de sites web et d'applications pour professionnels", description: "Création de sites et d'applications pour les professionnels : page vitrine, espace de gestion, agenda en ligne, réservation et suivi des clients.", prestations: "• Page vitrine\n• Site Business avec espace administrateur\n• Pack Pro : agenda, fichier clients, rappels\n• Maintenance", zone: "Toute Israël – à distance" },
 ].map((a) => ({ ...RS_COMMUN, ...a }));
 // Les fiches d'activités encore absentes (comparées au nom commercial)
 export const activitesRSManquantes = (dossiers) => ACTIVITES_RS_FICHES.filter((a) => !(dossiers || []).some((d) => sansAccents(d.nomCommercial) === sansAccents(a.nomCommercial)));

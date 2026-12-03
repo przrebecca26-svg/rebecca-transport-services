@@ -20,6 +20,7 @@ import CommandesEpoxy from "./components/CommandesEpoxy.jsx";
 import ProjetsDigital from "./ProjetsDigital.jsx";
 import Partenaires from "./Partenaires.jsx";
 import ProsAdmin from "./ProsAdmin.jsx";
+import ProspectionAdmin from "./ProspectionAdmin.jsx";
 import PagesProAdmin from "./PagesProAdmin.jsx"; // 27 nov. 2026 : generateur de pages professionnelles (lot 1)
 import AccueilV2Admin from "./AccueilV2Admin.jsx"; // 27 nov. 2026 : nouvel accueil (lot P1, version cachée)
 import EspacePro from "./EspacePro.jsx";
@@ -145,6 +146,7 @@ const RUBRIQUES = [
   { id: "pages-restos", label: "Pages des restaurants", adminOnly: true, section: "restos" }, // 27 nov. 2026 : lot R1 // 17 nov. 2026 : inscriptions des futurs coursiers
   { id: "pros", label: "Annuaire des professionnels", adminOnly: true, section: "pros" }, // 25 nov. 2026 : réseau de professionnels partenaires
   { id: "pages-pros", label: "Pages des pros (Digital)", adminOnly: true, section: "pros" }, // 27 nov. 2026 : generateur de pages (lot 1)
+  { id: "prospection", label: "Prospection commerciale", adminOnly: true, section: "pros" }, // 3 déc. 2026 : prospects, relances J+3/J+10 hors Chabbat, inscrits gratuits (règles v43)
   { id: "commandes-epoxy", label: "Commandes Epoxy", adminOnly: true, section: "boutique" },
   { id: "projets-digital", label: "Projets Digital", adminOnly: true, section: "boutique" }, // 17 nov. 2026 : devis, paiements 40/30/30, cahier des charges
   { id: "repertoire", label: "Répertoire", section: "carnet" }, // 12 nov. 2026 : mes lieux et les adresses des clientes (Rebecca et son equipe)
@@ -425,6 +427,7 @@ export default function Admin() {
     else if (onglet === "partenaires" && estAdmin) contenu = <Partenaires aller={aller} />;
     else if (onglet === "pros" && estAdmin) contenu = <ProsAdmin />;
     else if (onglet === "pages-pros" && estAdmin) contenu = <PagesProAdmin />;
+    else if (onglet === "prospection" && estAdmin) contenu = <ProspectionAdmin />;
     else if (onglet === "pages-restos" && estAdmin) contenu = <PagesProAdmin key="restos" univers="restos" />;
     else if (onglet === "nouvel-accueil" && estAdmin) contenu = <AccueilV2Admin />;
     else if (onglet === "transferts") contenu = <Transferts {...props} />;

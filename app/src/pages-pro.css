@@ -205,3 +205,11 @@
 .pv-mobile .pv-h2 { letter-spacing: 0.12em !important; overflow-wrap: anywhere; }
 .pv-entete-plein .pv-entete:has(.pv-couverture) .pv-specialite { color: #fff; text-shadow: 0 1px 8px rgba(0, 0, 0, 0.8); }
 .pv-entete-plein .pv-entete:has(.pv-couverture) .pv-h1, .pv-entete-plein .pv-entete:has(.pv-couverture) .pv-accroche { text-shadow: 0 2px 12px rgba(0, 0, 0, 0.6); }
+
+/* 3 déc. 2026 (Mode & Tendances 26 sur iPhone) : le menu du haut ne déborde plus, le nom du titre ne se coupe pas mal */
+.pv-menu { min-width: 0; }
+.pv-menu > div { min-width: 0; max-width: 100%; }
+.pv-mobile .pv-menu-nom { overflow: hidden; text-overflow: ellipsis; }
+.pv-h1 { overflow-wrap: break-word; text-wrap: balance; }
+.pv-bouton-wa { display: inline-flex; align-items: center; justify-content: center; }
+.pv-mobile .pv-section { padding-top: 26px; padding-bottom: 26px; }

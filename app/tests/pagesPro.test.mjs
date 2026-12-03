@@ -1,4 +1,5 @@
 // TESTS DU GENERATEUR DE PAGES PROFESSIONNELLES (lot 1, 27 nov. 2026)
+import * as PP from "../src/pricing/pagesPro.js";
 import { section, test, egal, vrai } from "./outils.mjs";
 import {
   MODELES, adresseDepuisNom, adresseUnique, ajouterVersion, calculTarif, changerModele, compteurEspace, contratDepuisTarif, abonnementDepuisContrat,
@@ -161,3 +162,18 @@ test("offre des 10 premiers : ordre de SIGNATURE, places restantes", () => {
 });
 test("offre : 3 contrats signés -> 7 places restantes", () => egal(offreLancement([{ id: "a", signeLeMs: 1 }, { id: "b", signeLeMs: 2 }, { id: "c", signeLeMs: 3 }]).restantes, 7));
 test("un contrat sans date de signature ne compte pas", () => egal(offreLancement([{ id: "a", signeLeMs: 0 }]).signes, 0));
+
+// 3 déc. 2026 (Mode & Tendances 26) : intitulés adaptés au métier, nom insécable
+test("intitulés : une boutique a « Collections » et « Localisation et zone de livraison »", () => {
+  const b = { type: "pro", nom: "Mode & Tendances 26", specialite: "Boutique de mode" };
+  egal(PP.metierDePage(b), "boutique");
+  egal(PP.intituleSection("zone", b), "Localisation et zone de livraison");
+  egal(PP.intituleSection("produits", b), "Collections");
+  egal(PP.intituleSection("galerie", { type: "pro", nom: "Nails by Alexia", specialite: "Prothésiste ongulaire" }), "Galerie de réalisations");
+  egal(PP.intituleSection("zone", { type: "pro", nom: "Avi plomberie", specialite: "Plombier" }), "Zone d'intervention");
+  egal(PP.intituleSection("zone", { ...b, intitules: { zone: "Où nous trouver" } }), "Où nous trouver");
+});
+test("le « 26 » de Mode & Tendances 26 ne reste pas seul sur une ligne", () => {
+  egal(PP.nomInsecable("Mode & Tendances 26"), "Mode & Tendances 26");
+  egal(PP.nomInsecable("Nails Prestige"), "Nails Prestige");
+});

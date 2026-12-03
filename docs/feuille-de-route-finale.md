@@ -1,6 +1,6 @@
 # Rebecca Services — Feuille de route jusqu'à la finalisation
 
-*Mise à jour : jeudi 3 décembre 2026, 13 h 40 (heure d'Israël). Dernière PR fusionnée : #278. Site en ligne vérifié après le déploiement de 13 h 35.*
+*Mise à jour : jeudi 3 décembre 2026, 13 h 55 (heure d'Israël). Dernière PR fusionnée : #280. Site en ligne vérifié après le déploiement de 13 h 52.*
 
 **Légende**
 - ✅ Déployé et vérifié
@@ -14,6 +14,10 @@ Les décisions déjà validées ne sont pas reprises : elles sont dans `claude/r
 ---
 
 ## A. Ce que Claude doit faire (dans cet ordre)
+
+### 0. Incident Mode & Tendances 26 (prioritaire, PR #280)
+- ✅ Cause trouvée (fiche créée par le générateur, contenu resté dans la vitrine), écriture sûre des dossiers, copies quotidiennes, outil de récupération sans écrasement, reprise automatique depuis la vitrine, badge bloqué sans justificatifs.
+- 🟡 Récupération sur la fiche par Rebecca (partie B) et contrôle des modules, abonnement et espace pro.
 
 ### 1. Stabilisation iPhone et ergonomie
 - ✅ Accueil : zones sûres, Restaurants dans le bloc partenaires, avis, message Chabbat (PR #268).
@@ -38,7 +42,8 @@ Les décisions déjà validées ne sont pas reprises : elles sont dans `claude/r
 - ✅ Messages temporaires effacés après quelques secondes et au changement de rubrique ; champ de date vide remplacé par une liste des mois.
 - ✅ Import classé automatiquement (nom du fichier : rubrique, catégorie, interne, brouillon, anciennes grilles archivées).
 - 🟡 Essai sur ton iPhone (partie B).
-- ⬜ Corriger le texte des PDF brouillons (« tout Israël », mention Chabbat des partenaires, longue distance, acompte mariée, RegenX, maintenance Digital) puis les repasser en « actif ».
+- ⬜ Corriger le texte des 25 PDF brouillons (« tout Israël », mention Chabbat des partenaires, longue distance, paiement, acompte mariée, RegenX, maintenance Digital, dépose Nails offerte pour tes poses) puis les repasser en « actif ».
+- ⏸ Slim & Lift : drainage à ajouter au catalogue après ta confirmation (prix et durée).
 - ⬜ Contrôle de cohérence PDF ↔ admin ↔ site client, rubrique par rubrique.
 
 ### 3. Stockage et sécurité des documents
@@ -113,6 +118,10 @@ Les décisions déjà validées ne sont pas reprises : elles sont dans `claude/r
 ---
 
 ## B. Ce que Rebecca doit faire
+
+### Incident Mode & Tendances 26 (2 minutes)
+- [ ] Admin › Annuaire des professionnels › Mode & Tendances 26 › « 🛟 Récupérer des informations » › « Rechercher » › cocher spécialité, présentation, zone › « Compléter les champs cochés ».
+- [ ] Vérifier dans la fiche : les 4 modules, l'abonnement, l'espace pro, la note privée (je ne peux pas lire ces données privées).
 
 ### Aujourd'hui, sur l'iPhone (5 minutes)
 - [ ] Admin › Mes supports commerciaux : ouvrir les 6 rubriques (catalogues, livrets et textes sont déjà remplis).

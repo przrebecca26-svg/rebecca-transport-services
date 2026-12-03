@@ -1,5 +1,9 @@
 # Rebecca Services — Feuille de route jusqu'à la finalisation
 
+> **Mise à jour du 3 déc., 18 h 45 (PR #285, en ligne et vérifiée)** — fait : drainage Slim & Lift ; Économique longue distance (minimum 90 ₪ réglable, rentabilité) ; Eilat (estimation indicative, simulation, devis par Rebecca) ; Club Partenaires complet ; audit et corrections du calendrier iPhone ; point 6 (cohérence des tarifs). Les lignes « Eilat ⏸ », « Club Partenaires ⏸ » et « drainage ⏸ » ci-dessous sont donc closes.
+> **Reste à faire par Claude (ordre)** : 7. Vitrines et générateur · 8. Prospection (étapes, test complet) · 9 bis. Notifications et compteurs · 10. Ordinateur, tablette, Android · 11. Parcours client et 17 sujets d'assistance · 12. Beauté, Epoxy, Digital · 13. Finances · 14. Livraisons et tournées groupées (objet « tournée ») · 15. Fin du projet · 16. Hébreu (en dernier).
+> **Rebecca** : publier le drainage (1 clic) · ouvrir l'onglet Club · Coupe enfant 60/100 ₪ et Miroir coquillages 45/145 ₪ · exemples du calendrier iPhone · essais iPhone de l'admin allégé.
+
 *Mise à jour : jeudi 3 décembre 2026, 13 h 55 (heure d'Israël). Dernière PR fusionnée : #280. Site en ligne vérifié après le déploiement de 13 h 52.*
 
 **Légende**

@@ -31,10 +31,10 @@ Référence commerciale : projet › `claude/reference-commerciale-officielle.md
 | 2 | Accueil | **Déployé et vérifié** (PR #268) : Restaurants & Traiteurs toujours affichée, « N avis », bouton vers la page #/avis existante, message Chabbat limité à Rebecca Services |
 | 3 | Annuaire | **Déployé et vérifié** (PR #268) : localisation sans doublon, catégories Digital et informatique / Boutiques, artisanat et créations (Epoxy, Digital), « Voir la fiche », initiale si pas de logo, « référencés ». Restent : nom « Mode&tendances26 » à renommer dans sa fiche [R, 30 s], fiches Transport et Coursier dans l'annuaire, présentation française d'une fiche en hébreu |
 | 4 | Tests des fiches pros | Partiel : fiche Nails by Alexia validée visuellement par Rebecca ; tests automatiques des liens (WhatsApp, partage, lien direct) à faire |
-| 5 | Vitrine Mode & Tendances 26 | Publiée par Rebecca (aucun produit voulu). À corriger : menu coupé, aperçus Téléphone/Tablette/Ordinateur, bouton « Retour à l'édition », titre et « 26 » seul, espaces, intitulés boutique, WhatsApp identifiable, rubriques vides masquées |
-| 6 | Générateur de vitrines selon les métiers | À développer après vérification de l'existant (intitulés boutique / beauté / artisan, catalogue facultatif, lien catalogue externe) |
+| 5 | Vitrine Mode & Tendances 26 | Publiée par Rebecca (aucun produit voulu). **Déployé et vérifié** (PR #271) : intitulés boutique, « 26 » insécable, icône WhatsApp, menu sans débordement, espaces réduits ; liens WhatsApp, Instagram et Appeler vérifiés sur la page publiée ; rubriques vides déjà masquées. Restent : aperçus Téléphone/Tablette/Ordinateur et bouton « Retour à l'édition » dans l'admin |
+| 6 | Générateur de vitrines selon les métiers | Intitulés selon le métier (boutique, beauté, services) et intitulés personnalisables **en ligne** (PR #271) ; catalogue déjà facultatif ; restent : réglage des intitulés dans l'éditeur, lien de catalogue externe |
 | 7 | Prospection | Déployé (PR #256, #259). Étapes « En attente de réponse », « À relancer », « Inscription gratuite », « Formule acceptée » à ajouter ; tests de bout en bout |
-| 8 | Longue distance | Principes et repères validés ; client : remplacer « sur devis » par un montant calculé ; manque Économique Eilat |
+| 8 | Longue distance et tournées groupées | Audit du 3 déc. : projet › `claude/audit-livraisons-groupees-3-dec.md`. Calcul des 3 formules en admin : en ligne. À développer : montant client, objet « tournée » multi-clients avec suivi individuel, rentabilité et validation manuelle, délais, notifications, livré/non livré, bascule Express, bilan, rubrique admin, grilles. Eilat : paramètres proposés (référence commerciale § 4) |
 | 9 | Conditions restaurants | Validées (retour 3 mois, frais après 60 jours) ; à intégrer dans les documents restaurants |
 | 10 | Export des catalogues | **Déployé et vérifié** : PDF (PR #261) + « Copier en texte » avec durées, acomptes et conditions (PR #269) ; fichier texte complet remis à Rebecca le 3 déc. |
 | 11 | Club Partenaires (scénario C) | À construire désactivé ; plafonds à confirmer |
@@ -103,5 +103,5 @@ Développement du réseau (visuel « Professionnels, faites-vous connaître », 
 
 ## 7. Chiffres de test
 
-- 1569/1569 réussis sur main (après #269). Émulateur : v43 29/29, v37 34/34.
+- 1571/1571 réussis sur main (après #271). Émulateur : v43 29/29, v37 34/34.
 - Ne pas reprendre 1500, 1507, 1511, 1514, 1516, 1524 ni 1537 : aucune mesure reproductible.

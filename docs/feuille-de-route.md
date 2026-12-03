@@ -75,21 +75,16 @@ Développement du réseau (visuel « Professionnels, faites-vous connaître », 
 
 ## 4. Ce que fait Rebecca [R]
 
-- Confirmer l'affichage de la fiche pro sur iPhone (points 1 à 6 de la section 2).
-- Supprimer le jeton GitHub inutilisé « claude-rebecca » (réglages GitHub).
-- Valider les décisions en attente :
-  - formules longue distance (Express, Standard, livraison économique en 48 à 72 h) ;
-  - conditions restaurants : retour gratuit sous 3 mois, mise à jour mensuelle incluse, frais de création après 60 jours, relance à J+5, archivage sans suppression automatique, validation juridique ;
-  - Club Partenaires (reste désactivé jusqu'à validation) ;
-  - grilles Beauté et Digital ;
-  - vérification du Calendrier.
+- Sa liste du 3 déc. 11h42 (section 1 bis) : réseau, visuels, livret, juriste, comptable.
+- Tests en vrai sur iPhone après chaque lot (fiches pros : agrandissement photo, WhatsApp, rendez-vous, partage).
+- Seuls paramètres encore attendus : Économique longue distance pour Eilat · plafonds exacts du Club Partenaires · exemples du Calendrier iPhone.
 - Publier elle-même chaque nouvelle règle Firebase, à partir de la page « Tout copier ».
-- Traduction en hébreu : en dernier.
+- Décisions déjà validées (ne plus redemander) : voir `claude/reference-commerciale-officielle.md`.
 
 ## 5. Hors plan pour l'instant
 
 - Appli App Store avec sons de notification propres (idée gardée, non planifiée).
-- Coursiers : affichés « Prochainement » (décision du 3 déc.), pas de développement avant décision.
+- Coursiers : recrutement fermé (interrupteur existant), ouverture décidée par Rebecca quand elle en aura besoin.
 
 ## 6. Règles de travail
 

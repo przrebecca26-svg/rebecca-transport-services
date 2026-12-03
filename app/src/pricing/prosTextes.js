@@ -108,7 +108,7 @@ export const TEXTES = {
     villes: "Villes",
     aideVilles: "ex. Netanya, Hadera",
     zone: "Zone d'intervention",
-    aideZone: "ex. 20 km autour de Netanya, toute Israël",
+    aideZone: "ex. 20 km autour de Netanya, tout Israël",
     langues: "Langues parlées",
     horaires: "Horaires",
     telephone: "Téléphone",

@@ -231,7 +231,7 @@ export default function NouvelAccueil({ client, pages, onChoix, onCompte, onMarq
     <header className="na-entete">
       <button type="button" className="na-marque" onClick={() => setVue({ onglet: "accueil" })}>
         <img src="/icon-512.png" alt="" />
-        <span><strong>{NOM}</strong><small>Netanya · toute Israël</small></span>
+        <span><strong>{NOM}</strong><small>Netanya · tout Israël</small></span>
       </button>
       <span className="na-entete-actions">
         {admin && <a className="na-ic na-ic-admin" href="/#/admin" aria-label="Mon espace (admin)">Mon espace</a>}

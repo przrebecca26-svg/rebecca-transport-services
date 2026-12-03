@@ -246,7 +246,7 @@ function Accueil({ client, acces, pages, onChoix, onCompte, onFavori, onNails, o
     <>
       <section className="hero">
         <img className="hero-logo" src={MEDAILLON} alt="" width="112" height="112" style={ROND} onError={(e) => (e.currentTarget.style.display = "none")} />
-        <p className="surtitre">Netanya · toute Israël</p>
+        <p className="surtitre">Netanya · tout Israël</p>
         <h1>{NOM}</h1>
         <p className="signature">« {SIGNATURE} »</p>
         <div className={"dispo-bandeau" + (dispo.ouvert ? "" : " ferme")} role="status">

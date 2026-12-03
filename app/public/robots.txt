@@ -1,5 +1,6 @@
 User-agent: *
 Disallow: /admin
+Disallow: /brand/kit/
 Allow: /
 
 Sitemap: https://rebeccaservices.com/sitemap.xml

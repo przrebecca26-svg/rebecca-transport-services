@@ -57,7 +57,7 @@ async function pdfjs() {
   lib.GlobalWorkerOptions.workerSrc = w.default;
   return lib;
 }
-export async function pagesPdf(octets, largeur = 1200, onPage = null) {
+export async function pagesPdf(octets, largeur = 1200, onPage = null, format = "image/jpeg") {
   const lib = await pdfjs();
   const pdf = await lib.getDocument({ data: octets.slice() }).promise;
   const images = [];
@@ -68,7 +68,7 @@ export async function pagesPdf(octets, largeur = 1200, onPage = null) {
     const c = document.createElement("canvas");
     c.width = Math.round(vp.width); c.height = Math.round(vp.height);
     await page.render({ canvasContext: c.getContext("2d"), viewport: vp }).promise;
-    images.push(c.toDataURL("image/jpeg", 0.85));
+    images.push(format === "image/png" ? c.toDataURL("image/png") : c.toDataURL("image/jpeg", 0.88));
     if (onPage) onPage(images.slice());
   }
   return images;
@@ -89,7 +89,7 @@ async function miniatureDe(octets, type) {
 export function useMiniature(d) {
   const [src, setSrc] = useState(d.url || "");
   useEffect(() => {
-    if (d.url || d.source === "texte" || d.source === "grille") return undefined;
+    if (d.url || d.integre || d.source === "texte") return undefined;
     let actif = true;
     getDoc(doc(db, C, "m_" + d.id)).then((s) => actif && s.exists() && setSrc(s.data().donnees || "")).catch(() => {});
     return () => { actif = false; };

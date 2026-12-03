@@ -1,7 +1,7 @@
 // ÉTUDE DE PRIX INTERNE (2 déc. 2026, Rebecca, 1er déc. 20h09-20h12) - jamais montrée aux clientes, jamais publiée.
 // « Je ne veux plus jamais avoir uniquement la mention Sur devis lorsqu'un itinéraire valide a été calculé. »
 // « Le seuil minimum de rentabilité d'un trajet dédié ne doit pas devenir automatiquement mon tarif commercial. »
-// Pour toute distance (toute Israël, départ de Netanya ou d'ailleurs) : coût réel, minimum rentable, et trois niveaux
+// Pour toute distance (tout Israël, départ de Netanya ou d'ailleurs) : coût réel, minimum rentable, et trois niveaux
 // de prix À COMPARER (express dédiée, standard optimisable, économique groupée). Rien n'est validé : Rebecca choisit.
 import { TARIFS } from "./config.js";
 

@@ -92,14 +92,14 @@
 .na-cat-n { position: absolute; top: 7px; right: 8px; font-size: 10.5px; color: var(--na-texte-2); }
 
 /* Cartes partenaires */
-.na-liste { display: grid; gap: 8px; }
-.na-part { display: flex; align-items: center; gap: 12px; padding: 11px 12px; border-radius: 16px; background: var(--na-carte); border: 1px solid rgba(185, 120, 112, 0.22); text-decoration: none; color: var(--na-texte) !important; }
+.na-liste { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; } /* 3 déc. 2026 : une carte ne peut plus élargir la page (iPhone) */
+.na-part { display: flex; align-items: center; gap: 12px; padding: 11px 12px; border-radius: 16px; background: var(--na-carte); border: 1px solid rgba(185, 120, 112, 0.22); text-decoration: none; color: var(--na-texte) !important; min-width: 0; max-width: 100%; box-sizing: border-box; }
 .na-part:hover { border-color: var(--na-bord); }
 .na-part-logo { width: 52px; height: 52px; flex: none; border-radius: 14px; overflow: hidden; display: flex; align-items: center; justify-content: center; background: #241c21; color: var(--na-rose); font-family: var(--na-titre); font-weight: 800; font-size: 22px; }
 .na-part-logo img { width: 100%; height: 100%; object-fit: cover; }
 .na-part-corps { flex: 1; min-width: 0; }
-.na-part-corps strong { display: block; font-size: 15px; }
-.na-part-corps small { display: block; color: var(--na-texte-2); font-size: 12.5px; margin-top: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.na-part-corps strong { display: block; font-size: 15px; overflow-wrap: anywhere; }
+.na-part-corps small { display: block; color: var(--na-texte-2); font-size: 12.5px; margin-top: 1px; overflow-wrap: anywhere; } /* 3 déc. 2026 : la description revient à la ligne au lieu d'être coupée */
 .na-part-etiq { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 5px; }
 .na-fleche { color: var(--na-cuivre); font-size: 24px; }
 .na-etiq { display: inline-block; font-size: 10.5px; font-weight: 700; letter-spacing: 0.02em; padding: 2px 8px; border-radius: 999px; border: 1px solid rgba(185, 120, 112, 0.5); color: #dcc3bf; background: rgba(185, 120, 112, 0.08); }
@@ -263,3 +263,7 @@ body.na-corps { padding-bottom: 0 !important; }
 
 /* 3 déc. 2026 : catégorie annoncée (Coursiers) */
 .na-cat-bientot { display: block; font-size: 0.72em; font-weight: 500; letter-spacing: 0.04em; text-transform: uppercase; opacity: 0.75; margin-top: 2px; }
+
+/* 3 déc. 2026 (retour iPhone de Rebecca) : rien ne dépasse jamais sur la droite, sur toutes les pages du nouvel accueil */
+.na-mode main, .na-mode .na-resultats, .na-mode .na-titre-page { min-width: 0; max-width: 100%; }
+.na-mode { overflow-x: clip; }

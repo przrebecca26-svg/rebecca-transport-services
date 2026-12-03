@@ -612,3 +612,34 @@ export const ACTIVITES_RS_FICHES = [
 ].map((a) => ({ ...RS_COMMUN, ...a }));
 // Les fiches d'activités encore absentes (comparées au nom commercial)
 export const activitesRSManquantes = (dossiers) => ACTIVITES_RS_FICHES.filter((a) => !(dossiers || []).some((d) => sansAccents(d.nomCommercial) === sansAccents(a.nomCommercial)));
+
+/* ---------- 3 déc. 2026, 19 h 03 (décisions de Rebecca) : droits de l'espace pro ----------
+   Formule et modules = ceux du dossier (Rebecca seule). Le pro ne peut jamais les changer.
+   - agenda : Pack Pro, ou Business avec le module « Agenda et rendez-vous » (fonction payante) ;
+   - edition : Business (espace de gestion : prix, photos, prestations, descriptions, horaires modifiables soi-même) ;
+   - catalogue : module « Catalogue et commandes ». adresse / pageId : sa vitrine publiée (pour ses photos et sa page). */
+export function droitsEspacePro(dossier, page = null) {
+  const d = normaliserDossier(dossier || {});
+  const actif = d.statut === "accepte" && !d.demo;
+  const edition = actif && d.formule === "business";
+  return {
+    agenda: actif && formuleAvecAgenda(d.formule, d.modules),
+    edition: !!(edition && page && page.adresse && page.statut === "publiee"),
+    catalogue: edition && (d.modules || []).includes("catalogue"),
+    adresse: page && page.statut === "publiee" ? page.adresse : "",
+    pageId: page && page.statut === "publiee" ? page.id : "",
+    formule: d.formule,
+  };
+}
+export const memesDroits = (a, b) => JSON.stringify(a || {}) === JSON.stringify(b || {});
+
+// Vue commerciale de l'annuaire (pour Jérémy et l'équipe commerciale) : coordonnées et suivi commercial, JAMAIS
+// l'osek, les justificatifs, la note privée, le journal ni les montants des abonnements.
+export function vueCommerciale(dossiers) {
+  return (dossiers || []).map(normaliserDossier).filter((d) => d.id && !d.demo && d.statut !== "refuse").map((d) => ({
+    id: d.id, nomCommercial: d.nomCommercial, prenom: d.prenom, nom: d.nom, categorie: d.categorie, metier: d.metier,
+    villes: d.villes, zone: d.zone, telephone: d.telephone, whatsapp: d.whatsapp, email: d.email, instagram: d.instagram,
+    facebook: d.facebook, siteWeb: d.siteWeb, siteDigital: d.siteDigital, formule: d.formule, interets: d.interets,
+    statut: d.statut, actif: d.actif, source: d.source, activiteRS: d.activiteRS, creeLeMs: d.creeLeMs,
+  }));
+}

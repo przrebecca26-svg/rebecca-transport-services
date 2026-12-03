@@ -91,6 +91,10 @@ export function normaliserProspect(p) {
       .slice(0, 100),
     creeLeMs: Number(v.creeLeMs) || 0,
     majLeMs: Number(v.majLeMs) || 0,
+    // 3 déc. 2026 : qui démarche (Rebecca ou Jérémy) ; les deux voient tout, pour ne jamais démarcher deux fois
+    par: txt(v.par, 128) || "rebecca",
+    parNom: txt(v.parNom, 60) || "Rebecca",
+    modifiePar: txt(v.modifiePar, 60),
   };
 }
 
@@ -288,3 +292,26 @@ export function ligneMatinProspection(prospects, aujourdhui, t) {
   for (const p of rdv.slice(0, 3)) l.push(`🎯 ${p.rdv.heure || "Aujourd'hui"} : rendez-vous avec ${p.nom || p.contact}`);
   return l.join("\n");
 }
+
+/* ---------- 3 déc. 2026 : travail à deux (Rebecca et Jérémy) sans démarcher deux fois la même personne ---------- */
+const chiffresP = (x) => String(x || "").replace(/\D/g, "").slice(-9);
+const motsP = (x) => String(x || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+// Prospects ou pros déjà connus qui ressemblent à celui-ci (même téléphone, même e-mail ou même nom dans la même ville)
+export function doublonsProspect(p, prospects = [], fiches = []) {
+  const tel = chiffresP(p.telephone), mail = String(p.email || "").trim().toLowerCase(), nom = motsP(p.nom || p.contact), ville = motsP(p.ville);
+  const pareil = (x) => (tel.length >= 8 && chiffresP(x.telephone || x.whatsapp) === tel)
+    || (mail && String(x.email || "").trim().toLowerCase() === mail)
+    || (nom.length >= 3 && motsP(x.nom || x.nomCommercial || x.contact) === nom && (!ville || !motsP(x.ville || x.villes) || motsP(x.ville || x.villes).includes(ville)));
+  return [
+    ...prospects.filter((x) => x.id !== p.id && pareil(x)).map((x) => ({ type: "prospect", id: x.id, nom: x.nom || x.contact, par: x.parNom || "Rebecca", statut: x.statut })),
+    ...fiches.filter((x) => x.id !== p.proId && pareil(x)).map((x) => ({ type: "pro", id: x.id, nom: x.nomCommercial, statut: x.statut })),
+  ];
+}
+export const filtrerParAuteur = (prospects, par) => (!par ? prospects : prospects.filter((p) => (p.par || "rebecca") === par));
+// Liens à envoyer à un prospect (inscription gratuite, pages partenaires)
+export const LIENS_PROSPECTION = [
+  { v: "pros", l: "Inscription gratuite à l'annuaire (professionnels)", lien: "https://rebeccaservices.com/#/pro" },
+  { v: "restos", l: "Restaurants : devenir partenaire livraison", lien: "https://rebeccaservices.com/#/restaurant-partenaire" },
+  { v: "annuaire", l: "Voir l'annuaire des professionnels", lien: "https://rebeccaservices.com/#/pros" },
+  { v: "site", l: "Le site Rebecca Services", lien: "https://rebeccaservices.com" },
+];

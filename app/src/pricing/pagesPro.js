@@ -379,7 +379,7 @@ export function normaliserPage(p) {
     couverture: photoOk(v.couverture),
     galerie: (Array.isArray(v.galerie) ? v.galerie : []).filter((g) => g && photoOk(g.photo)).slice(0, MAX_GALERIE).map((g) => ({ photo: g.photo, legende: txt(g.legende, 120) })),
     produits: (Array.isArray(v.produits) ? v.produits : []).filter((x) => x && (txt(x.nom, 80) || photoOk(x.photo))).slice(0, MAX_PRODUITS)
-      .map((x) => ({ nom: txt(x.nom, 80), prix: txt(x.prix, 40), description: txt(x.description, 400), photo: photoOk(x.photo) })),
+      .map((x) => ({ nom: txt(x.nom, 80), prix: txt(x.prix, 40), description: txt(x.description, 400), photo: photoOk(x.photo), ...(x.disponible === false ? { disponible: false } : {}) })),
     tarifsTexte: txt(v.tarifsTexte, 1500),
     horaires: txt(v.horaires, 600),
     adressePostale: txt(v.adressePostale, 200),
@@ -591,4 +591,55 @@ export function pageDepuisFicheResto(fiche = {}, modeleId = "r-sushi") {
     adressePostale: txt(fiche.adresse, 200), zone: txt(fiche.zone, 300), tarifsTexte: "", boutonWhatsApp: "Commander sur WhatsApp",
     messageWhatsApp: `Bonjour ${fiche.nom || ""}, je souhaite commander (vu sur Rebecca Services).`,
   };
+}
+
+/* ---------- 3 déc. 2026, 19 h 03 : le pro (formule Business) gère lui-même sa vitrine ----------
+   Seuls ces champs viennent de lui ; tout le reste (modèle, couleurs, sections, formule, tarif, contrats, notes, adresse)
+   reste à Rebecca. Une modification du pro ne peut donc jamais changer sa formule ni ses droits. */
+export const CHAMPS_PRO = ["specialite", "accroche", "presentation", "tarifsTexte", "horaires", "adressePostale", "zone", "telephone", "whatsapp", "messageWhatsApp", "instagram", "facebook", "tiktok", "siteWeb", "livraison", "infos", "lienRdv", "logo", "couverture", "galerie", "produits"];
+export function editionDepuisPage(p) {
+  const n = normaliserPage(p || {});
+  return Object.fromEntries(CHAMPS_PRO.map((k) => [k, n[k]]));
+}
+// Applique les champs du pro sur une page (de Rebecca ou publique), après normalisation : rien d'autre ne passe
+export function appliquerEditionPro(page, edition) {
+  const e = edition && typeof edition === "object" ? edition : {};
+  const propre = normaliserPage({ ...page, ...Object.fromEntries(CHAMPS_PRO.filter((k) => k in e).map((k) => [k, e[k]])) });
+  return { ...page, ...Object.fromEntries(CHAMPS_PRO.map((k) => [k, propre[k]])) };
+}
+export function lireEdition(json) {
+  try {
+    const o = JSON.parse(json || "{}");
+    return o && typeof o === "object" ? Object.fromEntries(CHAMPS_PRO.filter((k) => k in o).map((k) => [k, o[k]])) : {};
+  } catch {
+    return {};
+  }
+}
+// Droits publics d'une page (pagesDroits/{adresse}, écrits par Rebecca seule) : la page affichée ne montre jamais
+// une section ou des photos que la formule ne permet pas, même si le texte publié par le pro en contenait.
+export const droitsPublicsPage = (page, dossier) => {
+  const formule = formulePage(page, dossier);
+  const modules = (dossier && dossier.modules) || [];
+  return { formule, modules: [...modules], photos: photosPermises(formule), proId: page.proId || "" };
+};
+export function filtrerAvecDroits(pub, droits) {
+  if (!pub || !droits || !droits.formule) return pub;
+  const permises = sectionsPermises(droits.formule, droits.modules || []);
+  const photos = droits.photos !== false;
+  return {
+    ...pub, formule: droits.formule, sections: (pub.sections || []).filter((id) => permises.includes(id)),
+    logo: photos ? pub.logo : "", couverture: photos ? pub.couverture : "", galerie: photos ? pub.galerie || [] : [],
+    produits: (pub.produits || []).map((x) => ({ ...x, photo: photos ? x.photo : "" })),
+  };
+}
+// Version publiée après une modification du pro : la page publique actuelle + ses champs (jamais sections ni formule)
+export function publiqueApresEditionPro(pubActuelle, edition, quandMs = Date.now()) {
+  const base = pubActuelle && typeof pubActuelle === "object" ? pubActuelle : {};
+  const suite = appliquerEditionPro(base, edition);
+  return { ...base, ...Object.fromEntries(CHAMPS_PRO.map((k) => [k, suite[k]])), statut: "publiee", majParLeProLeMs: quandMs };
+}
+export const MAX_VERSIONS_PRO = 5;
+export function versionsApres(versions, ancienJson) {
+  const l = Array.isArray(versions) ? versions.filter((x) => typeof x === "string") : [];
+  return ancienJson ? [ancienJson, ...l].slice(0, MAX_VERSIONS_PRO) : l.slice(0, MAX_VERSIONS_PRO);
 }

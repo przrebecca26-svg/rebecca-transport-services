@@ -1,4 +1,8 @@
 import { useEffect, useMemo, useState } from "react";
+import { doc, setDoc } from "firebase/firestore";
+import { db } from "./firebase.js";
+import { droitsEspacePro, memesDroits } from "./pricing/pros.js";
+import { ecrireDroitsPage } from "./pagesProBase.js";
 import ClubPartenairesAdmin from "./ClubPartenairesAdmin.jsx";
 import { analyserClub, codeParrainage } from "./pricing/club.js";
 import { useRegistreClub, useReglagesClub } from "./clubBase.js";
@@ -602,6 +606,20 @@ export default function ProsAdmin() {
   useEffect(() => {
     if (pret) publierAnnuaire(dossiers, categories).then(setPublie).catch(() => {});
   }, [pret]); // eslint-disable-line react-hooks/exhaustive-deps
+  // 3 déc. 2026 (décisions de Rebecca) : droits de chaque espace pro (agenda payant, gestion de la vitrine pour Business,
+  // module catalogue) recopiés dans son compte, d'après SA formule et SES modules ; les pages publiques gardent leur formule.
+  const pagesPros = usePagesAdmin("pros");
+  useEffect(() => {
+    if (!pret || !pagesPros) return;
+    for (const c of comptes || []) {
+      const d = dossiers.find((x) => x.id === c.proId);
+      if (!d) continue;
+      const page = pagesPros.find((p) => p.proId === c.proId && p.statut === "publiee") || null;
+      const droits = droitsEspacePro(d, page);
+      if (!memesDroits(c.droits, droits)) setDoc(doc(db, "prosComptes", c.uid), { droits }, { merge: true }).catch(() => {});
+    }
+    for (const p of pagesPros.filter((x) => x.statut === "publiee")) ecrireDroitsPage(p, dossiers.find((x) => x.id === p.proId)).catch(() => {});
+  }, [pret, pagesPros, comptes, dossiers]); // eslint-disable-line react-hooks/exhaustive-deps
   const [vue, setVue] = useState("liste");
   const [ouvert, setOuvert] = useState(null);
   const [filtre, setFiltre] = useState("tous");

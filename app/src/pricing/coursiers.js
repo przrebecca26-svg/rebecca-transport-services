@@ -104,9 +104,12 @@ export function compteCoursier({ courses = [], reglements = [], debut, fin }) {
   const regles = reglements.filter((r) => dansPeriode(r.date, debut, fin));
   const versesAuCoursier = arrondi(regles.filter((r) => r.sens === "vers_coursier").reduce((s, r) => s + (nombre(r.montant) || 0), 0));
   const payesParCoursier = arrondi(regles.filter((r) => r.sens === "vers_rebecca").reduce((s, r) => s + (nombre(r.montant) || 0), 0));
+  // 3 déc. 2026 : retenues validées par Rebecca après un incident (jamais automatiques) et remboursements au coursier
+  const retenues = arrondi(regles.filter((r) => r.sens === "retenue").reduce((s, r) => s + (nombre(r.montant) || 0), 0));
+  const remboursements = arrondi(regles.filter((r) => r.sens === "remboursement").reduce((s, r) => s + (nombre(r.montant) || 0), 0));
   const aReverser = somme("aReverser");
   const commissions = somme("commission");
-  const solde = arrondi(aReverser - commissions - versesAuCoursier + payesParCoursier);
+  const solde = arrondi(aReverser - commissions - versesAuCoursier + payesParCoursier - retenues + remboursements);
   return {
     nombre: liste.length,
     chiffre: somme("prix"),
@@ -116,6 +119,8 @@ export function compteCoursier({ courses = [], reglements = [], debut, fin }) {
     commissions,
     versesAuCoursier,
     payesParCoursier,
+    retenues,
+    remboursements,
     solde, // > 0 : Rebecca doit au coursier ; < 0 : le coursier doit à Rebecca
     gainNet: arrondi(somme("prix") + somme("pourboire") - commissions),
     lignes: liste,
@@ -162,6 +167,8 @@ export function messageReleve({ nom = "", periode = "", compte }) {
     `• Encaissé par Rebecca (Bit, Revolut, PayPal, carte) : ${compte.encaisseParRebecca} ₪`,
     `• Gardé en espèces : ${compte.gardeEnMain} ₪`,
     `• Commissions : ${compte.commissions} ₪`,
+    ...(compte.retenues > 0 ? [`• Retenues validées après incident : ${compte.retenues} ₪`] : []),
+    ...(compte.remboursements > 0 ? [`• Remboursements : ${compte.remboursements} ₪`] : []),
     ...(compte.retenue > 0 ? [`• Retenue à la source (${compte.tauxRetenue} %) : ${compte.retenue} ₪ (versée aux impôts pour toi)`] : []),
     b.texte,
     "Merci pour ton travail !",
@@ -315,7 +322,7 @@ export function tableauCoursier({ courses = [], reglements = [], debut, fin, tau
 const adr = (a) => (a && typeof a === "object" ? { label: String(a.label || "").slice(0, 200), ...(typeof a.lat === "number" && typeof a.lon === "number" ? { lat: a.lat, lon: a.lon } : {}) } : null);
 const DEPART_COURSES = { label: "Magasin (voir les détails)" };
 
-export function missionDepuisDemande(d, { coursiers = [], reglages, commercantValide = false } = {}) {
+export function missionDepuisDemande(d, { coursiers = [], reglages, commercantValide = false, achatsPayes = false } = {}) {
   if (!d || !SERVICES_PARTENAIRE.includes(d.service)) return { erreur: "Seules les livraisons et les courses peuvent être confiées à un coursier partenaire." };
   const prix = typeof d.prixFinal === "number" ? d.prixFinal : typeof d.prixEstime === "number" ? d.prixEstime : NaN;
   if (!Number.isFinite(prix) || prix <= 0) return { erreur: "Fixe d'abord le prix de la course." };
@@ -323,9 +330,12 @@ export function missionDepuisDemande(d, { coursiers = [], reglages, commercantVa
   if (!ids.length) return { erreur: "Choisis au moins un coursier." };
   const v = d.details || {};
   const livraison = d.service === "livraison";
+  // 3 déc. 2026 (Rebecca) : Rebecca Services n'avance aucun argent au coursier, et le coursier n'avance rien non plus.
+  // Une course où des achats sont à payer ne part chez un coursier que si le client les a déjà réglés.
+  if (!livraison && v.typePrestation === "courses" && !achatsPayes) return { erreur: "Achats à payer : confirme d'abord que le client a déjà réglé ses achats (lien de paiement ou carte du client). Aucun argent n'est avancé au coursier." };
   const lignes = livraison
     ? [`${v.typeColis || "Colis"}${v.nbColis ? ` × ${v.nbColis}` : ""}`, ...[2, 3, 4, 5].filter((n) => v["arretL" + n] && v["arretL" + n].label).map((n) => `Livraison ${n} : ${v["arretL" + n].label}`)]
-    : [`${v.typePrestation === "courses" ? "Faire les courses" : "Récupérer des achats payés"} · ${v.articles || "?"} article(s) · magasin : ${v.magasin || "?"}`, v.liste ? `Liste : ${v.liste}` : "", v.avanceArgent ? `Achats avancés (ticket estimé ${v.montantTicket || "?"} ₪)` : ""];
+    : [`${v.typePrestation === "courses" ? "Faire les courses" : "Récupérer des achats payés"} · ${v.articles || "?"} article(s) · magasin : ${v.magasin || "?"}`, v.liste ? `Liste : ${v.liste}` : "", v.typePrestation === "courses" ? "Achats déjà payés par le client : tu n'avances aucun argent." : ""];
   if (v.infos) lignes.push(`Instructions : ${v.infos}`);
   if (v.urgence) lignes.push("URGENT");
   const commission = commissionCourse(prix, { commercantValide, reglages });
@@ -411,4 +421,100 @@ export function infosAvantAccepter(m = {}) {
   const pourToi = arrondi((Number(m.prix) || 0) - ((m.commission && Number(m.commission.montant)) || 0));
   const parKm = km > 0 ? ` · ${(Math.round((pourToi / km) * 10) / 10).toLocaleString("fr-FR")} ₪/km` : "";
   return `≈ ${km.toLocaleString("fr-FR")} km entre récupération et livraison · ≈ ${min} min${parKm}`;
+}
+
+/* ---------- 3 déc. 2026 (décisions de Rebecca, 19 h 03) ---------- */
+// Fréquence des versements : choisie par Rebecca à l'ouverture du recrutement (réglage, sans développement)
+export const FREQUENCES_VERSEMENT = [
+  { v: "semaine", l: "Chaque semaine (dimanche → samedi)" },
+  { v: "quinzaine", l: "Tous les 15 jours (du 1er au 15, du 16 à la fin du mois)" },
+  { v: "mois", l: "Chaque mois" },
+];
+export const lireFrequence = (v) => (FREQUENCES_VERSEMENT.some((f) => f.v === v) ? v : "mois");
+export function bornesPeriode(dateIso, frequence = "mois") {
+  const f = lireFrequence(frequence);
+  if (f === "semaine") return bornesSemaine(dateIso);
+  const mois = dateIso.slice(0, 7);
+  const b = bornesMois(mois);
+  if (f === "quinzaine") return Number(dateIso.slice(8, 10)) <= 15 ? { debut: b.debut, fin: `${mois}-15` } : { debut: `${mois}-16`, fin: b.fin };
+  return b;
+}
+export function libellePeriode({ debut, fin }) {
+  const f = (d) => d.split("-").reverse().join("/");
+  return `du ${f(debut)} au ${f(fin)}`;
+}
+
+// Frais : tous à la charge du coursier (carburant, stationnement, parking, péages, entretien, assurance…)
+export const FRAIS_COURSIER = ["carburant", "stationnement et parking", "péages", "entretien du véhicule", "assurance et frais liés à son activité"];
+
+// Incidents : annulation, colis perdu, abîmé, livré à une mauvaise adresse. Rebecca décide ; rien d'automatique.
+export const TYPES_INCIDENT = [
+  { v: "annulation", l: "Annulation ou abandon après acceptation" },
+  { v: "perdu", l: "Colis perdu" },
+  { v: "abime", l: "Colis abîmé" },
+  { v: "mauvaise_adresse", l: "Livré à une mauvaise adresse" },
+  { v: "reclamation", l: "Réclamation d'un client" },
+  { v: "autre", l: "Autre" },
+];
+export const IMPUTATIONS = [
+  { v: "a_determiner", l: "À déterminer" },
+  { v: "coursier", l: "Imputable au coursier" },
+  { v: "client", l: "Annulation ou faute du client" },
+  { v: "force_majeure", l: "Force majeure" },
+];
+export const STATUTS_INCIDENT = [
+  { v: "ouvert", l: "Ouvert" },
+  { v: "en_verification", l: "En vérification" },
+  { v: "retenue_validee", l: "Retenue validée" },
+  { v: "classe", l: "Classé sans retenue" },
+];
+const DATE_INC = /^\d{4}-\d{2}-\d{2}$/;
+const txtI = (x, n) => String(x == null ? "" : x).trim().slice(0, n);
+const montantI = (x) => { const n = nombre(x); return Number.isFinite(n) && n >= 0 && n <= 100000 ? arrondi(n) : 0; };
+export function normaliserIncident(i = {}) {
+  const v = i || {};
+  return {
+    id: txtI(v.id, 40), coursier: txtI(v.coursier, 128), nomCoursier: txtI(v.nomCoursier, 80), mission: txtI(v.mission, 40),
+    date: DATE_INC.test(v.date || "") ? v.date : "", type: TYPES_INCIDENT.some((t) => t.v === v.type) ? v.type : "autre",
+    imputation: IMPUTATIONS.some((t) => t.v === v.imputation) ? v.imputation : "a_determiner",
+    statut: STATUTS_INCIDENT.some((t) => t.v === v.statut) ? v.statut : "ouvert",
+    description: txtI(v.description, 1500), preuves: txtI(v.preuves, 1500),
+    // préjudice : course, valeur justifiée du colis, commande remboursée au client
+    montantCourse: montantI(v.montantCourse), valeurColis: montantI(v.valeurColis), commandeRemboursee: montantI(v.commandeRemboursee),
+    justificatifValeur: txtI(v.justificatifValeur, 300), retenueValidee: montantI(v.retenueValidee),
+    verificationJuridique: v.verificationJuridique === true, decisionLe: DATE_INC.test(v.decisionLe || "") ? v.decisionLe : "",
+    historique: (Array.isArray(v.historique) ? v.historique : []).filter((h) => h && typeof h.texte === "string").slice(-50).map((h) => ({ date: DATE_INC.test(h.date || "") ? h.date : "", texte: txtI(h.texte, 300) })),
+  };
+}
+// Montant maximum qu'il est possible de réclamer (selon l'imputation et le type d'incident)
+export function prejudiceIncident(i) {
+  const x = normaliserIncident(i);
+  if (x.imputation !== "coursier") return 0;
+  if (x.type === "annulation") return x.montantCourse;
+  return arrondi(x.montantCourse + (x.justificatifValeur ? x.valeurColis : 0) + x.commandeRemboursee);
+}
+// Rebecca valide une retenue : imputable au coursier, vérification juridique cochée, montant <= préjudice justifié
+export function validerRetenue(i, montant, aujourdhui) {
+  const x = normaliserIncident(i);
+  const m = montantI(montant);
+  if (x.imputation !== "coursier") return { erreur: "Retenue possible seulement si la responsabilité du coursier est établie." };
+  if (!x.verificationJuridique) return { erreur: "Coche d'abord « conformité juridique vérifiée »." };
+  if (!(m > 0)) return { erreur: "Indique le montant de la retenue." };
+  if (m > prejudiceIncident(x)) return { erreur: `Le montant dépasse le préjudice justifié (${prejudiceIncident(x)} ₪).` };
+  const suite = { ...x, statut: "retenue_validee", retenueValidee: m, decisionLe: aujourdhui, historique: [...x.historique, { date: aujourdhui, texte: `Retenue validée : ${m} ₪` }] };
+  return { erreur: "", incident: suite, reglement: { coursier: x.coursier, date: aujourdhui, sens: "retenue", montant: m, motif: `Incident du ${x.date.split("-").reverse().join("/")} : ${(TYPES_INCIDENT.find((t) => t.v === x.type) || {}).l}`.slice(0, 200), incident: x.id } };
+}
+
+// Clause de protection de la clientèle (texte du contrat ; sous réserve de validation juridique)
+export const CLAUSE_NON_DETOURNEMENT = "Le coursier partenaire s'interdit de démarcher directement les clients qui lui sont confiés par Rebecca Services, de détourner des commandes et de proposer à ces clients de passer par lui pour contourner Rebecca Services. Un manquement établi peut entraîner la suspension ou la désactivation de son compte.";
+
+// Relevé exportable (tableur, séparateur « ; » pour Excel / Numbers en français)
+export function releveCsv(t, { nom = "", debut = "", fin = "" } = {}) {
+  const n = (x) => String(arrondi(Number(x) || 0)).replace(".", ",");
+  const q = (x) => `"${String(x == null ? "" : x).replace(/"/g, '""')}"`;
+  const lignes = [["Relevé Rebecca Services", nom, `du ${debut} au ${fin}`].map(q).join(";"), "", ["Date", "Heure", "Lieu", "Moyen", "Prix", "Pourboire", "Commission", "Part coursier"].map(q).join(";")];
+  for (const l of t.lignes || []) lignes.push([l.date, l.heure, l.lieu, l.moyenLabel, n(l.prix), n(l.pourboire), n(l.commission), n(l.partCoursier)].map(q).join(";"));
+  lignes.push("");
+  for (const [k, v] of [["Courses", t.nombre], ["Chiffre des courses", n(t.chiffre)], ["Pourboires", n(t.pourboires)], ["Brut", n(t.totalBrut)], ["Commissions Rebecca Services", n(t.commissions)], ["Net coursier", n(t.partCoursier)], ["Encaissé par Rebecca", n(t.encaisseParRebecca)], ["Gardé en espèces", n(t.gardeEnMain)], ["Retenues validées", n(t.retenues)], ["Remboursements", n(t.remboursements)], ["Retenue à la source", n(t.retenue)], ["Déjà versé au coursier", n(t.versesAuCoursier)], ["Payé par le coursier", n(t.payesParCoursier)], ["Solde (positif = à verser au coursier)", n(t.resteAPayer)]]) lignes.push([q(k), q(v)].join(";"));
+  return "\uFEFF" + lignes.join("\n");
 }

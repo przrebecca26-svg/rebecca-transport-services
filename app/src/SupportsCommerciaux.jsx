@@ -23,7 +23,7 @@ import {
 import { SEUILS_ALERTE, compteurStockage, enMo, estimationCouts } from "./pricing/stockageSupports.js";
 import {
   enregistrerConfig, enregistrerIndex, envoyerFichier, exporterTout, lireFichier, nettoyerImports, nouvelIdSupport, pagesPdf, supprimerFichier,
-  useConfigSupports, useIndexSupports, useMiniature,
+  useConfigSupports, useIndexSupports, useIndexCommercial, synchroniserIndexCommercial, useMiniature,
 } from "./supportsBase.js";
 import { SECTION_CATALOGUE, catalogueActivite, cataloguePresentation, logoActivite } from "./cataloguesGeneres.js";
 import "./supports-commerciaux.css";
@@ -124,7 +124,7 @@ function GrilleEcran({ g, onFermer, auj, onGarder, setInfo }) {
         <button type="button" className="bouton-secondaire" onClick={async () => telecharger([await fichier()])}>⬇ Télécharger</button>
         <button type="button" className="bouton-secondaire" onClick={async () => { const f = await fichier(); imprimer(f.octets, f.type); }}>🖨 Imprimer</button>
         <button type="button" className="bouton-secondaire" onClick={copier}>📋 Copier le texte</button>
-        <button type="button" className="bouton-secondaire" onClick={() => onGarder(g)}>💾 Archiver cette version</button>
+        {onGarder && <button type="button" className="bouton-secondaire" onClick={() => onGarder(g)}>💾 Archiver cette version</button>}
       </div>
       {g.sections.filter((s) => s.lignes.length || s.notes.length).map((s) => (
         <div key={s.titre} className="sc-grille-section">
@@ -243,7 +243,7 @@ function CarteTexte({ d, perso, onMenu, onAction }) {
 }
 
 /* ---------- Fiche d'actions d'un support ---------- */
-function Actions({ d, index, config, onFermer, onOuvrir, onAction, setInfo, auj, perso }) {
+function Actions({ d, index, config, onFermer, onOuvrir, onAction, setInfo, auj, perso, lecture = false }) {
   const [f, setF] = useState({ ...d, aussiDans: d.aussiDans || [] });
   const [envoi, setEnvoi] = useState("");
   const remplacer = useRef(null);
@@ -283,12 +283,12 @@ function Actions({ d, index, config, onFermer, onOuvrir, onAction, setInfo, auj,
             {d.niveau !== "interne" && <button type="button" className="bouton-secondaire" onClick={() => onAction(d, "partager")}>💬 Envoyer (WhatsApp…)</button>}
             {pdf && <button type="button" className="bouton-secondaire" onClick={() => onAction(d, "jpg")}>🖼 Pages en JPG</button>}
             {pdf && <button type="button" className="bouton-secondaire" onClick={() => onAction(d, "png")}>🖼 Pages en PNG</button>}
-            {!d.genere && <button type="button" className="bouton-secondaire" onClick={() => maj({ favori: !d.favori }, d.favori ? "Retiré des favoris." : "★ Ajouté aux favoris.")}>{d.favori ? "☆ Retirer des favoris" : "★ Favori"}</button>}
+            {!d.genere && !lecture && <button type="button" className="bouton-secondaire" onClick={() => maj({ favori: !d.favori }, d.favori ? "Retiré des favoris." : "★ Ajouté aux favoris.")}>{d.favori ? "☆ Retirer des favoris" : "★ Favori"}</button>}
           </div>
         )}
         {d.niveau === "interne" && <p className="sc-alerte">🔒 Document interne : réservé à toi, à ne jamais envoyer à un client.</p>}
         {d.note && <p className="tb-note">📝 {d.note}</p>}
-        {d.genere ? <p className="tb-note">Catalogue généré par le site à partir des prix actifs et des conditions validées : il est toujours à jour. Pour le garder tel quel à une date, utilise « Archiver cette version » dans Grilles.</p> : (
+        {lecture ? null : d.genere ? <p className="tb-note">Catalogue généré par le site à partir des prix actifs et des conditions validées : il est toujours à jour. Pour le garder tel quel à une date, utilise « Archiver cette version » dans Grilles.</p> : (
           <>
             <h4>Classement</h4>
             <label className="champ"><span>Titre</span><input value={f.nom} onChange={(e) => setF({ ...f, nom: e.target.value })} /></label>
@@ -531,8 +531,12 @@ function Livret({ items, setInfo, auj }) {
 }
 
 /* ---------- Écran principal ---------- */
-export default function SupportsCommerciaux({ filtreProspect = null }) {
-  const enBase = useIndexSupports();
+// 3 déc. 2026 (Rebecca) : lecture = espace d'un membre de l'équipe (Jérémy) : les MÊMES documents, sans copie ;
+// seulement ceux qui ne sont ni internes, ni en brouillon, ni archivés (indexCommercial), sans rien modifier.
+export default function SupportsCommerciaux({ filtreProspect = null, lecture = false }) {
+  const indexAdmin = useIndexSupports(!lecture);
+  const indexEquipe = useIndexCommercial(lecture);
+  const enBase = lecture ? indexEquipe : indexAdmin;
   const config = useConfigSupports();
   const grilles = useGrilles();
   const [rubrique, setRubrique] = useState(filtreProspect ? "arguments" : "");
@@ -552,7 +556,8 @@ export default function SupportsCommerciaux({ filtreProspect = null }) {
   useEffect(() => { setInfo(""); }, [rubrique]);
   // imports interrompus (plus de 15 min) nettoyés une fois à l'ouverture
   useEffect(() => {
-    if (nettoye.current || !enBase || !config || !(config.enCours || []).length) return;
+    if (!lecture && enBase && !nettoye.synchro) { nettoye.synchro = true; synchroniserIndexCommercial(enBase).catch(() => {}); }
+    if (lecture || nettoye.current || !enBase || !config || !(config.enCours || []).length) return;
     nettoye.current = true;
     nettoyerImports(config, enBase).catch(() => {});
   }, [enBase, config]);
@@ -652,7 +657,7 @@ export default function SupportsCommerciaux({ filtreProspect = null }) {
               {favoris.filter((d) => d.source === "texte").map((d) => <CarteTexte key={d.id} d={d} perso={perso} onMenu={setActions} onAction={action} />)}
             </div>
           )}
-          <Stockage index={enBase} config={config} setInfo={setInfo} />
+          {!lecture && <Stockage index={enBase} config={config} setInfo={setInfo} />}
         </>
       )}
 
@@ -684,7 +689,7 @@ export default function SupportsCommerciaux({ filtreProspect = null }) {
           <p className="tb-note">Les anciennes grilles fixes sont dans « Documents et archives › Anciennes versions ».</p>
         </div>
       )}
-      {rubrique === "grilles" && grille && <GrilleEcran g={grille} auj={auj} onFermer={() => setGrille(null)} onGarder={garderGrille} setInfo={setInfo} />}
+      {rubrique === "grilles" && grille && <GrilleEcran g={grille} auj={auj} onFermer={() => setGrille(null)} onGarder={lecture ? null : garderGrille} setInfo={setInfo} />}
 
       {rubrique === "livret" && (
         <>
@@ -692,7 +697,7 @@ export default function SupportsCommerciaux({ filtreProspect = null }) {
           <div className="sc-bloc"><h4>Livrets enregistrés</h4>
             {filtrerSupports(tous, { rubrique: "livret" }).length ? <div className="sc-grille-cartes">{filtrerSupports(tous, { rubrique: "livret" }).map((d, i, a) => <Carte key={d.id} d={d} onOuvrir={ouvrir(a)} onMenu={setActions} onAction={action} />)}</div> : <p className="tb-note">Aucun pour l'instant : crée-le ci-dessus, puis ajoute le PDF ici pour garder cette version.</p>}
           </div>
-          <Ajout rubrique="livret" index={enBase} config={config} setInfo={setInfo} auj={auj} />
+          {!lecture && <Ajout rubrique="livret" index={enBase} config={config} setInfo={setInfo} auj={auj} />}
         </>
       )}
 
@@ -742,13 +747,13 @@ export default function SupportsCommerciaux({ filtreProspect = null }) {
             );
           })}
           {!liste.length && <div className="sc-bloc"><p className="tb-note">Rien ici pour l'instant{filtresActifs ? " avec ces filtres" : ""}.</p></div>}
-          {rubrique !== "archives" && <Ajout key={rubrique} rubrique={rubrique} index={enBase} config={config} setInfo={setInfo} auj={auj} />}
-          {rubrique !== "archives" && <Categories rubrique={rubrique} config={config} setInfo={setInfo} />}
+          {!lecture && rubrique !== "archives" && <Ajout key={rubrique} rubrique={rubrique} index={enBase} config={config} setInfo={setInfo} auj={auj} />}
+          {!lecture && rubrique !== "archives" && <Categories rubrique={rubrique} config={config} setInfo={setInfo} />}
         </>
       )}
 
       {vision && <Visionneuse docs={vision.docs} depart={vision.depart} onFermer={() => setVision(null)} />}
-      {actions && <Actions key={actions.id} d={actions} index={enBase} config={config} auj={auj} perso={perso} onFermer={() => setActions(null)} onOuvrir={(x) => setVision({ docs: [x], depart: 0 })} onAction={action} setInfo={setInfo} />}
+      {actions && <Actions key={actions.id} d={actions} index={enBase} config={config} auj={auj} perso={perso} onFermer={() => setActions(null)} onOuvrir={(x) => setVision({ docs: [x], depart: 0 })} onAction={action} setInfo={setInfo} lecture={lecture} />}
       <span hidden>{WHATSAPP_RS}</span>
     </section>
   );

@@ -4,11 +4,12 @@ import { useEffect, useMemo, useState } from "react";
 import { collection, deleteDoc, doc, onSnapshot, serverTimestamp, setDoc } from "firebase/firestore";
 import { db } from "./firebase.js";
 import SupportsCommerciaux from "./SupportsCommerciaux.jsx";
-import { aujourdhuiIsrael, enregistrerDossiers, useCategoriesPros, useDossiersPros } from "./prosBase.js";
+import { aujourdhuiIsrael, enregistrerDossiers, useCategoriesPros, useDossiersPros, useVueCommerciale } from "./prosBase.js";
+import { lireCommercial } from "./pricing/espaceEquipe.js";
 import { FORMULES_PRO, INTERETS_PRO, libelleFormule, libellesInterets, nomCategorie } from "./pricing/pros.js";
 import { lienWhatsApp } from "./pricing/navigation.js";
 import {
-  STATUTS_PROSPECT, SOURCES_PROSPECT, TYPES_ECHANGE, ajouterEchange, conversionPossible, dossierDepuisProspect, erreursProspect,
+  STATUTS_PROSPECT, SOURCES_PROSPECT, TYPES_ECHANGE, LIENS_PROSPECTION, doublonsProspect, filtrerParAuteur, ajouterEchange, conversionPossible, dossierDepuisProspect, erreursProspect,
   filtrerProspects, inscritsGratuits, libelleEchange, libelleSource, libelleStatutProspect, lireProspects, messageInscrit, messageRelance,
   normaliserProspect, nouvelIdProspect, prochaineRelance, prospectDepuisInscrit, prospectVide, rdvAVenir, relancesAFaire, relancesPrevues, statsProspection,
 } from "./pricing/prospection.js";
@@ -39,14 +40,17 @@ function Champ({ label, children, erreur }) {
 }
 
 /* ---------- Fiche d'un prospect ---------- */
-function FicheProspect({ initial, categories, dossiers, onFermer, auj }) {
+function FicheProspect({ initial, categories, dossiers, onFermer, auj, moi, tous = [], ecriture = true, admin = true }) {
   const [p, setP] = useState(initial);
   const [e, setE] = useState({});
   const [info, setInfo] = useState("");
   const [ech, setEch] = useState({ date: auj, type: "whatsapp", texte: "" });
   const [supports, setSupports] = useState(false);
   const maj = (k, v) => setP({ ...p, [k]: v });
-  const enregistrer = async (q = p, message = "✓ Enregistré.") => {
+  const enregistrer = async (q0 = p, message = "✓ Enregistré.") => {
+    if (!ecriture) { setInfo("Tu peux consulter ce prospect ; Rebecca ne t'a pas donné le droit de le modifier."); return false; }
+    // 3 déc. 2026 : l'auteur reste celui qui a créé le prospect ; « modifié par » garde la trace de l'autre
+    const q = { ...q0, par: q0.creeLeMs ? q0.par : moi.id, parNom: q0.creeLeMs ? q0.parNom : moi.nom, modifiePar: moi.nom };
     const err = erreursProspect(q);
     setE(err);
     if (Object.keys(err).length) { setInfo("Corrige les champs en rouge."); return false; }
@@ -79,14 +83,15 @@ function FicheProspect({ initial, categories, dossiers, onFermer, auj }) {
   if (supports) return (
     <div>
       <button type="button" className="tdb-retour" onClick={() => setSupports(false)}>← Fiche de {p.nom || p.contact || "ce prospect"}</button>
-      <SupportsCommerciaux filtreProspect={{ nom: p.nom || p.contact, activite: p.activite === "restaurants" ? "restos" : "" }} />
+      <SupportsCommerciaux lecture={!admin} filtreProspect={{ nom: p.nom || p.contact, activite: p.activite === "restaurants" ? "restos" : "" }} />
     </div>
   );
   return (
     <div className="pp-bloc">
       <button type="button" className="tdb-retour" onClick={onFermer}>← Tous les prospects</button>
       <h3 style={{ marginBottom: 4 }}>{p.nom || p.contact || "Nouveau prospect"}</h3>
-      <p className="tb-note">{libelleStatutProspect(p.statut)} · {libelleSource(p.source)}{p.proId ? " · fiche dans l'annuaire" : ""}{p.dossierCree ? " · dossier partenaire créé" : ""}</p>
+      <p className="tb-note">{libelleStatutProspect(p.statut)} · {libelleSource(p.source)}{p.proId ? " · fiche dans l'annuaire" : ""}{p.dossierCree ? " · dossier partenaire créé" : ""} · démarché par {p.parNom || "Rebecca"}{p.modifiePar ? ` (modifié par ${p.modifiePar})` : ""}</p>
+      {(() => { const d = doublonsProspect(p, tous, dossiers || []); return d.length > 0 ? <p className="sc-alerte" role="alert">⚠️ Déjà connu : {d.map((x) => `${x.nom} (${x.type === "pro" ? "dans l'annuaire" : `prospect de ${x.par}`})`).join(", ")}. Vérifie avant de démarcher.</p> : null; })()}
       {r && <p className="tb-note" role="status">🔔 Relance {r.rang} ({r.jours === 3 ? "J+3" : "J+10"}) : {r.aujourdhui ? "aujourd'hui" : r.enRetard ? `en retard depuis le ${fr(r.date)}` : `le ${fr(r.date)}`}{r.decalee ? " (décalée après Chabbat ou une fête)" : ""}</p>}
       {tel && (
         <div className="tb-actions">
@@ -94,7 +99,8 @@ function FicheProspect({ initial, categories, dossiers, onFermer, auj }) {
           <a className="bouton-secondaire" href={`tel:${tel}`}>📞 Appeler</a>
         </div>
       )}
-      <div className="tb-actions"><button type="button" className="bouton-secondaire" onClick={() => setSupports(true)}>🗂 Mes supports commerciaux (catalogues, grilles, visuels)</button></div>
+      <div className="tb-actions"><button type="button" className="bouton-secondaire" onClick={() => setSupports(true)}>🗂 Supports commerciaux (catalogues, grilles, visuels)</button></div>
+      {tel && <div className="tb-actions">{LIENS_PROSPECTION.slice(0, 2).map((x) => <a key={x.v} className="bouton-secondaire" href={lienWhatsApp(tel, `Bonjour ${p.contact || ""}, voici le lien : ${x.l}\n${x.lien}`)} target="_blank" rel="noopener noreferrer">🔗 {x.v === "pros" ? "Lien inscription pros" : "Lien restaurants"}</a>)}</div>}
 
       <h4>Coordonnées</h4>
       <Champ label="Commerce ou activité" erreur={e.nom}><input value={p.nom} onChange={(x) => maj("nom", x.target.value)} /></Champ>
@@ -151,8 +157,8 @@ function FicheProspect({ initial, categories, dossiers, onFermer, auj }) {
 
       <div className="tb-actions">
         <button type="button" className="pp-bouton" onClick={() => enregistrer()}>Enregistrer</button>
-        {p.statut === "signe" && <button type="button" className="bouton-secondaire" onClick={convertir}>🤝 Convertir en partenaire</button>}
-        {initial.creeLeMs > 0 && <button type="button" className="bouton-secondaire" onClick={supprimer}>Supprimer</button>}
+        {admin && p.statut === "signe" && <button type="button" className="bouton-secondaire" onClick={convertir}>🤝 Convertir en partenaire</button>}
+        {admin && initial.creeLeMs > 0 && <button type="button" className="bouton-secondaire" onClick={supprimer}>Supprimer</button>}
       </div>
       {p.statut === "signe" && !conv.possible && <p className="tb-note">{conv.raison}</p>}
       {info && <p className="tb-note" role="status">{info}</p>}
@@ -190,11 +196,11 @@ function Statistiques({ prospects, auj }) {
 }
 
 /* ---------- Inscrits gratuits ---------- */
-function InscritsGratuits({ dossiers, prospects, categories, onOuvrir }) {
+function InscritsGratuits({ dossiers, prospects, categories, onOuvrir, moi = { id: "rebecca", nom: "Rebecca" }, ecriture = true }) {
   const [info, setInfo] = useState("");
   const l = inscritsGratuits(dossiers || [], prospects);
   const creer = async (d) => {
-    const p = prospectDepuisInscrit(d);
+    const p = { ...prospectDepuisInscrit(d), par: moi.id, parNom: moi.nom };
     try { await enregistrerProspect(p); onOuvrir(p); } catch (x) { setInfo("Création impossible. Vérifie la connexion (règles v43 publiées ?)."); }
   };
   return (
@@ -211,7 +217,7 @@ function InscritsGratuits({ dossiers, prospects, categories, onOuvrir }) {
           <div className="tb-actions">
             {prospect
               ? <button type="button" className="bouton-secondaire" onClick={() => onOuvrir(prospect)}>Voir le suivi ({libelleStatutProspect(prospect.statut)})</button>
-              : <button type="button" className="pp-bouton" onClick={() => creer(d)}>+ Démarcher</button>}
+              : ecriture && <button type="button" className="pp-bouton" onClick={() => creer(d)}>+ Démarcher</button>}
             {(d.whatsapp || d.telephone) && <a className="bouton-secondaire" href={lienWhatsApp(d.whatsapp || d.telephone, messageInscrit(prospect || prospectDepuisInscrit(d, 0)))} target="_blank" rel="noopener noreferrer">💬 WhatsApp</a>}
           </div>
         </div>
@@ -221,25 +227,33 @@ function InscritsGratuits({ dossiers, prospects, categories, onOuvrir }) {
 }
 
 /* ---------- Écran principal ---------- */
-export default function ProspectionAdmin() {
+// 3 déc. 2026 (Rebecca) : membre = Jérémy (droits « prospection » / « prospectionEcriture ») : mêmes prospects que
+// Rebecca, auteur noté, alerte « déjà connu » ; sans les dossiers privés (vue commerciale à la place).
+export default function ProspectionAdmin({ membre = null }) {
+  const admin = !membre;
+  const droits = membre ? lireCommercial(membre.commercial) : { prospectionEcriture: true };
+  const moi = membre ? { id: membre.id, nom: membre.nom || "Équipe" } : { id: "rebecca", nom: "Rebecca" };
   const { liste, erreur } = useProspects();
-  const dossiers = useDossiersPros();
+  const dossiersPrives = useDossiersPros(admin);
+  const vue2 = useVueCommerciale(!admin);
+  const dossiers = admin ? dossiersPrives : vue2;
+  const [auteur, setAuteur] = useState("");
   const categories = useCategoriesPros();
   const [vue, setVue] = useState("suivi");
   const [ouvert, setOuvert] = useState(null);
   const [filtre, setFiltre] = useState({ statut: "ouverts", source: "", texte: "" });
   const auj = aujourdhuiIsrael();
   const prospects = liste || [];
-  const visibles = useMemo(() => filtrerProspects(prospects, filtre), [prospects, filtre]);
+  const visibles = useMemo(() => filtrerParAuteur(filtrerProspects(prospects, filtre), auteur), [prospects, filtre, auteur]);
   if (liste === null) return <p className="tb-note">Chargement…</p>;
-  if (ouvert) return <FicheProspect key={ouvert.id} initial={ouvert} categories={categories} dossiers={dossiers} auj={auj} onFermer={() => setOuvert(null)} />;
+  if (ouvert) return <FicheProspect key={ouvert.id} initial={ouvert} categories={categories} dossiers={dossiers} auj={auj} onFermer={() => setOuvert(null)} moi={moi} tous={prospects} ecriture={!!droits.prospectionEcriture} admin={admin} />;
   const relances = relancesAFaire(prospects, auj);
   const rdvs = rdvAVenir(prospects, auj);
   const nouveau = () => setOuvert(normaliserProspect({ ...prospectVide(), id: nouvelIdProspect() }));
   return (
     <section>
       <div className="pp-bloc">
-        <p className="tb-note">🎯 Réservé à toi : personne d'autre ne voit cette page ni ces données.</p>
+        <p className="tb-note">{admin ? "🎯 Toi, et les membres de l'équipe à qui tu as donné ce droit (Équipe › fiche du membre)." : "🎯 Prospection partagée avec Rebecca : vous voyez les mêmes prospects, pour ne jamais démarcher deux fois la même personne."}</p>
         {erreur && <p className="tb-note" role="alert">Lecture impossible : vérifie que les règles Firebase v43 sont bien publiées.</p>}
         <div className="ts-onglets">
           {[["suivi", "Suivi"], ["inscrits", "🆓 Inscrits gratuits"], ["stats", "📊 Statistiques"]].map(([v, l]) => (
@@ -248,7 +262,7 @@ export default function ProspectionAdmin() {
         </div>
       </div>
       {vue === "stats" && <Statistiques prospects={prospects} auj={auj} />}
-      {vue === "inscrits" && <InscritsGratuits dossiers={dossiers} prospects={prospects} categories={categories} onOuvrir={setOuvert} />}
+      {vue === "inscrits" && <InscritsGratuits dossiers={dossiers || []} prospects={prospects} categories={categories} onOuvrir={setOuvert} moi={moi} ecriture={!!droits.prospectionEcriture} />}
       {vue === "suivi" && (
         <>
           {relances.length > 0 && (
@@ -269,7 +283,15 @@ export default function ProspectionAdmin() {
             </div>
           )}
           <div className="pp-bloc">
-            <button type="button" className="pp-bouton" onClick={nouveau}>+ Nouveau prospect</button>
+            {droits.prospectionEcriture && <button type="button" className="pp-bouton" onClick={nouveau}>+ Nouveau prospect</button>}
+            <Champ label="Démarché par">
+              <select value={auteur} onChange={(x) => setAuteur(x.target.value)}>
+                <option value="">Tout le monde</option>
+                <option value={moi.id}>Moi</option>
+                {!admin && <option value="rebecca">Rebecca</option>}
+                {admin && [...new Set(prospects.filter((x) => x.par && x.par !== "rebecca").map((x) => x.par + "|" + x.parNom))].map((k) => <option key={k} value={k.split("|")[0]}>{k.split("|")[1]}</option>)}
+              </select>
+            </Champ>
             <Champ label="Afficher">
               <select value={filtre.statut} onChange={(x) => setFiltre({ ...filtre, statut: x.target.value })}>
                 <option value="ouverts">En cours</option>
@@ -291,7 +313,7 @@ export default function ProspectionAdmin() {
                 <button key={p.id} type="button" className="bouton-secondaire" style={{ display: "block", width: "100%", textAlign: "left", margin: "6px 0" }} onClick={() => setOuvert(p)}>
                   <b>{p.nom || p.contact}</b>{p.contact && p.nom ? ` · ${p.contact}` : ""}
                   <br />
-                  <small>{libelleStatutProspect(p.statut)} · {libelleSource(p.source)}{p.formuleProposee ? ` · ${libelleFormule(p.formuleProposee)}` : ""}{p.ville ? ` · ${p.ville}` : ""}{r ? ` · 🔔 ${r.aFaire ? (r.enRetard ? "relance en retard" : "relance aujourd'hui") : `relance le ${fr(r.date)}`}` : ""}</small>
+                  <small>{libelleStatutProspect(p.statut)} · {p.parNom || "Rebecca"} · {libelleSource(p.source)}{p.formuleProposee ? ` · ${libelleFormule(p.formuleProposee)}` : ""}{p.ville ? ` · ${p.ville}` : ""}{r ? ` · 🔔 ${r.aFaire ? (r.enRetard ? "relance en retard" : "relance aujourd'hui") : `relance le ${fr(r.date)}`}` : ""}</small>
                 </button>
               );
             })}

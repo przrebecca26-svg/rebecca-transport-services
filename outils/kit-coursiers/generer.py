@@ -105,7 +105,7 @@ def partenariat():
 <p class="intro">Rebecca Services livre colis, clés, documents et achats à Netanya et partout en Israël. Je confie une partie de ces missions à des coursiers indépendants, sérieux et ponctuels, validés un par un.</p>
 <div class="grille">
 <div class="carte"><h2>Vos missions</h2><ul>{''.join(f'<li>{e(s)}</li>' for s in D['services'])}<li>Jamais de transport de personnes, ni les autres activités de Rebecca Services.</li></ul></div>
-<div class="carte"><h2>Ce que je vous apporte</h2><ul><li>Des missions proposées selon vos jours, vos horaires et votre secteur.</li><li>Un prix fixé par la grille du site : rien à négocier avec le client.</li><li>Votre espace coursier : missions, preuves de livraison, relevé du mois.</li></ul></div>
+<div class="carte"><h2>Ce que je vous apporte</h2><ul><li>Des missions proposées selon vos jours, vos horaires et votre secteur.</li><li>Un prix fixé par la grille du site : rien à négocier avec le client.</li><li>Votre espace coursier : missions, preuves de livraison, relevés.</li></ul></div>
 <div class="carte"><h2>Vous restez indépendant</h2><ul><li>Vous travaillez sous votre osek ({e(' ou '.join(o.lower() for o in D['osek']))}) et déclarez vous-même vos revenus.</li><li>Vous choisissez vos disponibilités et acceptez les missions qui vous conviennent.</li></ul></div>
 <div class="carte"><h2>Confiance et confidentialité</h2><ul><li>Chaque candidature est vérifiée par Rebecca.</li><li>Vos documents sont visibles par Rebecca seule.</li><li>Vous respectez la confidentialité de ce que vous transportez.</li></ul></div>
 </div>
@@ -125,10 +125,11 @@ def remuneration():
 <h2 style="margin-top:7mm">Exemples (grille Livraison actuelle)</h2>
 <table><tr><th>Course</th><th class="n">Prix client</th><th class="n">Commission</th><th class="n">Pour vous</th></tr>{ex}</table>
 <p class="note">Le taux est fixé au moment où vous acceptez la course : il ne change jamais après. Exemples hors pourboire et hors suppléments.</p>
-<h2 style="margin-top:7mm">Paiements et fin de mois</h2>
-<ul><li>Paiements par Bit, Revolut, PayPal ou carte : encaissés par Rebecca et reversés en fin de mois.</li>
+<h2 style="margin-top:7mm">Paiements et versements</h2>
+<ul><li>Paiements par Bit, Revolut, PayPal ou carte : encaissés par Rebecca et reversés selon la fréquence fixée par Rebecca Services (chaque semaine, tous les 15 jours ou chaque mois).</li>
 <li>Espèces : vous les gardez ; leur commission est déduite de votre compte.</li>
-<li>Fin du mois : relevé détaillé. Si Rebecca vous doit de l'argent, elle vous le verse ; si les commissions dépassent ce qu'elle a encaissé pour vous, vous lui versez la différence.</li>
+<li>À chaque versement : relevé détaillé. Si Rebecca vous doit de l'argent, elle vous le verse ; si les commissions dépassent ce qu'elle a encaissé pour vous, vous lui versez la différence.</li>
+<li>Vos frais sont à votre charge : carburant, stationnement et parking, péages, entretien du véhicule, assurance et frais de votre activité.</li>
 <li>Au-delà de {shek(C['plafondDette'])} dus, plus de nouvelles courses jusqu'au règlement.</li>
 <li>Versement sur le moyen que vous indiquez : Bit, PayBox ou compte bancaire. Retenue à la source seulement si Rebecca doit en régler une pour vous (0 % avec une exonération, אישור ניכוי במקור).</li></ul>
 {pied()}</section>"""
@@ -148,13 +149,17 @@ def fonctionnement():
               "Vous ne travaillez jamais pendant Chabbat et les fêtes juives.",
               "Vous respectez les clients, le code de la route et la confidentialité de ce que vous transportez.",
               "Vous ne faites que des livraisons et des courses : jamais de transport de personnes.",
-              "Rebecca peut suspendre votre compte en cas de problème. Un litige se règle au cas par cas, jamais par une retenue automatique."]
+              "Rebecca Services ne vous avance aucun argent : une course avec des achats ne vous est confiée que si le client les a déjà payés.",
+              "Une course acceptée est faite jusqu'au bout. Annulation sans motif légitime ou abandon : une retenue du montant de la course peut être appliquée (jamais en cas d'annulation du client ou de force majeure).",
+              "Colis perdu, abîmé ou livré à une mauvaise adresse par votre faute : la course, la valeur justifiée du colis et la commande remboursée peuvent vous être réclamées, après examen des preuves et validation de Rebecca.",
+              "Vous ne démarchez jamais directement les clients confiés par Rebecca Services et ne détournez aucune commande.",
+              "Rebecca peut suspendre votre compte en cas de manquement établi. Aucune retenue n'est jamais automatique."]
     return f"""<section class="page"><div class="sur">Fonctionnement</div><h1>Une mission, pas à pas</h1><div class="filet"></div>
 <div class="etapes">{''.join(f'<div class="etape"><b>{i}</b><p><strong>{e(t)}</strong> — {e(x)}</p></div>' for i, (t, x) in enumerate(etapes, 1))}</div>
 <h2 style="margin-top:8mm">Les règles de la collaboration</h2>
 <ul>{''.join(f'<li>{e(x)}</li>' for x in regles)}</ul>
-<div class="carte" style="margin-top:6mm"><h2>Votre espace coursier</h2><ul><li>Les missions proposées et acceptées, avec adresses et horaires.</li><li>Les preuves de livraison en photo.</li><li>Votre relevé : courses, commissions, pourboires, espèces gardées, solde du mois.</li></ul></div>
-<p class="note">Le règlement complet est présenté et accepté au moment de la candidature, avant tout accord.</p>
+<div class="carte" style="margin-top:6mm"><h2>Votre espace coursier</h2><ul><li>Les missions proposées et acceptées, avec adresses et horaires.</li><li>Les preuves de livraison en photo.</li><li>Votre relevé : courses, commissions, pourboires, espèces gardées, retenues éventuelles, solde de la période.</li></ul></div>
+<p class="note">Le règlement complet est présenté et accepté au moment de la candidature, avant tout accord. Conditions applicables sous réserve de validation juridique.</p>
 {pied()}</section>"""
 
 def inscription():
@@ -177,7 +182,7 @@ def fiche():
 <div style="height:52mm;border-radius:4mm;overflow:hidden;border:1px solid rgba(217,160,147,.3);margin-bottom:5mm"><img src="data:image/jpeg;base64,{PHOTO}" style="width:100%;height:100%;object-fit:cover"></div>
 <div class="grille">
 <div class="carte"><h2>Vos missions</h2><p>Livraisons (colis, clés, documents), courses et achats. Jamais de transport de personnes.</p></div>
-<div class="carte"><h2>Rémunération</h2><p>Prix de la grille du site moins la commission : {n['taux']} % (min. {shek(n['minimum'])}), {c['taux']} % pour un commerçant que vous apportez. Pourboires 100 % pour vous. Relevé et versement en fin de mois.</p></div>
+<div class="carte"><h2>Rémunération</h2><p>Prix de la grille du site moins la commission : {n['taux']} % (min. {shek(n['minimum'])}), {c['taux']} % pour un commerçant que vous apportez. Pourboires 100 % pour vous. Relevé et versement chaque semaine, tous les 15 jours ou chaque mois. Frais à votre charge, aucune avance d'argent.</p></div>
 <div class="carte"><h2>Fonctionnement</h2><p>Missions proposées selon vos disponibilités, acceptées dans votre espace, photo de preuve à la livraison. Sac isotherme personnel. Jamais pendant Chabbat et les fêtes.</p></div>
 <div class="carte"><h2>Inscription</h2><p>18 ans ou plus, osek patour ou mourché, pièce d'identité, et selon le véhicule : permis, carte grise, assurance. Chaque candidature est vérifiée par Rebecca.</p></div>
 </div>

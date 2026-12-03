@@ -205,3 +205,36 @@ test("trajet et gain affichés avant d'accepter", () => {
   vrai(t.includes("km") && t.includes("₪/km"));
   egal(infosAvantAccepter({ prix: 30 }), "");
 });
+
+// 3 déc. 2026, 19 h 03 : versements paramétrables, incidents, retenues validées, aucune avance
+import * as K2 from "../src/pricing/coursiers.js";
+test("versements : semaine, 15 jours ou mois", () => {
+  egal(K2.bornesPeriode("2026-12-10", "quinzaine"), { debut: "2026-12-01", fin: "2026-12-15" });
+  egal(K2.bornesPeriode("2026-12-20", "quinzaine"), { debut: "2026-12-16", fin: "2026-12-31" });
+  egal(K2.bornesPeriode("2026-12-10", "mois"), { debut: "2026-12-01", fin: "2026-12-31" });
+  egal(K2.bornesPeriode("2026-12-10", "semaine").debut, "2026-12-06");
+  egal(K2.lireFrequence("nimporte"), "mois");
+});
+test("retenue : jamais sans responsabilité établie ni vérification juridique, jamais plus que le préjudice justifié", () => {
+  const i = { id: "i1", coursier: "k1", date: "2026-12-10", type: "perdu", imputation: "client", montantCourse: 45, valeurColis: 200, justificatifValeur: "facture", commandeRemboursee: 0 };
+  vrai(/responsabilité/.test(K2.validerRetenue(i, 45, "2026-12-11").erreur));
+  vrai(/juridique/.test(K2.validerRetenue({ ...i, imputation: "coursier" }, 45, "2026-12-11").erreur));
+  const ok = { ...i, imputation: "coursier", verificationJuridique: true };
+  egal(K2.prejudiceIncident(ok), 245);
+  egal(K2.prejudiceIncident({ ...ok, justificatifValeur: "" }), 45); // valeur du colis sans justificatif : non comptée
+  vrai(/dépasse/.test(K2.validerRetenue(ok, 300, "2026-12-11").erreur));
+  const r = K2.validerRetenue(ok, 245, "2026-12-11");
+  egal([r.reglement.sens, r.reglement.montant, r.incident.statut], ["retenue", 245, "retenue_validee"]);
+  egal(K2.prejudiceIncident({ ...ok, type: "annulation" }), 45); // annulation : le montant de la course seulement
+});
+test("la retenue validée et un remboursement entrent dans le solde et le relevé", () => {
+  const c = K2.compteCoursier({ courses: [{ id: "a", statut: "terminee", date: "2026-12-05", prix: 45, moyen: "bit", commission: { montant: 6.75 } }], reglements: [{ date: "2026-12-06", sens: "retenue", montant: 10 }, { date: "2026-12-07", sens: "remboursement", montant: 4 }], debut: "2026-12-01", fin: "2026-12-31" });
+  egal([c.retenues, c.remboursements, c.solde], [10, 4, 32.25]);
+  vrai(K2.releveCsv(K2.tableauCoursier({ courses: [{ id: "a", statut: "terminee", date: "2026-12-05", prix: 45, moyen: "bit" }], reglements: [], debut: "2026-12-01", fin: "2026-12-31" }), { nom: "Avi" }).includes("Commissions Rebecca Services"));
+});
+test("aucune avance d'argent : des achats à payer ne partent chez un coursier que s'ils sont déjà payés", () => {
+  const d = { id: "d1", service: "courses", prixFinal: 55, details: { typePrestation: "courses", articles: 8 } };
+  vrai(/Aucun argent/.test(K2.missionDepuisDemande(d, { coursiers: ["k1"] }).erreur));
+  const ok = K2.missionDepuisDemande(d, { coursiers: ["k1"], achatsPayes: true });
+  vrai(!ok.erreur && /déjà payés/.test(ok.mission.details));
+});

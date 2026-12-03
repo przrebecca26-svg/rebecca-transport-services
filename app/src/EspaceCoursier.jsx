@@ -194,7 +194,7 @@ export default function EspaceCoursier({ uid, fiche, deconnecter }) {
             {finies.map((m) => <Mission key={m.id} m={m} uid={uid} bloque={bloque} prenom={fiche.prenom} />)}
           </div>
         )}
-        {onglet === "compte" && <CompteCoursier nom={fiche.prenom} courses={miennes.map(courseDeMission)} reglements={reglements} tauxRetenue={fiche.tauxRetenue || 0} />}
+        {onglet === "compte" && <CompteCoursier nom={fiche.prenom} courses={miennes.map(courseDeMission)} reglements={reglements} tauxRetenue={fiche.tauxRetenue || 0} frequence={reglages.frequence || "mois"} />}
         {onglet === "reglement" && (
           <div className="cc-bloc">
             <h3>Règlement des coursiers</h3>

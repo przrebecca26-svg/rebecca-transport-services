@@ -49,7 +49,8 @@ import Reglages from "./Reglages.jsx";
 import EquipeAdmin, { MesModes, MesReglages, MesVehicules } from "./EquipeAdmin.jsx";
 import { EquipeContexte, useEquipeDonnees } from "./equipeContexte.jsx";
 import { ADMIN_ID } from "./pricing/equipe.js";
-import { demandeAcces, roleDe, rubriquesPour } from "./pricing/espaceEquipe.js";
+import { demandeAcces, lireCommercial, roleDe, rubriquesPour } from "./pricing/espaceEquipe.js";
+import AnnuaireCommercial from "./AnnuaireCommercial.jsx";
 import BandeauEnAttente from "./components/BandeauEnAttente.jsx";
 import CommandesRestoAdmin from "./components/CommandesRestoAdmin.jsx"; // 19 nov. 2026 (V2) : bouton En ligne + restaurants
 import { jouerSon, useStylesNotif } from "./sons.js";
@@ -148,7 +149,8 @@ const RUBRIQUES = [
   { id: "pros", label: "Annuaire des professionnels", adminOnly: true, section: "pros" }, // 25 nov. 2026 : réseau de professionnels partenaires
   { id: "pages-pros", label: "Pages des pros (Digital)", adminOnly: true, section: "pros" }, // 27 nov. 2026 : generateur de pages (lot 1)
   { id: "prospection", label: "Prospection commerciale", adminOnly: true, section: "pros" }, // 3 déc. 2026 : prospects, relances J+3/J+10 hors Chabbat, inscrits gratuits (règles v43)
-  { id: "supports", label: "Mes supports commerciaux", adminOnly: true, section: "pros" }, // 3 déc. 2026 : grilles exportées depuis les vrais tarifs, documents classés (règles v43)
+  { id: "supports", label: "Mes supports commerciaux", adminOnly: true, section: "pros" },
+  { id: "offres", label: "Annuaire et offres", section: "pros" }, // 3 déc. 2026 : espace commercial d'un membre (Jérémy), selon ses droits // 3 déc. 2026 : grilles exportées depuis les vrais tarifs, documents classés (règles v43)
   { id: "commandes-epoxy", label: "Commandes Epoxy", adminOnly: true, section: "boutique" },
   { id: "projets-digital", label: "Projets Digital", adminOnly: true, section: "boutique" }, // 17 nov. 2026 : devis, paiements 40/30/30, cahier des charges
   { id: "repertoire", label: "Répertoire", section: "carnet" }, // 12 nov. 2026 : mes lieux et les adresses des clientes (Rebecca et son equipe)
@@ -370,8 +372,8 @@ export default function Admin() {
   const role = user ? roleDe({ estAdmin, fiche: equipe.fiche, demande: equipe.demande }) : "aucun";
   useChargerRepertoire(role === "admin" || role === "equipe"); // repertoire d'adresses : charge une fois pour tous les champs d'adresse
   useImportContratsRestos(role === "admin"); // 19 nov. 2026 : un restaurant qui signe arrive tout seul dans le Répertoire
-  const permises = rubriquesPour(role); // null = toutes (Rebecca)
-  const rubriques = parSections(ordonner(permises ? RUBRIQUES.filter((r) => permises.includes(r.id)) : RUBRIQUES.filter((r) => r.id !== "mesfinances"), ordreMenu), SECTIONS);
+  const permises = rubriquesPour(role, equipe.fiche); // null = toutes (Rebecca) ; un membre : ses rubriques + ses droits commerciaux
+  const rubriques = parSections(ordonner(permises ? RUBRIQUES.filter((r) => permises.includes(r.id)) : RUBRIQUES.filter((r) => r.id !== "mesfinances" && r.id !== "offres"), ordreMenu), SECTIONS);
   if ((role === "admin" || role === "equipe") && rubriques.length && !rubriques.some((r) => r.id === onglet)) {
     setTimeout(() => setOnglet(rubriques[0].id), 0);
   }
@@ -431,6 +433,10 @@ export default function Admin() {
     else if (onglet === "pages-pros" && estAdmin) contenu = <PagesProAdmin />;
     else if (onglet === "prospection" && estAdmin) contenu = <ProspectionAdmin />;
     else if (onglet === "supports" && estAdmin) contenu = <SupportsCommerciaux />;
+    // 3 déc. 2026 : outils commerciaux d'un membre (Jérémy), selon les droits que Rebecca lui donne (règles v44)
+    else if (onglet === "prospection" && membre && lireCommercial(membre.commercial).prospection) contenu = <ProspectionAdmin membre={membre} />;
+    else if (onglet === "supports" && membre && lireCommercial(membre.commercial).supports) contenu = <SupportsCommerciaux lecture />;
+    else if (onglet === "offres" && membre && lireCommercial(membre.commercial).annuaire) contenu = <AnnuaireCommercial nomMoi={membre.nom || ""} />;
     else if (onglet === "pages-restos" && estAdmin) contenu = <PagesProAdmin key="restos" univers="restos" />;
     else if (onglet === "nouvel-accueil" && estAdmin) contenu = <AccueilV2Admin />;
     else if (onglet === "transferts") contenu = <Transferts {...props} />;

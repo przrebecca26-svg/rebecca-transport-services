@@ -124,13 +124,20 @@ export const REGLEMENT_COURSIERS = [
   "Je suis travailleur indépendant (osek) : je déclare moi-même mes revenus.",
   "Commission de Rebecca Services : 15 % de chaque course (minimum 3 ₪), espèces comprises ; 8 % (minimum 2 ₪) pour un commerçant que j'ai apporté et que Rebecca a validé. Le taux est fixé au moment où j'accepte la course.",
   "Les pourboires sont à 100 % pour moi.",
-  "Paiements par Bit, Revolut, PayPal ou carte : encaissés par Rebecca et reversés en fin de mois. Espèces : je les garde, leur commission est déduite de mon compte.",
-  "En fin de mois, si les commissions dépassent ce que Rebecca a encaissé pour moi, je lui verse la différence. Au-delà de 150 ₪ dus, je ne reçois plus de nouvelles courses jusqu'au paiement.",
+  "Paiements par Bit, Revolut, PayPal ou carte : encaissés par Rebecca et reversés à chaque versement. Espèces : je les garde, leur commission est déduite de mon compte.",
+  "À chaque versement, si les commissions dépassent ce que Rebecca a encaissé pour moi, je lui verse la différence. Au-delà de 150 ₪ dus, je ne reçois plus de nouvelles courses jusqu'au paiement.",
   "Pour terminer une course, je prends une photo de preuve de livraison.",
   "J'ai mon propre sac isotherme (photo envoyée à l'inscription) : Rebecca Services n'en fournit pas et ne demande pas de caution. Je n'utilise jamais un sac prêté par une autre société (Wolt…).",
   "Je ne travaille jamais pendant Chabbat et les fêtes juives.",
   "Je respecte les clients, le code de la route et la confidentialité de ce que je transporte.",
   "Rebecca peut suspendre mon compte en cas de problème. Un litige se règle au cas par cas, jamais par une retenue automatique.",
+  // 3 déc. 2026, 19 h 03 (décisions de Rebecca, sous réserve de validation juridique avant application)
+  "Les frais liés à mes courses sont à ma charge : carburant, stationnement et parking, péages, entretien du véhicule, assurance et frais de mon activité.",
+  "Rebecca Services ne m'avance aucun argent : une course avec des achats ne m'est confiée que si le client les a déjà payés.",
+  "Quand j'accepte une course, je m'engage à la faire jusqu'au bout. Si j'annule sans motif légitime ou si j'abandonne la course, une retenue du montant de la course peut être appliquée (pas en cas d'annulation du client ou de force majeure).",
+  "Colis perdu, abîmé ou livré à une mauvaise adresse par ma faute : Rebecca peut me réclamer le montant de la course, la valeur justifiée du colis et la commande remboursée au client, après examen de l'incident et des preuves, et avec sa validation.",
+  "Je ne démarche jamais directement les clients confiés par Rebecca Services, je ne détourne aucune commande et je ne propose pas aux clients de passer par moi pour contourner Rebecca Services. Un manquement établi peut entraîner la suspension ou la désactivation de mon compte.",
+  "Mes gains sont versés selon la fréquence fixée par Rebecca Services (chaque semaine, tous les 15 jours ou chaque mois), avec un relevé détaillé.",
 ];
 
 export function erreursInscription(f) {

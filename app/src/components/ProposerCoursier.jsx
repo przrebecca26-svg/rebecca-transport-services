@@ -20,6 +20,7 @@ export default function ProposerCoursier({ d }) {
   const [reglages, setReglages] = useState({});
   const [choix, setChoix] = useState([]);
   const [commercant, setCommercant] = useState(false);
+  const [achatsPayes, setAchatsPayes] = useState(false); // 3 déc. 2026 : aucune avance d'argent au coursier
   const [info, setInfo] = useState("");
   const [proposee, setProposee] = useState(null);
   const [photo, setPhoto] = useState(false);
@@ -36,7 +37,7 @@ export default function ProposerCoursier({ d }) {
 
   const proposer = async () => {
     setInfo("");
-    const r = missionDepuisDemande(d, { coursiers: choix, reglages, commercantValide: commercant });
+    const r = missionDepuisDemande(d, { coursiers: choix, reglages, commercantValide: commercant, achatsPayes });
     if (r.erreur) return setInfo(r.erreur);
     try {
       const ref = await addDoc(collection(db, "missionsCoursiers"), { ...r.mission, creeLe: serverTimestamp() });
@@ -113,6 +114,12 @@ export default function ProposerCoursier({ d }) {
             <input type="checkbox" checked={commercant} onChange={(e) => setCommercant(e.target.checked)} />
             <span>Commerçant apporté par le coursier et validé (commission réduite)</span>
           </label>
+          {d.service === "courses" && d.details && d.details.typePrestation === "courses" && (
+            <label className="rg-case">
+              <input type="checkbox" checked={achatsPayes} onChange={(e) => setAchatsPayes(e.target.checked)} />
+              <span>Le client a déjà payé ses achats (le coursier n'avance aucun argent)</span>
+            </label>
+          )}
           <button className="tb-bouton" disabled={!choix.length} onClick={proposer}>Proposer la course</button>
         </>
       )}

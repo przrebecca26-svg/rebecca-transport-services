@@ -179,3 +179,10 @@ test("textes commerciaux : personnalisation, aperçu sans mot coupé, sans prix"
   vrai(MESSAGES_COMMERCIAUX.every((m) => !/\d+\s?₪/.test(m.texte)));
   egal(new Set(MESSAGES_COMMERCIAUX.map((m) => m.categorie)).size >= 8, true);
 });
+import { statSync } from "fs";
+test("kit (3 déc. soir) : aucun brouillon, chaque PDF présent avec sa taille exacte, coursiers et couvertures finalisés", () => {
+  egal(KIT_DOCUMENTS.filter((d) => d.statut === "brouillon").map((d) => d.id), []);
+  egal(MESSAGES_COMMERCIAUX.filter((d) => d.statut === "brouillon" && !d.archive).map((d) => d.id), []);
+  for (const d of KIT_DOCUMENTS.filter((x) => x.url && x.url.endsWith(".pdf"))) egal(statSync(new URL("../public" + d.url, import.meta.url)).size, d.octets, d.id);
+  for (const id of ["kitdoc_coursiers_partenaires", "kitdoc_fiche_coursiers_partenaires", "kitdoc_restaurants", "kitdoc_presentation_reseau_professionnels"]) egal(KIT_DOCUMENTS.find((d) => d.id === id).statut, "finalise", id);
+});

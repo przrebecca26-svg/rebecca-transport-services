@@ -213,3 +213,9 @@
 .pv-h1 { overflow-wrap: break-word; text-wrap: balance; }
 .pv-bouton-wa { display: inline-flex; align-items: center; justify-content: center; }
 .pv-mobile .pv-section { padding-top: 26px; padding-bottom: 26px; }
+/* 3 déc. 2026 (retour iPhone) : navigation mobile en liste déroulante, bouton WhatsApp aux couleurs de la vitrine,
+   présentation principale un peu moins haute ; le bouton flottant n'est plus affiché sur téléphone (il masquait les boutons) */
+.pv-menu-select { font: inherit; font-size: 15px; padding: 8px 12px; border-radius: 10px; border: 1px solid color-mix(in srgb, var(--pv-accent) 60%, transparent); background: var(--pv-surface); color: var(--pv-texte); max-width: 100%; }
+.pv-mobile .pv-menu { flex-direction: row; align-items: center; justify-content: space-between; }
+.pv-flottant { background: var(--pv-accent) !important; color: var(--pv-fond) !important; }
+.pv-mobile.pv-entete-plein .pv-entete { min-height: 68vh; }

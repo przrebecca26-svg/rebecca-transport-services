@@ -216,7 +216,12 @@ export default function PageProVue({ page, largeur = 0, apercu = false }) {
       {d.menu === "ancres" && visibles.length > 2 && (
         <nav className="pv-menu" aria-label="Sections">
           <span className="pv-menu-nom">{p.nom}</span>
-          <div>{visibles.filter((id) => id !== "contact").slice(0, 5).map((id) => <a key={id} href={`#pv-${id}`} onClick={(e) => { e.preventDefault(); const el = e.currentTarget.closest(".pv").querySelector(`[data-section="${id}"]`); if (el) el.scrollIntoView({ behavior: "smooth" }); }}>{intituleSection(id, p)}</a>)}</div>
+          {etroit ? (
+            <select className="pv-menu-select" aria-label="Aller à une rubrique" value="" onChange={(e) => { const el = e.currentTarget.closest(".pv").querySelector(`[data-section="${e.target.value}"]`); if (el) el.scrollIntoView({ behavior: "smooth" }); }}>
+              <option value="">Rubriques ▾</option>
+              {visibles.map((id) => <option key={id} value={id}>{intituleSection(id, p)}</option>)}
+            </select>
+          ) : <div>{visibles.filter((id) => id !== "contact").slice(0, 5).map((id) => <a key={id} href={`#pv-${id}`} onClick={(e) => { e.preventDefault(); const el = e.currentTarget.closest(".pv").querySelector(`[data-section="${id}"]`); if (el) el.scrollIntoView({ behavior: "smooth" }); }}>{intituleSection(id, p)}</a>)}</div>}
         </nav>
       )}
       {entete}
@@ -234,7 +239,7 @@ export default function PageProVue({ page, largeur = 0, apercu = false }) {
         <p>© {new Date().getFullYear()} {p.nom}</p>
         <p className="pv-signature">{resto ? "Restaurant partenaire de " : "Page réalisée par "}<a href="https://rebeccaservices.com" target="_blank" rel="noopener noreferrer">Rebecca Services</a> · {resto ? "établissement indépendant" : "Prestataire indépendant"}</p>
       </footer>
-      {d.flottant === "oui" && wa && <a className="pv-flottant" href={wa} target="_blank" rel="noopener noreferrer" aria-label="WhatsApp">WhatsApp</a>}
+      {d.flottant === "oui" && wa && !etroit && <a className="pv-flottant" href={wa} target="_blank" rel="noopener noreferrer" aria-label="WhatsApp">WhatsApp</a>}
       {zoom !== null && <Zoom photos={p.galerie || []} depart={zoom} onFermer={() => setZoom(null)} />}
     </div>
   );

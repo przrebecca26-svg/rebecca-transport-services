@@ -14,6 +14,7 @@
 .pp-centre { text-align: center; display: grid; gap: 12px; justify-items: center; }
 .pp-bouton { background: #f1aeb7; color: #141214; border: 0; border-radius: 999px; padding: 14px 22px; font-weight: 700; font-size: 16px; cursor: pointer; margin-top: 10px; }
 .pp-bouton:disabled { opacity: 0.5; }
+.theme-site a.pp-bouton, a.pp-bouton { color: #141214; text-decoration: none; display: inline-block; } /* 3 déc. 2026 : texte des liens-boutons lisible (rose sur rose avant) */
 .pp-lien { background: none; border: 0; color: #f1aeb7; text-decoration: underline; font-size: 15px; cursor: pointer; padding: 6px 0; }
 .pp-retour { background: none; border: 0; color: #f1aeb7; font-size: 15px; padding: 0 0 10px; cursor: pointer; }
 .pp-note { color: #c8bcbc; font-size: 14px; }

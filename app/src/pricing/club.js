@@ -303,7 +303,7 @@ export function resumePro(analyse, proId, aujourdhui) {
   const R = analyse.reglages;
   const p = analyse.parrains.get(proId);
   const filleuls = (p ? p.filleuls : []).map(({ dossier: d, refus }) => ({
-    nom: d.statut === "accepte" && !refus ? d.nomCommercial || "Professionnel" : "Professionnel en cours de validation",
+    nom: refus ? "Parrainage" : d.statut === "accepte" ? d.nomCommercial || "Professionnel" : "Professionnel en cours de validation",
     etat: refus ? "non retenu" : d.statut === "accepte" ? (FORMULES_PAYANTES_CLUB.includes(d.formule) ? `validé · ${NOMS_FORMULES_CLUB[d.formule]}` : "validé · référencement gratuit") : d.statut === "refuse" ? "non retenu" : "inscription en cours de validation",
     depuis: d.creeLeMs ? new Date(d.creeLeMs).toISOString().slice(0, 10) : "",
   }));

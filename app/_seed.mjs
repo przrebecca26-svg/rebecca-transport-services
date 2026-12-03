@@ -1,0 +1,24 @@
+import { initializeTestEnvironment } from "@firebase/rules-unit-testing";
+import { doc, setDoc } from "firebase/firestore";
+import { normaliserDossier, CATEGORIES_DEFAUT } from "./src/pricing/pros.js";
+import { codeParrainage } from "./src/pricing/club.js";
+const env = await initializeTestEnvironment({ projectId: "rebecca-transport", firestore: { host: "127.0.0.1", port: 8089 } });
+const PRO_UID = process.argv[2];
+await env.withSecurityRulesDisabled(async (c) => {
+  const f = c.firestore();
+  let n = 0;
+  const d = (x) => normaliserDossier({ id: "p" + ++n, categorie: "beaute", villes: "Netanya", statut: "accepte", actif: true, telephone: "05" + (40000000 + n * 1111), creeLeMs: Date.now() - 86400000 * (30 - n), ...x });
+  const parrain = d({ id: "salonlou", nomCommercial: "Salon Lou", prenom: "Lou", telephone: "0541112233", whatsapp: "0541112233", osek: "123456789", formule: "business" });
+  const C = codeParrainage(parrain.id);
+  const fil = [1, 2, 3, 4, 5].map((i) => d({ nomCommercial: "Filleul " + i, parrain: C }));
+  const vit = d({ nomCommercial: "Studio Vitrine", parrain: C, formule: "vitrine", osek: "555555555", abonnement: { mensuel: 59, debut: "2026-12-01", actif: true, paiements: [{ date: "2026-12-02", montant: 549, moyen: "Bit" }] } });
+  const bus = d({ nomCommercial: "Garage Business", parrain: C, formule: "business", osek: "666666666", abonnement: { mensuel: 99, debut: "2026-12-01", actif: true, paiements: [] } });
+  const auto = d({ nomCommercial: "Lou bis", parrain: C, telephone: "054-111-2233" });
+  const att = d({ nomCommercial: "En attente", parrain: C, statut: "soumis", actif: false });
+  await setDoc(doc(f, "admin", "prosDossiers"), { json: JSON.stringify([parrain, ...fil, vit, bus, auto, att]) });
+  await setDoc(doc(f, "reglages", "prosCategories"), { json: JSON.stringify(CATEGORIES_DEFAUT.map((x) => ({ ...x, visible: true }))) });
+  await setDoc(doc(f, "prosComptes", PRO_UID), { proId: "salonlou", nom: "Salon Lou", code: "INV123456789012", email: "pro1@x.com", statut: "actif", creeLe: new Date() });
+  await setDoc(doc(f, "reglages", "pagesSite"), { json: JSON.stringify({ pros: { etat: "ouverte" }, proInscription: { etat: "ouverte" } }) });
+  console.log("code", C);
+});
+await env.cleanup();

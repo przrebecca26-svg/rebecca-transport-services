@@ -195,3 +195,12 @@ html, body { background: #080709; }
   .appli.theme-site > main > .catalogue-nails > div:has(> .carte-service) > :not(.carte-service) { grid-column: 1 / -1; }
   .appli.theme-site > main > .catalogue-nails > div:has(> .carte-service) > .carte-service { margin-top: 0; margin-bottom: 12px; }
 }
+
+/* Longue distance : choix des 3 formules (3 déc. 2026) */
+.devis .formules-ld { display: grid; gap: 8px; margin: 6px 0 10px; }
+.devis .formule-ld { display: flex; justify-content: space-between; align-items: center; gap: 10px; width: 100%; text-align: left; padding: 10px 12px; border-radius: 12px; border: 1px solid rgba(185, 120, 112, 0.45); background: rgba(255, 255, 255, 0.04); color: inherit; font: inherit; cursor: pointer; }
+.devis .formule-ld span:first-child { display: grid; gap: 2px; min-width: 0; }
+.devis .formule-ld small { opacity: 0.75; font-size: 0.8em; }
+.devis .formule-ld .prix { font-weight: 700; white-space: nowrap; }
+.devis .formule-ld.choisie { border-color: #f1aeb7; background: rgba(241, 174, 183, 0.14); box-shadow: 0 0 0 1px #f1aeb7 inset; }
+.devis .formule-ld:disabled { opacity: 0.55; cursor: default; }

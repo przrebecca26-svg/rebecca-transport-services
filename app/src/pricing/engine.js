@@ -7,7 +7,7 @@ import { dureeSelonHeure } from "./circulation.js";
 import { verifierDisponibilite, periodesTouchees, localVersUtc, ajouterJours as ajouterJoursLocal } from "./calendrier.js";
 import { partagerNote, partEnfant, personnesEnPlus, supplementParPersonne } from "./partage.js";
 import { aujourdhui, calculerRemise, etatCode, libelleActivitePromo, libelleRemise, normaliserCode, promoSapplique } from "./promos.js";
-import { livraisonProlongee } from "./etudePrix.js";
+import { livraisonProlongee, formulesLongueDistance } from "./etudePrix.js";
 
 /* ---------- Outils ---------- */
 
@@ -373,6 +373,15 @@ function appliquerPartage(r, d) {
 
 /* ---------- Livraison ---------- */
 
+// 3 déc. 2026 : longue distance = 3 formules calculées ; sans choix, « à choisir » (devis) ; avec choix, prix estimatif
+function livraisonLongueDistance(d, minutes, estimation) {
+  const formules = formulesLongueDistance(d.aller.km, minutes);
+  const choisie = formules.find((x) => x.id === d.formuleLD && x.prix > 0);
+  if (!choisie) return construire({ lignes: [], devis: true, aConfirmer: ["Livraison longue distance : choisissez une formule (Express, Standard ou Économique)."], details: { estimation, longueDistance: true, formules } });
+  const notes = { standard: "Formule Standard : confirmée seulement si un retour est déjà prévu dans ce secteur ; sinon Rebecca vous propose l'Express ou l'Économique.", economique: "Formule Économique : départ avec la prochaine tournée confirmée vers votre secteur ; la date est donnée dès la confirmation. Passage en Express possible à tout moment." };
+  return construire({ lignes: [{ libelle: `Livraison longue distance, formule ${choisie.nom}`, montant: choisie.prix, base: true }], aConfirmer: notes[choisie.id] ? [notes[choisie.id]] : [], details: { estimation, longueDistance: true, formules, formule: choisie.id } });
+}
+
 function calculerLivraison(d, t) {
   // 0 km est normal (recuperation et livraison a la meme adresse) : seule l'absence de distance est une erreur
   if (!d.aller || !(d.aller.km >= 0)) return erreur("Distance de la livraison manquante.");
@@ -399,7 +408,7 @@ function calculerLivraison(d, t) {
     const ip = paliers.findIndex((x) => d.aller.km <= x.kmMax);
     // 2 déc. 2026 : la cliente voit toujours « sur devis » (aucun nouveau tarif publié sans accord de Rebecca),
     // mais Rebecca a une estimation interne (prolongement de la grille) et l'étude de prix dans le Devis rapide
-    if (ip < 0) return construire({ lignes: [], devis: true, aConfirmer: ["Livraison longue distance : sur devis."], details: { estimation: livraisonProlongee(d.aller.km, t), longueDistance: true } });
+    if (ip < 0) return livraisonLongueDistance(d, minutes, livraisonProlongee(d.aller.km, t));
     base = t.livraison.progressif ? prixProgressif(paliers, ip, d.aller.km, t) : paliers[ip].prix;
     couverts.add(directions.length ? directions[0].i : 0);
   } else if (directions.length) {
@@ -407,7 +416,7 @@ function calculerLivraison(d, t) {
     couverts.add(directions[0].i);
   } else couverts.add(0);
   if (base > t.livraison.plafondAvantDevis) {
-    return construire({ lignes: [], devis: true, aConfirmer: ["Livraison longue distance : sur devis."], details: { estimation: base, longueDistance: true } });
+    return livraisonLongueDistance(d, minutes, base);
   }
 
   const lignes = [{ libelle: directions.length ? `Livraison jusqu'à ${nomZone(directions[0].zone)}` : "Livraison", montant: base, base: true }];

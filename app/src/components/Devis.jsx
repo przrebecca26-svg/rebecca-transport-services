@@ -5,7 +5,7 @@ import { texteDuree } from "../pricing/circulation.js";
 // Devis affiche au client. N'affiche JAMAIS le gain de Rebecca ni les alertes internes.
 // insertion (26 nov. 2026, étape 2) : { statut: calcul | non | erreur, proposition: "HH:MM" } quand l'heure tombe dans
 // un moment pris par Rebecca ; onHeure(h) : choisir l'heure proposée
-export default function Devis({ resultat, trajet, pretPourCalcul, manque, quand, insertion = null, onHeure = null }) {
+export default function Devis({ resultat, trajet, pretPourCalcul, manque, quand, insertion = null, onHeure = null, onFormule = null }) {
   if (resultat && resultat.bloque) {
     const f = resultat.disponibleA;
     const ins = insertion || {};
@@ -58,10 +58,24 @@ export default function Devis({ resultat, trajet, pretPourCalcul, manque, quand,
     );
   }
   const notes = aConfirmerClient(resultat);
+  const formules = resultat.details && resultat.details.formules;
   return (
     <section className="devis" aria-live="polite">
       <h3>Votre devis</h3>
-      {resultat.devis ? (
+      {formules && formules.length > 0 && (
+        <div className="formules-ld" role="radiogroup" aria-label="Formule de livraison longue distance">
+          <p className="note"><strong>Livraison longue distance : choisissez votre formule</strong></p>
+          {formules.map((f) => (
+            <button key={f.id} type="button" role="radio" aria-checked={resultat.details.formule === f.id} disabled={!f.prix} className={`formule-ld${resultat.details.formule === f.id ? " choisie" : ""}`} onClick={() => onFormule && f.prix && onFormule(f.id)}>
+              <span><strong>{f.nom}</strong><small>{f.note || f.delai}</small></span>
+              <span className="prix">{f.prix ? `${f.prix} ₪` : "—"}</span>
+            </button>
+          ))}
+        </div>
+      )}
+      {resultat.devis && formules && formules.length ? (
+        <p className="total">À choisir</p>
+      ) : resultat.devis ? (
         <p className="total">Sur devis</p>
       ) : (
         <p className="total">{resultat.total} ₪ <small>estimation</small></p>

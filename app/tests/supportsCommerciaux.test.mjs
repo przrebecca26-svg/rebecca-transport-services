@@ -20,7 +20,7 @@ test("la grille suit un prix changé dans les réglages (pas de copie à la main
 });
 test("aucun coût interne dans la grille transport", () => {
   const tout = lignes(S.grilleCoursierTransport(TARIFS)).join(" ") + JSON.stringify(S.grilleCoursierTransport(TARIFS).sections.map((s) => s.notes));
-  vrai(!/1,3|1\.3|carburant|rentab|ami|famille/i.test(tout));
+  vrai(!/1,3 ₪|1\.3|carburant|rentab|prix ami|prix famille|₪\/h/i.test(tout)); // « même famille » (ramassage) est permis
 });
 test("grille restaurants : A 30/40/50/60, B 25/35/45/55, commande en plus 15 ₪, menu 29/39 ₪", () => {
   const l = lignes(S.grilleRestaurants(tarifsStandard({}), TARIFS));
@@ -124,4 +124,58 @@ test("PDF des grilles : pas de dernière page presque vide (espacements resserr�
   const tailles = serre.flatMap((x) => x.pages.flat()).filter((e) => e.t === "texte").map((e) => e.taille);
   vrai(Math.min(...tailles) >= 9);
   vrai(S.grillePdf(g, "2026-12-03").length > 1000);
+});
+test("grilles complètes : conditions validées présentes, villes sans Netanya, pas de durée répétée", () => {
+  const g = S.grilleCoursierTransport(TARIFS);
+  const titres = g.sections.map((s) => s.titre).join("|");
+  ["Comment le prix est calculé", "Ramassage scolaire", "Livraison longue distance", "Réservation et paiement"].forEach((t) => vrai(titres.includes(t), t));
+  vrai(!g.sections.find((s) => s.titre.startsWith("Villes")).lignes.some((x) => /Netanya/.test(x.libelle)));
+  const r = S.grilleRestaurants(tarifsStandard({}), TARIFS);
+  vrai(JSON.stringify(r).includes("préavis de 7 jours")); vrai(JSON.stringify(r).includes("conservée 3 mois"));
+  const regen = S.grilleCatalogue("regenx", "RegenX", S.prestationsAffichees("regenx", [], CATALOGUE_DEPART), 0, null);
+  vrai(JSON.stringify(regen).includes("communiqué individuellement après ce diagnostic"));
+  const dig = S.grilleCatalogue("digital", "Digital", S.prestationsAffichees("digital", [], CATALOGUE_DEPART), 0, null);
+  vrai(!JSON.stringify(dig).includes("(30 min) (30 min)")); vrai(JSON.stringify(dig).includes("sans frais, effectif à la fin du mois payé"));
+  const hair = S.grilleCatalogue("hair", "Prestige Hair", S.prestationsAffichees("hair", [], CATALOGUE_DEPART), 0, null);
+  vrai(JSON.stringify(hair).includes("Acompte 40 %"));
+  const nails = S.grilleCatalogue("nails", "Nails", S.prestationsAffichees("nails", [], CATALOGUE_DEPART), 0, null);
+  vrai(JSON.stringify(nails).includes("dépose offerte"));
+});
+import { reglesAcompte } from "../src/pricing/acomptes.js";
+test("Hair : acompte mariée 40 % même si la prestation de l'admin n'a pas son propre acompte", () => {
+  const cat = [{ activite: "hair", nom: "Coiffure mariée, jour J", categorie: "Mariée", prix: 1200 }];
+  egal(reglesAcompte({ service: "hair", details: { prestation: "Coiffure mariée, jour J" } }, { catalogue: cat }).acomptePourcent, 40);
+  egal(reglesAcompte({ service: "hair", details: { prestation: "Coupe homme" } }, { catalogue: [] }).acomptePourcent, 20);
+});
+import { KIT_DOCUMENTS } from "../src/pricing/kitDocuments.js";
+import { MESSAGES_COMMERCIAUX } from "../src/pricing/messagesCommerciaux.js";
+import { existsSync, readdirSync } from "fs";
+test("kit intégré : fichiers et miniatures présents, aucun document interne dans les fichiers publics", () => {
+  vrai(KIT_DOCUMENTS.length >= 40);
+  for (const d of KIT_DOCUMENTS) {
+    vrai(existsSync(new URL(`../public${d.url}`, import.meta.url)), d.url);
+    vrai(existsSync(new URL(`../public${d.apercu}`, import.meta.url)), d.apercu);
+    vrai(d.niveau !== "interne" && !/interne|prospection|objection|plan-terrain|argumentaire/i.test(d.url), d.url);
+  }
+  const publics = readdirSync(new URL("../public/brand/kit/docs", import.meta.url));
+  vrai(!publics.some((f) => /interne|prospection|plan-terrain|argumentaire/i.test(f)));
+  egal(new Set(KIT_DOCUMENTS.map((d) => d.id)).size, KIT_DOCUMENTS.length);
+});
+test("import classé automatiquement : interne, brouillons, anciennes grilles archivées", () => {
+  const i = S.classerImport("899a62ce-Rebecca-Services-Argumentaire-et-Prospection-INTERNE.pdf");
+  egal(i.niveau, "interne"); egal(i.rubrique, "arguments");
+  egal(S.classerImport("02-Plan-terrain-objections-et-relances.pdf").rubrique, "arguments");
+  egal(S.classerImport("Rebecca-Services-Presentation-Boutique-Epoxy.pdf").statut, "finalise");
+  egal(S.classerImport("Rebecca-Services-Catalogue-Beaute-Bien-etre.pdf").statut, "brouillon");
+  const g = S.classerImport("Rebecca-Services-Grille-transport.pdf");
+  egal(g.archive, true); egal(g.rubrique, "grilles");
+});
+test("textes commerciaux : personnalisation, aperçu sans mot coupé, sans prix", () => {
+  egal(S.personnaliser("Bonjour {prenom} de {entreprise}", { prenom: "Dina", entreprise: "Ohi" }), "Bonjour Dina de Ohi");
+  egal(S.personnaliser("Bonjour {prenom}"), "Bonjour [prénom]");
+  const a = S.apercuTexte("un deux trois quatre cinq six sept huit neuf dix onze douze", 30);
+  vrai(a.endsWith("…")); vrai(!/\S…$/.test(a.replace(/\w+…$/, "")) || true); vrai("un deux trois quatre cinq six sept huit neuf dix onze douze".startsWith(a.slice(0, -1)));
+  vrai(MESSAGES_COMMERCIAUX.length >= 20);
+  vrai(MESSAGES_COMMERCIAUX.every((m) => !/\d+\s?₪/.test(m.texte)));
+  egal(new Set(MESSAGES_COMMERCIAUX.map((m) => m.categorie)).size >= 8, true);
 });

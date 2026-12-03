@@ -8,6 +8,9 @@
 import { A4, couper, fabriquerPdfPages } from "./pdfSimple.js";
 import { avecAjustement, libellePrix, libelleDuree } from "./catalogue.js";
 import { grilleKm } from "./commercants.js";
+import { PALIER_VOLUME } from "./restos.js";
+import { MIN_HEURES } from "./creneauxResto.js";
+import { CONDITIONS_ACTIVITE, conditionsCoursier, conditionsPros, conditionsRestaurants } from "./conditionsCommerciales.js";
 
 const NOIR = "#141214";
 const ROSE = "#e7a9b4";
@@ -45,7 +48,7 @@ export const NIVEAUX = [
 const paliersEnLignes = (paliers) => (paliers || []).map((p) => ({ libelle: `Jusqu'à ${p.kmMax} km`, valeur: shek(p.prix) }));
 
 export function grilleCoursierTransport(t) {
-  const zones = Object.values(t.zones || {}).filter((z) => z && z.grilleB);
+  const zones = Object.entries(t.zones || {}).filter(([id, z]) => z && z.grilleB && id !== "netanya").map(([, z]) => z); // Netanya : prix selon la distance (voir « Comment le prix est calculé »)
   const tr = t.transport || {};
   const liv = t.livraison || {};
   const c = t.courses || {};
@@ -105,8 +108,9 @@ export function grilleCoursierTransport(t) {
       ].filter(Boolean),
       notes: ["Péages et stationnement annoncés au client. Aucun service pendant Chabbat et les fêtes."],
     },
+    ...conditionsCoursier(t),
   ];
-  return { id: "coursier-transport", titre: "Coursier, livraison et transport", sousTitre: "Grille tarifaire · Netanya et toute Israël", activite: "coursier", sections };
+  return { id: "coursier-transport", titre: "Coursier, livraison et transport", sousTitre: "Grille tarifaire · Netanya et tout Israël", activite: "coursier", sections };
 }
 
 export function grilleRestaurants(tarifs, t) {
@@ -135,6 +139,7 @@ export function grilleRestaurants(tarifs, t) {
         ].filter(Boolean),
         notes: ["Pas de commission. Les livraisons sont facturées à part."],
       },
+      ...conditionsRestaurants({ minHeures: MIN_HEURES, palier: PALIER_VOLUME }),
     ],
   };
 }
@@ -146,6 +151,7 @@ export function grillePros(g) {
     sections: [
       { titre: "Formules", lignes: [{ libelle: "Référencement dans l'annuaire", valeur: "gratuit" }, ligne("Vitrine", g.vitrine), ligne("Business", g.business), ligne(`Pack Pro${g.packPro && g.packPro.contenu ? ` (${g.packPro.contenu})` : ""}`, g.packPro)], notes: g.engagementMois ? [`Engagement : ${g.engagementMois} mois.`] : [] },
       { titre: "Modules Business (en plus)", lignes: (g.modules || []).map((x) => ligne(x.nom, x)), notes: [] },
+      ...conditionsPros(g),
     ],
   };
 }
@@ -177,10 +183,13 @@ export function grilleCatalogue(activite, nom, prestations, ajustementPourcent =
     const cat = p.categorie || "Prestations";
     if (!parCat.has(cat)) parCat.set(cat, []);
     const duree = libelleDuree(a);
-    parCat.get(cat).push({ libelle: `${a.nom}${duree ? ` (${duree})` : ""}`, valeur: libellePrix(a) });
+    // 3 déc. 2026 : pas de durée répétée (« Consultation initiale (30 min) (30 min) ») ; description et acompte propre
+    const dejaDansNom = duree && a.nom.replace(/\s/g, "").includes(duree.replace(/\s/g, ""));
+    const detail = [a.description, a.acomptePourcent ? `Acompte ${a.acomptePourcent} % à la réservation.` : ""].filter(Boolean).join(" ");
+    parCat.get(cat).push({ libelle: `${a.nom}${duree && !dejaDansNom ? ` (${duree})` : ""}`, valeur: libellePrix(a), ...(detail ? { detail } : {}) });
   }
   const cond = conditionsActivite(activiteReglages);
-  return { id: activite, titre: nom, sousTitre: "Tarifs", activite, sections: [...parCat.entries()].map(([titre, lignes]) => ({ titre, lignes, notes: [] })).concat(cond.length ? [{ titre: "Conditions de réservation", lignes: cond, notes: ["Aucun service pendant Chabbat et les fêtes."] }] : []) };
+  return { id: activite, titre: nom, sousTitre: "Tarifs et conditions", activite, sections: [...parCat.entries()].map(([titre, lignes]) => ({ titre, lignes, notes: [] })).concat(CONDITIONS_ACTIVITE[activite] || []).concat(cond.length ? [{ titre: "Conditions de réservation", lignes: cond, notes: ["Aucun service pendant Chabbat et les fêtes."] }] : []) };
 }
 // Version texte copiable d'une grille (pour ChatGPT, WhatsApp, notes) : mêmes données que le PDF
 export function grilleTexte(g, date = "") {
@@ -188,7 +197,7 @@ export function grilleTexte(g, date = "") {
   for (const s of g.sections) {
     if (!s.lignes.length && !s.notes.length) continue;
     l.push(`## ${s.titre}`);
-    for (const x of s.lignes) l.push(`- ${x.libelle} : ${x.valeur}`);
+    for (const x of s.lignes) { l.push(`- ${x.libelle} : ${x.valeur}`); if (x.detail) l.push(`  ${x.detail}`); }
     for (const n of s.notes) l.push(`  (${n})`);
     l.push("");
   }
@@ -229,6 +238,7 @@ export function miseEnPageGrille(g, date = "", k = 1) {
       lib.forEach((t, i) => el.push({ t: "texte", x: m, y: y + i * lh, texte: t, taille: 10.5, couleur: NOIR }));
       valeur.forEach((t, i) => el.push({ t: "texte", x: L - m, y: y + i * lh, texte: t, taille: 10.5, gras: true, couleur: NOIR, align: "droite" }));
       y += h;
+      if (l.detail) for (const t of couper(l.detail, 9, L - 2 * m - 20)) { place(12); el.push({ t: "texte", x: m + 10, y: y - 4 * k, texte: t, taille: 9, couleur: GRIS }); y += 12; }
       el.push({ t: "trait", x1: m, y1: y - 6 * k, x2: L - m, y2: y - 6 * k, couleur: "#e3d6d2" });
     }
     for (const n of s.notes) for (const t of couper(n, 9.5, L - 2 * m)) { place(13); el.push({ t: "texte", x: m, y, texte: t, taille: 9.5, couleur: GRIS }); y += 13; }
@@ -269,8 +279,35 @@ export const RUBRIQUES = [
 ];
 export const SECTIONS_CATALOGUES = ["Présentation générale de Rebecca Services", "Coursier, livraison et transport", "Restaurants et traiteurs partenaires", "Réseau de professionnels", "Boutiques et commerces partenaires", "Référencement gratuit", "Formules Vitrine, Business et Pack Pro", "Digital et applications", "Boutique Epoxy et créations", "Nails Prestige", "Prestige Hair", "Prestige Slim & Lift", "RegenX"];
 export const FORMATS_PUBLICITE = ["Publications Instagram et Facebook", "Stories", "Visuels WhatsApp", "Flyers", "Affiches", "Visuels de prospection"];
-export const TYPES_ARGUMENT = ["Présentation d'une offre", "Arguments de vente", "Avantages partenaires", "Comparatif des formules", "Message WhatsApp", "Message de relance", "Réponse à une objection", "Offre de lancement"];
+// 3 déc. 2026 (13h04) : classement demandé par Rebecca
+export const TYPES_ARGUMENT = ["Présentation", "Prospection", "Argumentaire", "Comparatif", "Objections", "Relances", "Remerciements", "Fidélisation", "Parrainage"];
+export const CIBLES = [{ v: "", l: "Tous publics" }, { v: "restaurant", l: "Restaurants et traiteurs" }, { v: "pro", l: "Professionnels" }, { v: "boutique", l: "Boutiques" }, { v: "particulier", l: "Particuliers" }];
+// Personnalisation d'un texte : {prenom}, {entreprise}, {activite} (laissés lisibles s'ils ne sont pas remplis)
+export function personnaliser(texte, { prenom = "", entreprise = "", activite = "" } = {}) {
+  return String(texte || "")
+    .replace(/\{prenom\}/g, prenom.trim() || "[prénom]")
+    .replace(/\{entreprise\}/g, entreprise.trim() || "[entreprise]")
+    .replace(/\{activite\}/g, activite.trim() || "[activité]");
+}
+// Aperçu propre : coupé à la fin d'un mot, jamais au milieu
+export function apercuTexte(texte, max = 120) {
+  const t = String(texte || "").replace(/\s+/g, " ").trim();
+  if (t.length <= max) return t;
+  const c = t.slice(0, max);
+  const i = c.lastIndexOf(" ");
+  return `${(i > max * 0.6 ? c.slice(0, i) : c).replace(/[\s,;:.!?-]+$/, "")}…`;
+}
 export const categoriesDefaut = () => ({ catalogues: [...SECTIONS_CATALOGUES], publicites: [...FORMATS_PUBLICITE], arguments: [...TYPES_ARGUMENT], livret: ["Livret complet", "Chapitres"], archives: ["Documents", "Anciennes versions"] });
+// Archives : documents actifs, anciennes versions (remplacées), archivés, confidentiels — chacun une seule fois
+export function classementArchives(l) {
+  const g = [
+    { categorie: "Anciennes versions", docs: l.filter((d) => d.archive && d.remplacePar) },
+    { categorie: "Archivés", docs: l.filter((d) => d.archive && !d.remplacePar) },
+    { categorie: "Confidentiels (moi seule)", docs: l.filter((d) => !d.archive && d.niveau === "interne") },
+    { categorie: "Documents actifs", docs: l.filter((d) => !d.archive && d.niveau !== "interne") },
+  ];
+  return g.filter((x) => x.docs.length);
+}
 export function lireConfig(json) {
   let c = {};
   try { c = JSON.parse(json || "{}") || {}; } catch (x) { c = {}; }
@@ -300,6 +337,7 @@ export const KIT_INTEGRE = [
   kit("Rebecca-Services-affiche-avis-voiture.jpg", "Affiche « Votre avis » (voiture)", "general", "Flyers"),
   { ...kit("QR_restaurant_partenaire.png", "QR code restaurant partenaire", "restos", "Visuels de prospection"), type: "image/png" },
 ];
+const CIBLES_V = ["", "restaurant", "pro", "boutique", "particulier"];
 export function normaliserSupport(d) {
   const v = d || {};
   const niveau = v.niveau === "confidentiel" ? "interne" : v.niveau;
@@ -313,6 +351,9 @@ export function normaliserSupport(d) {
     statut: v.statut === "brouillon" ? "brouillon" : "finalise",
     favori: v.favori === true,
     archive: v.archive === true,
+    remplacePar: txt(v.remplacePar, 60),
+    aussiDans: Array.isArray(v.aussiDans) ? v.aussiDans.filter((r) => RUBRIQUES.some((x) => x.v === r) && r !== v.rubrique).slice(0, 5) : [],
+    cible: CIBLES_V.includes(v.cible) ? v.cible : "",
     prospectId: txt(v.prospectId, 30),
     prospectNom: txt(v.prospectNom, 80),
     version: /^\d{4}-\d{2}-\d{2}$/.test(v.version || "") ? v.version : "",
@@ -330,7 +371,7 @@ export function normaliserSupport(d) {
     stockage: ["firestore", "storage", "site"].includes(v.stockage) ? v.stockage : "firestore",
     url: typeof v.url === "string" && v.url.startsWith("/brand/") ? v.url : "",
     integre: v.integre === true,
-    source: ["grille", "fichier", "kit", "texte"].includes(v.source) ? v.source : "fichier",
+    source: ["grille", "fichier", "kit", "texte", "catalogue"].includes(v.source) ? v.source : "fichier",
     donnees: typeof v.donnees === "string" ? v.donnees : "",
     creeLeMs: Number(v.creeLeMs) || 0,
   };
@@ -340,10 +381,11 @@ export const NIVEAUX_V2 = [{ v: "public", l: "Public (sans prix)" }, { v: "comme
 const sansAccent = (x) => String(x || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
 export const typeDoc = (d) => (d.source === "texte" ? "texte" : d.type === "application/pdf" ? "pdf" : "image");
 // Recherche et filtres : rubrique, activité, type, mois, texte, favoris ; archives seulement dans la rubrique Archives
-export function filtrerSupports(l, { rubrique = "", activite = "", type = "", mois = "", texte = "", favoris = false, prospect = "", niveau = "" } = {}) {
+export function filtrerSupports(l, { rubrique = "", activite = "", type = "", mois = "", texte = "", favoris = false, prospect = "", niveau = "", cible = "" } = {}) {
   const q = sansAccent(texte).trim();
   return (l || [])
-    .filter((d) => (rubrique === "archives" ? true : !d.archive) && (!rubrique || rubrique === "archives" || d.rubrique === rubrique))
+    .filter((d) => (rubrique === "archives" ? true : !d.archive) && (!rubrique || rubrique === "archives" || d.rubrique === rubrique || (d.aussiDans || []).includes(rubrique)))
+    .filter((d) => !cible || !d.cible || d.cible === cible)
     .filter((d) => (!activite || d.activite === activite) && (!type || typeDoc(d) === type) && (!mois || (d.version || "").startsWith(mois)))
     .filter((d) => (!favoris || d.favori) && (!prospect || d.prospectId === prospect) && (!niveau || d.niveau === niveau))
     .filter((d) => !q || sansAccent(`${d.nom} ${d.categorie} ${d.note} ${d.texte}`).includes(q))
@@ -374,4 +416,36 @@ export function depuisBase64(b64) {
   const o = new Uint8Array(s.length);
   for (let i = 0; i < s.length; i++) o[i] = s.charCodeAt(i);
   return o;
+}
+
+// Classement automatique à l'import, d'après le nom du fichier (3 déc. 2026) : Rebecca peut tout sélectionner d'un coup.
+// Décisions du 3 déc. (13h07) : Epoxy, Boutiques de vêtements et Argumentaire INTERNE = à intégrer (finalisés) ;
+// Beauté, Digital, Transport, Comparatif = à corriger (brouillons) ; Restaurants, Boutiques & Commerces, Réseau = nouveaux
+// visuels à venir (brouillons). Tout ce qui contient « INTERNE » ou « confidentiel » est interne (Rebecca seule).
+const REGLES_IMPORT = [
+  [/interne|confidentiel/, { rubrique: "arguments", categorie: "Argumentaire", niveau: "interne", statut: "finalise" }],
+  [/plan-terrain|objection|prospection/, { rubrique: "arguments", categorie: "Argumentaire", niveau: "interne", statut: "finalise" }],
+  [/argumentaire|messages?-par-metier/, { rubrique: "arguments", categorie: "Argumentaire", niveau: "interne", statut: "finalise" }],
+  [/comparatif/, { rubrique: "catalogues", categorie: "Formules Vitrine, Business et Pack Pro", activite: "pros", statut: "brouillon", note: "À corriger avant validation (engagements, cohérence avec la grille)." }],
+  [/grille.*ramassage/, { rubrique: "grilles", activite: "ramassage", archive: true, remplacePar: "grille-du-site", note: "Ancienne grille fixe (2 déc.) : la grille à jour est générée par le site, avec les prix actifs." }],
+  [/grille.*(transport|livraison|services)/, { rubrique: "grilles", activite: "coursier", archive: true, remplacePar: "grille-du-site", note: "Ancienne grille fixe (2 déc.) : la grille à jour est générée par le site, avec les prix actifs." }],
+  [/grille.*restaurant/, { rubrique: "grilles", activite: "restos", archive: true, remplacePar: "grille-du-site", note: "Ancienne grille fixe (2 déc.) : la grille à jour est générée par le site, avec les prix actifs." }],
+  [/grille.*pros?\b/, { rubrique: "grilles", activite: "pros", archive: true, remplacePar: "grille-du-site", note: "Ancienne grille fixe (2 déc.) : la grille à jour est générée par le site, avec les prix actifs." }],
+  [/grille/, { rubrique: "grilles", archive: true, remplacePar: "grille-du-site", note: "Ancienne grille fixe (2 déc.) : la grille à jour est générée par le site, avec les prix actifs." }],
+  [/epoxy/, { rubrique: "catalogues", categorie: "Boutique Epoxy et créations", activite: "epoxy", statut: "finalise" }],
+  [/vetements|accessoires/, { rubrique: "catalogues", categorie: "Boutiques et commerces partenaires", activite: "pros", statut: "finalise" }],
+  [/boutiques?-commerces?/, { rubrique: "catalogues", categorie: "Boutiques et commerces partenaires", activite: "pros", statut: "brouillon", note: "Contenu gardé ; nouveaux visuels à venir (ChatGPT)." }],
+  [/restaurant|traiteur/, { rubrique: "catalogues", categorie: "Restaurants et traiteurs partenaires", activite: "restos", statut: "brouillon", note: "Contenu gardé ; nouvelle couverture restauration à venir (ChatGPT)." }],
+  [/reseau|professionnels/, { rubrique: "catalogues", categorie: "Réseau de professionnels", activite: "pros", statut: "brouillon", note: "Contenu gardé ; couverture à différencier du Digital (ChatGPT)." }],
+  [/beaute|bien-etre|nails|hair|regenx|slim/, { rubrique: "catalogues", categorie: "Beauté & Bien-être", activite: "general", statut: "brouillon", note: "À corriger : acompte mariée 40 %, tarif RegenX communiqué après diagnostic." }],
+  [/digital|application/, { rubrique: "catalogues", categorie: "Digital et applications", activite: "digital", statut: "brouillon", note: "À corriger : maintenance mensuelle sans engagement, arrêt à tout moment." }],
+  [/transport|livraison/, { rubrique: "catalogues", categorie: "Coursier, livraison et transport", activite: "coursier", statut: "brouillon", note: "À corriger : longue distance (montant calculé), moyens de paiement complets." }],
+  [/catalogue-general|presentation-generale/, { rubrique: "catalogues", categorie: "Présentation générale de Rebecca Services", activite: "general" }],
+  [/publicite|affiche|visuel|story|post|flyer/, { rubrique: "publicites", niveau: "public" }],
+];
+export function classerImport(nomFichier) {
+  const n = String(nomFichier || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/\.[a-z0-9]+$/, "").replace(/^[0-9a-f]{8}-/, "");
+  const r = REGLES_IMPORT.find(([re]) => re.test(n));
+  const nom = String(nomFichier || "").replace(/\.[a-z0-9]+$/i, "").replace(/^[0-9a-f]{8}-/i, "").replace(/^Rebecca-Services-/i, "").replace(/[-_]+/g, " ").trim();
+  return { nom, ...(r ? r[1] : {}) };
 }

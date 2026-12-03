@@ -13,7 +13,7 @@ export const VERSION_TEXTE = "2026-11-17";
 export const SECTIONS_DEPART = [
   {
     titre: "Qui vous répond",
-    texte: `${NOM} est l'activité de Rebecca Perez, travailleuse indépendante en Israël, basée à Netanya. J'interviens dans toute Israël selon les demandes et mes disponibilités, jamais pendant Chabbat ni les fêtes juives.\n\nContact : WhatsApp ${WHATSAPP} · Instagram @${INSTAGRAM}.`,
+    texte: `${NOM} est l'activité de Rebecca Perez, travailleuse indépendante en Israël, basée à Netanya. J'interviens dans tout Israël selon les demandes et mes disponibilités, jamais pendant Chabbat ni les fêtes juives.\n\nContact : WhatsApp ${WHATSAPP} · Instagram @${INSTAGRAM}.`,
   },
   {
     titre: "Ce que propose le site",

@@ -17,7 +17,10 @@ export function reglesAcompte(d, { activites = [], catalogue = [] } = {}) {
   const enBase = nom ? catalogue.find((x) => x.activite === act && x.nom === nom) : null;
   const depart = nom ? CATALOGUE_DEPART.find((x) => x.activite === act && x.nom === nom) : null;
   const fixe = num(enBase && enBase.acompteFixe) ?? num(depart && depart.acompteFixe);
-  const pct = num(enBase && enBase.acomptePourcent) ?? num(depart && depart.acomptePourcent) ?? num(Number(a.acomptePourcent)) ?? 20;
+  // 3 déc. 2026 (référence commerciale § 2) : prestations mariées de Prestige Hair = 40 %, même si la prestation
+  // enregistrée dans l'admin n'a pas son propre acompte
+  const mariee = act === "hair" && (/mari[ée]e/i.test(nom) || /mari[ée]e/i.test((enBase && enBase.categorie) || "")) ? 40 : null;
+  const pct = num(enBase && enBase.acomptePourcent) ?? num(depart && depart.acomptePourcent) ?? mariee ?? num(Number(a.acomptePourcent)) ?? 20;
   const min = num(Number(a.acompteMin)) ?? 10;
   if (fixe != null) return { acomptePourcent: 0, acompteMinimum: fixe, libelle: `${fixe} ₪` };
   return { acomptePourcent: pct, acompteMinimum: min, libelle: `${pct} %` };

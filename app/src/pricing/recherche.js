@@ -48,7 +48,7 @@ export function villeCanon(texte) {
   if (t.length >= 5) for (const [a, c] of ALIAS) if (!a.includes(" ") && proche(t, a)) return c;
   return t;
 }
-// La ville demandée est-elle couverte par ces villes / cette zone ? (« toute Israël » couvre tout)
+// La ville demandée est-elle couverte par ces villes / cette zone ? (« tout Israël » couvre tout)
 export function villeCouverte(ville, villesEtZone) {
   const v = villeCanon(ville);
   if (!v) return true;

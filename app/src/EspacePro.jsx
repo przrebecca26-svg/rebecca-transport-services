@@ -6,6 +6,7 @@ import {
 } from "./pricing/prosAgenda.js";
 import { WHATSAPP } from "./contact.js";
 import { lienWhatsApp } from "./pricing/navigation.js";
+import { codeParrainage, lienParrainage, lireResumePro, messagePartageClub, nouvellesRecompenses, STATUTS_RECOMPENSE } from "./pricing/club.js";
 import { aujourdhuiIsrael, enregistrerAgendaPro, enregistrerRdvPro, marquerRappel, supprimerRdvPro, useAgendaPro, useRdvPro } from "./prosBase.js";
 
 // ESPACE D'UN PROFESSIONNEL PARTENAIRE (Business avec agenda, Pack Pro) - 25 nov. 2026
@@ -167,6 +168,86 @@ function Reglages({ agenda, proId, nom }) {
   );
 }
 
+// CLUB PARTENAIRES (3 déc. 2026) : tableau de bord du pro. Le résumé est écrit par Rebecca (prosComptes/{uid}.club) ;
+// le code et le lien se calculent ici, même avant la première mise à jour.
+const dateCourte = (d) => (d ? d.split("-").reverse().join("/") : "");
+const lireVues = () => {
+  try {
+    return JSON.parse(localStorage.getItem("clubVues") || "[]");
+  } catch {
+    return [];
+  }
+};
+function ClubPro({ compte, nom }) {
+  const r = lireResumePro(compte.club);
+  const code = (r && r.code) || codeParrainage(compte.proId);
+  const lien = (r && r.lien) || lienParrainage(code);
+  const [copie, setCopie] = useState("");
+  const [, rafraichir] = useState(0);
+  const nouvelles = nouvellesRecompenses(r, lireVues());
+  const vu = () => {
+    try {
+      localStorage.setItem("clubVues", JSON.stringify([...lireVues(), ...nouvelles.map((x) => x.id)].slice(-200)));
+    } catch {
+      /* stockage indisponible : la notification reviendra */
+    }
+    rafraichir((x) => x + 1);
+  };
+  const copier = (t) => navigator.clipboard && navigator.clipboard.writeText(t).then(() => setCopie("✓ Copié")).catch(() => setCopie(t));
+  if (r && r.actif === false) return <div className="pp-bloc"><h3>🤝 Club Partenaires</h3><p className="tb-note">Le programme est en pause. Tes récompenses déjà validées restent acquises.</p></div>;
+  return (
+    <>
+      {nouvelles.length > 0 && (
+        <div className="pp-bloc" role="status">
+          <h3>🎉 Nouvelle récompense</h3>
+          {nouvelles.map((x) => <p key={x.id}>{x.libelle}</p>)}
+          <button type="button" className="bouton-secondaire" onClick={vu}>J'ai vu</button>
+        </div>
+      )}
+      <div className="pp-bloc">
+        <h3>🤝 Club Partenaires Rebecca Services</h3>
+        <p className="tb-note">Recommande Rebecca Services aux professionnels que tu connais : adhésion gratuite, récompenses validées par Rebecca.</p>
+        <p>Ton code : <b style={{ fontSize: "1.2em", letterSpacing: 1 }}>{code}</b></p>
+        <p className="tb-note" style={{ wordBreak: "break-all" }}>{lien}</p>
+        <div className="tb-actions">
+          <a className="pp-bouton" href={`https://wa.me/?text=${encodeURIComponent(messagePartageClub(nom, code))}`} target="_blank" rel="noopener noreferrer">💬 Partager sur WhatsApp</a>
+          <button type="button" className="bouton-secondaire" onClick={() => copier(lien)}>📋 Copier le lien</button>
+        </div>
+        {copie && <p className="tb-note" role="status">{copie}</p>}
+      </div>
+      {!r && <div className="pp-bloc"><p className="tb-note">Ton tableau de bord apparaîtra ici dès la prochaine mise à jour par Rebecca.</p></div>}
+      {r && (
+        <>
+          <div className="pp-bloc">
+            <p><b>Crédit disponible : {r.solde} ₪</b></p>
+            <p className="tb-note">Palier en cours : {r.prochainPalier.valides} / {r.prochainPalier.sur} professionnels référencés et validés → {r.prochainPalier.jours} jours de mise en avant dans l'annuaire.</p>
+            <p className="tb-note">Parrainage d'un pro qui souscrit : Vitrine {r.baremes.vitrine} ₪ · Business {r.baremes.business} ₪ · Pack Pro {r.baremes.packpro} ₪ de crédit (après encaissement).</p>
+          </div>
+          <div className="pp-bloc">
+            <h4>Mes filleuls ({r.filleuls.length})</h4>
+            {!r.filleuls.length && <p className="tb-note">Aucun pour l'instant. Partage ton lien !</p>}
+            {r.filleuls.map((f, i) => <p key={i} className="tb-note">{f.nom} · {f.etat}{f.depuis ? ` · inscrit le ${dateCourte(f.depuis)}` : ""}</p>)}
+          </div>
+          <div className="pp-bloc">
+            <h4>Mes récompenses</h4>
+            {!r.recompenses.length && <p className="tb-note">Pas encore de récompense.</p>}
+            {r.recompenses.map((x) => <p key={x.id} className="tb-note"><b>{STATUTS_RECOMPENSE[x.statut]}</b> · {x.libelle}{x.type === "credit" && x.statut === "validee" && x.reste != null ? ` · reste ${x.reste} ₪` : ""}{x.expireLe && ["validee"].includes(x.statut) ? ` · jusqu'au ${dateCourte(x.expireLe)}` : ""}{x.activeeDu ? ` · du ${dateCourte(x.activeeDu)} au ${dateCourte(x.activeeAu)}` : ""}{x.attente ? ` · ${x.attente}` : ""}</p>)}
+          </div>
+          <details className="pp-bloc">
+            <summary style={{ cursor: "pointer", fontWeight: 600 }}>Historique ({(r.historique || []).length})</summary>
+            {(r.historique || []).map((h, i) => <p key={i} className="tb-note">{dateCourte(h.date)} · {h.texte}</p>)}
+          </details>
+          <details className="pp-bloc">
+            <summary style={{ cursor: "pointer", fontWeight: 600 }}>Conditions du Club</summary>
+            <ul className="tb-note">{(r.conditions || []).map((c) => <li key={c}>{c}</li>)}</ul>
+            <p className="tb-note">Récompenses valables {r.validiteMois} mois après leur validation.</p>
+          </details>
+        </>
+      )}
+    </>
+  );
+}
+
 export default function EspacePro({ compte, deconnecter }) {
   const proId = compte.proId;
   const agenda = useAgendaPro(proId);
@@ -189,7 +270,7 @@ export default function EspacePro({ compte, deconnecter }) {
           <h2>✨ {nom}</h2>
           <p className="tb-note">Espace professionnel · Rebecca Services</p>
           <div className="tb-actions">
-            {[["agenda", `📅 Agenda${aConfirmer.length ? ` (${aConfirmer.length})` : ""}`], ["reglages", "⚙️ Horaires et prestations"], ["livraison", "📦 Livraison"], ["visuels", "🎨 Mes visuels"]].map(([v, l]) => (
+            {[["agenda", `📅 Agenda${aConfirmer.length ? ` (${aConfirmer.length})` : ""}`], ["reglages", "⚙️ Horaires et prestations"], ["livraison", "📦 Livraison"], ["visuels", "🎨 Mes visuels"], ["club", `🤝 Club${nouvellesRecompenses(lireResumePro(compte.club), lireVues()).length ? " 🎉" : ""}`]].map(([v, l]) => (
               <button key={v} type="button" className={vue === v ? "pp-bouton" : "bouton-secondaire"} onClick={() => { setVue(v); setEdition(null); }}>{l}</button>
             ))}
           </div>
@@ -198,6 +279,7 @@ export default function EspacePro({ compte, deconnecter }) {
         </div>
         {vue === "visuels" && <Suspense fallback={<p className="tb-note">Chargement…</p>}><ProVisuels proId={proId} nom={nom} metier={(agenda && agenda.metier) || ""} /></Suspense>}
         {vue === "reglages" && <Reglages agenda={agenda} proId={proId} nom={nom} />}
+        {vue === "club" && <ClubPro compte={compte} nom={nom} />}
         {vue === "livraison" && (
           <div className="pp-bloc">
             <h3>📦 Une livraison avec Rebecca Services</h3>

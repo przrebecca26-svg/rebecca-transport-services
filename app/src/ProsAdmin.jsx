@@ -1,4 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
+import ClubPartenairesAdmin from "./ClubPartenairesAdmin.jsx";
+import { analyserClub, codeParrainage } from "./pricing/club.js";
+import { useRegistreClub, useReglagesClub } from "./clubBase.js";
 import {
   FORMULES_PRO, LANGUES, LIBELLES_ETAT_JUSTIF, STATUTS_PRO, TYPES_JUSTIF, ajouterJournal, alertesJustificatifs, changerStatut, dossierVide, raisonHorsAnnuaire, libellesInterets,
   erreursDossier, etatJustif, fichePublique, importerCandidature, formuleAvecPage, justificatifsDemandes, libelleFormule, libelleStatutPro, manquePourBadge,
@@ -381,6 +384,10 @@ function FicheDossier({ initial, categories, dossiers, stats, onFermer, donnees 
         <JustifLigne key={t.v} id={d.id} type={t.v} piece={d.justificatifs[t.v]} demande={demandes.includes(t.v)} aujourdhui={auj} onChange={(j) => setD({ ...d, justificatifs: { ...d.justificatifs, [t.v]: j } })} />
       ))}
 
+      <h4>🤝 Club Partenaires</h4>
+      <p className="tb-note">Code de parrainage de ce pro : <b>{codeParrainage(d.id)}</b>{d.miseEnAvantJusqua ? ` · mis en avant jusqu'au ${d.miseEnAvantJusqua.split("-").reverse().join("/")}` : ""}</p>
+      {champ("Parrainé par (code RS… du parrain)", "parrain", { aide: "Rempli tout seul quand le pro s'inscrit avec un lien ou un code. Vide = sans parrain." })}
+
       <h4>Note privée</h4>
       {champ("Visible par toi seule", "notePrivee", { multi: true })}
 
@@ -578,6 +585,8 @@ function LivraisonPartenaire({ dossiers, donnees }) {
 }
 
 export default function ProsAdmin() {
+  const registreClub = useRegistreClub(true);
+  const reglagesClub = useReglagesClub();
   const dossiers = useDossiersPros();
   const categories = useCategoriesPros();
   const stats = useStatsPros(true);
@@ -601,6 +610,8 @@ export default function ProsAdmin() {
   if (ouvert) return <FicheDossier key={ouvert.id} initial={ouvert} categories={categories} dossiers={dossiers} stats={stats} donnees={donnees} onFermer={() => setOuvert(null)} />;
   const auj = aujourdhuiIsrael();
   const alertes = alertesJustificatifs(dossiers, auj);
+  // Club Partenaires : nombre de récompenses prêtes à valider (affiché sur l'onglet)
+  const nbClub = registreClub && reglagesClub ? analyserClub(dossiers, reglagesClub, registreClub, auj).recompenses.filter((r) => r.statut === "en_attente" && r.pret).length : 0;
   const compte = (s) => dossiers.filter((d) => d.statut === s).length;
   const liste = dossiers.filter((d) => filtre === "tous" || d.statut === filtre || (filtre === "a_traiter" && ["soumis", "en_examen"].includes(d.statut)));
   // 26 nov. 2026 (Rebecca) : ses propres activités ajoutées d'un coup, déjà acceptées, mention « Activité Rebecca Services »
@@ -623,11 +634,12 @@ export default function ProsAdmin() {
         <h2>✨ Professionnels partenaires</h2>
         <p className="tb-note">{publie && publie.visible ? `Annuaire ouvert au public : ${annuairePublic(dossiers, categories, aujourdhuiIsrael()).length} fiche(s) publiée(s).` : "Annuaire caché du public : aucune fiche n'est publiée (même dans les données). Tu le vois en aperçu ici. Pour l'ouvrir : Réglages → Pages du site → « Annuaire des professionnels partenaires », puis reviens ici."}</p>
         <div className="tb-actions">
-          {[["liste", "Dossiers"], ["reseau", "📊 Réseau"], ["livraison", "🤝 Livraison partenaire"], ["metiers", "Métiers"], ["apercu", "👁 Aperçu annuaire"], ["inscription", "👁 Aperçu inscription"]].map(([v, l]) => (
+          {[["liste", "Dossiers"], ["club", `🤝 Club${nbClub ? ` (${nbClub})` : ""}`], ["reseau", "📊 Réseau"], ["livraison", "🤝 Livraison partenaire"], ["metiers", "Métiers"], ["apercu", "👁 Aperçu annuaire"], ["inscription", "👁 Aperçu inscription"]].map(([v, l]) => (
             <button key={v} type="button" className={vue === v ? "pp-bouton" : "bouton-secondaire"} onClick={() => setVue(v)}>{l}</button>
           ))}
         </div>
       </div>
+      {vue === "club" && <ClubPartenairesAdmin dossiers={dossiers} comptes={comptes} categories={categories} />}
       {vue === "metiers" && <Metiers categories={categories} dossiers={dossiers} />}
       {vue === "apercu" && <ProsAnnuaire apercu fichesApercu={annuairePublic(dossiers, categories, aujourdhuiIsrael())} />}
       {vue === "livraison" && <LivraisonPartenaire dossiers={dossiers} donnees={donnees} />}

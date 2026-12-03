@@ -503,7 +503,7 @@ export default function App() {
   const [lienAvis, setLienAvis] = useState(() => window.location.hash === "#/avis");
   const [lienInscriptionResto, setLienInscriptionResto] = useState(() => window.location.hash === "#/restaurant-partenaire");
   const [lienVitrine, setLienVitrine] = useState(() => window.location.hash === "#/restaurants");
-  const lirePros = (h) => (/^#\/pros(\/[A-Za-z0-9_-]{2,30})?$/.test(h) ? "annuaire" : h === "#/pro" ? "inscription" : "");
+  const lirePros = (h) => (/^#\/pros(\/[A-Za-z0-9_-]{2,30})?$/.test(h) ? "annuaire" : /^#\/pro(\?parrain=[A-Za-z0-9-]{4,16})?$/.test(h) ? "inscription" : ""); // 3 déc. 2026 : lien de parrainage du Club
   const [lienPros, setLienPros] = useState(() => lirePros(window.location.hash));
   const [lienContratResto, setLienContratResto] = useState(() => lireContratResto(window.location.hash));
   const [modeNouveau, setModeNouveau] = useState(lireModeNouveau);

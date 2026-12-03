@@ -142,6 +142,7 @@ function Fiche({ f, categories, ouverte, onOuvrir, apercu, t, langue }) {
           <strong style={{ fontSize: "1.1em" }}><bdi>{f.nomCommercial}</bdi></strong>
           {f.verifie && <span title={t.verifieTitre} style={{ marginInlineStart: 6 }}>{t.verifie}</span>}
           {f.activiteRS && <small className="pp-badge-rs">{t.activiteRS}</small>}
+          {!f.activiteRS && f.avantJusqua && f.avantJusqua >= new Date().toLocaleDateString("sv-SE", { timeZone: "Asia/Jerusalem" }) && <small className="pp-badge-rs" title="Partenaire mis en avant">⭐ {langue === "he" ? "מומלץ" : "À la une"}</small>}
           <br />
           <small>{[(nomMetier(categories.find((c) => c.id === f.categorie), langue) || nomCategorie(categories, f.categorie) || "").replace(f.activiteRS ? /\s*\(prochainement\)/i : /$^/, ""), f.metier].filter(Boolean).map((x, i) => <Fragment key={i}>{i > 0 && " · "}<bdi>{x}</bdi></Fragment>)}</small>
           <br />

@@ -1,7 +1,7 @@
 // TEXTES COMMERCIAUX PRÊTS (3 déc. 2026) — rubrique « Mes arguments et outils ».
 // Sans prix (les prix sont dans les grilles, tirées du site). Personnalisables : {prenom}, {entreprise}, {activite}.
 // Base de départ : ChatGPT préparera des contenus complémentaires, que Rebecca ajoute ou modifie dans l'admin.
-// Parrainage : le Club Partenaires n'est pas encore ouvert, ces textes restent en brouillon.
+// Parrainage des particuliers : non validé, reste en brouillon. Club Partenaires des pros : validé le 3 déc. 2026 (17 h 48).
 const SITE = "rebeccaservices.com";
 const m = (id, categorie, cible, activite, nom, texte, extra = {}) => ({ id: "msg_" + id, rubrique: "arguments", source: "texte", type: "text/plain", integre: true, statut: "finalise", niveau: "commercial", categorie, cible, activite, nom, texte, version: "2026-12-03", ...extra });
 
@@ -64,7 +64,13 @@ export const MESSAGES_COMMERCIAUX = [
     `Bonjour {prenom}, c'est Rebecca. J'espère que tout va bien ! Pour vos prochaines livraisons, courses ou trajets, je suis là. Vous réservez en un instant sur ${SITE}.`),
   m("fid_resto", "Fidélisation", "restaurant", "restos", "Point mensuel restaurant",
     `Bonjour {prenom}, petit point du mois pour {entreprise} : souhaitez-vous modifier votre menu, vos photos ou vos horaires ? Je m'en occupe, c'est compris dans votre abonnement.`),
-  // Parrainage (Club Partenaires pas encore ouvert : brouillon)
-  m("parr_client", "Parrainage", "particulier", "general", "Parrainage (quand le Club sera ouvert)",
-    `Bonjour {prenom}, vous appréciez mes services ? Parlez-en autour de vous : bientôt, chaque personne que vous recommandez vous fera bénéficier d'un avantage. Je vous tiens informé(e) dès l'ouverture.`, { statut: "brouillon", note: "Club Partenaires non ouvert : à n'utiliser qu'après son ouverture." }),
+  // Club Partenaires des professionnels (validé le 3 déc. 2026, 17 h 48) : sans montant ici (réglables dans l'admin ;
+  // les montants à jour sont dans la grille des pros et dans Admin › Professionnels › Club)
+  m("club_presentation", "Parrainage", "pro", "pros", "Club Partenaires : présentation aux pros",
+    `Bonjour {prenom}, en tant que professionnel du réseau Rebecca Services, vous faites automatiquement partie du Club Partenaires, gratuitement. Recommandez Rebecca Services aux professionnels que vous connaissez : chaque nouveau professionnel validé grâce à vous compte pour une mise en avant de votre fiche dans l'annuaire, et chaque professionnel qui souscrit une formule Vitrine, Business ou Pack Pro vous rapporte un crédit à utiliser sur vos abonnements, modules, prestations Digital et options de visibilité. Votre code et votre lien personnels sont dans votre espace professionnel, avec le suivi de vos filleuls et de vos récompenses.`),
+  m("club_relance", "Parrainage", "pro", "pros", "Club Partenaires : rappel du lien",
+    `Bonjour {prenom}, petit rappel : vous connaissez un professionnel en {activite} ou dans un autre métier ? Envoyez-lui votre lien de parrainage (espace professionnel, onglet « Club ») : son inscription dans l'annuaire est gratuite, et vous êtes récompensé dès que son dossier est validé. Merci de faire grandir le réseau avec nous !`),
+  // Parrainage des particuliers (non validé : brouillon)
+  m("parr_client", "Parrainage", "particulier", "general", "Parrainage des particuliers (non validé)",
+    `Bonjour {prenom}, vous appréciez mes services ? Parlez-en autour de vous : bientôt, chaque personne que vous recommandez vous fera bénéficier d'un avantage. Je vous tiens informé(e) dès l'ouverture.`, { statut: "brouillon", note: "Le Club Partenaires validé le 3 déc. concerne les professionnels. Le parrainage des particuliers n'est pas validé : à ne pas utiliser." }),
 ];

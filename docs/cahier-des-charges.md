@@ -389,3 +389,21 @@ Décisions de Rebecca (texte du 3 déc., 17 h 48), mises en œuvre sans toucher 
 
 **État de mise en ligne** : PR #285 fusionnée dans main (commit 987616b) le 3 déc. vers 18 h 40 ; tests 1 629 / 1 629 ; compilation OK ; déployée sur Netlify (déploiement 6b1196977f48cdaec3965000, prêt) et **vérifiée en ligne** sur rebeccaservices.com : formules Eilat dans le site client, simulation Eilat et Club dans l'admin, drainage dans le catalogue de départ, nouvelle lecture du calendrier, PDF Slim & Lift corrigé servi, lien de parrainage qui préremplit le code sur #/pro, accueil et annuaire sans erreur, branchement émulateur absent.
 **À faire par Rebecca** : ① Admin › Réglages › Catalogue › Slim & Lift › « Enregistrer ce qui manque dans la base » (publie le drainage) ; ② ouvrir Admin › Annuaire des professionnels › 🤝 Club (met à jour les espaces pros ; régler la validité si 12 mois ne convient pas) ; ③ me dire Coupe enfant 60 ou 100 ₪ et Miroir coquillages 45 ou 145 ₪ (code seulement) ; ④ envoyer les exemples réels du calendrier iPhone.
+
+### 12 quinquies. Suite du 3 déc. au soir — PR #287 (kit) et #288 (point 7)
+
+**Décisions de Rebecca (18 h 30)** : Club, validité des récompenses **12 mois** et validation **manuelle** (confirmées) ; **Coupe enfant 60 ₪** ; **Miroir coquillages 145 ₪** ; valeurs de départ du code alignées sans toucher à la base ; Économique 90 ₪ au-delà de 120 km et seuil par tournée conservés ; Eilat : estimations indicatives et prix définitif manuel conservés ; calendrier iPhone : vérifications réelles par Rebecca.
+
+**Kit commercial (PR #287, déployée et vérifiée : les 6 PDF en ligne ont la taille exacte du dépôt)** :
+- 4 couvertures ChatGPT intégrées (série de la 2e planche, la plus homogène) : Restaurants partenaires, présentations Restaurants & Traiteurs, Boutiques & Commerces, Réseau de professionnels ; mention « Visuel d'illustration ».
+- Coursiers partenaires (5 pages) et fiche 1 page **refaites** : présentation, missions, rémunération (15 % min. 3 ₪ ; 8 % min. 2 ₪ pour un commerçant apporté ; pourboires 100 % ; exemples 25 / 45 / 75 ₪), paiements et fin de mois (plafond 150 ₪), règles, espace coursier, conditions et justificatifs par véhicule. Données lues dans les règles validées du site ; générateur `outils/kit-coursiers` (à relancer si une règle change). Candidature : par WhatsApp (le lien #/partenaire reste caché du site ; il fonctionne seulement si Rebecca l'envoie).
+- **Aucun brouillon** (test automatique) ; texte de parrainage des particuliers archivé (non validé).
+- Miroir coquillages : valeur de départ du code 145 ₪. Coupe enfant : le code est déjà à 60 ₪, mais **ton catalogue en ligne affiche 100 ₪** : à corriger d'un geste dans Admin › Réglages › Catalogue › Hair (je ne peux pas écrire dans ta base).
+
+**Point 7, vitrines et générateur (PR #288)** — vérifications et corrections :
+- *Conservation des données* : risque trouvé et corrigé : une page ouverte sur deux appareils pouvait écraser la version la plus récente ; désormais l'enregistrement est refusé (« Modifiée sur un autre appareil : rouvre la page, rien n'a été écrasé »). Testé sur l'émulateur avec deux téléphones.
+- *Synchronisation vitrine → fiche* : à la publication, la fiche était réécrite à partir de la copie de l'écran (une note ou une description changée ailleurs pouvait revenir en arrière). Désormais seuls les champs voulus sont modifiés, sur la version du serveur, et les champs complétés depuis la vitrine ne le sont **que s'ils sont encore vides**. Testé (description et note privée changées sur un autre appareil : conservées ; modules et formule intacts). Même correction pour la mise en avant du Club.
+- *Formules et modules* : sections autorisées par formule (Référencement 4 sections sans photos ; Vitrine galerie, produits, avis ; Business + agenda et Pack Pro : réservation) — contrôlé par les tests.
+- *Confidentialité* : la version publique ne contient ni tarif, ni contrat, ni note, ni journal (test) ; pages et versions privées lisibles par Rebecca seule ; photos lues une par une, jamais listées.
+- *iPhone* : vitrine Mode & Tendances 26 contrôlée en 390 px : aucun débordement, aucune erreur.
+- *À décider* : voir « Décisions à regrouper » (feuille de route).

@@ -4,7 +4,7 @@ import {
   codeParrainage, lienParrainage, messagePartageClub, messageRecompense, presentationClub, resumePro, utiliserCredit, validerRecompense, validerReglagesClub,
 } from "./pricing/club.js";
 import { enregistrerReglagesClub, modifierRegistreClub, synchroniserEspacesClub, useRegistreClub, useReglagesClub } from "./clubBase.js";
-import { aujourdhuiIsrael, enregistrerDossiers } from "./prosBase.js";
+import { aujourdhuiIsrael, modifierDossier } from "./prosBase.js";
 import { lienWhatsApp } from "./pricing/navigation.js";
 
 // CLUB PARTENAIRES (admin) - 3 déc. 2026, décision de Rebecca (17 h 48). Réglages du programme, récompenses à valider,
@@ -59,7 +59,7 @@ function CarteRecompense({ r, dossiers, categories, reglages, onFait }) {
     setInfo("…");
     try {
       const res = await modifierRegistreClub(f);
-      if (res.au && parrain) await enregistrerDossiers([{ ...parrain, miseEnAvantJusqua: res.au, majLeMs: Date.now() }], categories, {});
+      if (res.au && parrain) await modifierDossier(parrain.id, { miseEnAvantJusqua: res.au }, `Club Partenaires : mise en avant jusqu'au ${res.au.split("-").reverse().join("/")}`, categories);
       setInfo("✓ Fait.");
       onFait();
     } catch (e) {

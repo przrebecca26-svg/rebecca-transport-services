@@ -177,3 +177,9 @@ test("le « 26 » de Mode & Tendances 26 ne reste pas seul sur une ligne", () =>
   egal(PP.nomInsecable("Mode & Tendances 26"), "Mode & Tendances 26");
   egal(PP.nomInsecable("Nails Prestige"), "Nails Prestige");
 });
+test("point 7 (3 déc.) : une page ouverte sur deux appareils n'écrase jamais la version plus récente", () => {
+  egal(PP.conflitPage({ majLeMs: 2000 }, 1000), true);
+  egal(PP.conflitPage({ majLeMs: 1000 }, 1000), false);
+  egal(PP.conflitPage(null, 1000), false); // page pas encore enregistrée
+  egal(PP.conflitPage({ majLeMs: 2000 }, null), false); // création, restauration : pas de contrôle
+});

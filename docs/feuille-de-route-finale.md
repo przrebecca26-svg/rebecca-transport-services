@@ -2,7 +2,9 @@
 
 > **Mise à jour du 3 déc., 18 h 45 (PR #285, en ligne et vérifiée)** — fait : drainage Slim & Lift ; Économique longue distance (minimum 90 ₪ réglable, rentabilité) ; Eilat (estimation indicative, simulation, devis par Rebecca) ; Club Partenaires complet ; audit et corrections du calendrier iPhone ; point 6 (cohérence des tarifs). Les lignes « Eilat ⏸ », « Club Partenaires ⏸ » et « drainage ⏸ » ci-dessous sont donc closes.
 > **Reste à faire par Claude (ordre)** : 7. Vitrines et générateur · 8. Prospection (étapes, test complet) · 9 bis. Notifications et compteurs · 10. Ordinateur, tablette, Android · 11. Parcours client et 17 sujets d'assistance · 12. Beauté, Epoxy, Digital · 13. Finances · 14. Livraisons et tournées groupées (objet « tournée ») · 15. Fin du projet · 16. Hébreu (en dernier).
-> **Rebecca** : publier le drainage (1 clic) · ouvrir l'onglet Club · Coupe enfant 60/100 ₪ et Miroir coquillages 45/145 ₪ · exemples du calendrier iPhone · essais iPhone de l'admin allégé.
+> **Kit : 46 documents, 0 brouillon (PR #287)** · **Point 7 : protections contre l'écrasement des pages et des fiches (PR #288)**.
+> **Rebecca (gestes)** : publier le drainage (Réglages › Catalogue › Slim & Lift › « Enregistrer ce qui manque ») · Coupe enfant à 60 ₪ dans Réglages › Catalogue › Hair (le site affiche 100 ₪) · ouvrir l'onglet Club une fois · vérifications réelles du calendrier iPhone.
+> **Décisions à regrouper** : ① espace Business : le pro modifie-t-il lui-même ses prix, photos et prestations (promis dans la grille Digital, pas encore construit ; demande de nouvelles règles Firebase) ? ② l'onglet Agenda de l'espace pro doit-il être réservé à Business avec module agenda et Pack Pro (aujourd'hui visible par tout pro invité) ? ③ coursiers : à préciser avant l'ouverture — date de versement exacte en fin de mois, frais de parking ou de péage, avance d'argent pour les courses, annulation après acceptation, responsabilité en cas de colis abîmé, droit de démarcher les clients en direct.
 
 *Mise à jour : jeudi 3 décembre 2026, 13 h 55 (heure d'Israël). Dernière PR fusionnée : #280. Site en ligne vérifié après le déploiement de 13 h 52.*
 

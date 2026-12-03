@@ -41,6 +41,10 @@ export function construireDemande(service, v, devis, route, message, compte = nu
   const details = {};
   for (const c of champsVisibles(service, v)) details[c.name] = simple(v[c.name]);
   if (v.promoActif && v.codePromo) details.codePromo = texte(v.codePromo, 50);
+  // Longue distance (3 déc.) : formule choisie ; Eilat : estimation indicative montrée à la cliente (le devis reste à valider)
+  const dd = devis && devis.details;
+  if (dd && dd.longueDistance && dd.formule) details.formuleLD = texte(dd.formule, 20);
+  if (dd && dd.estimationIndicative) details.estimationIndicative = `${nombre(dd.estimationIndicative.min)}-${nombre(dd.estimationIndicative.max)}`;
 
   const d = {
     service: texte(service, 40),

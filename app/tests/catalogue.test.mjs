@@ -41,7 +41,13 @@ test("fin avant debut refusee", () => vrai(!!C.validerActivite({ ...F, fin: "08:
 test("aucun jour refuse", () => vrai(!!C.validerActivite({ ...F, jours: [] }).erreur));
 
 section("Catalogue : prestations");
-test("valeurs de depart : Nails 16, Hair 15, Slim 10, RegenX 8", () => egal(["nails", "hair", "slim", "regenx"].map((a) => C.CATALOGUE_DEPART.filter((x) => x.activite === a).length), [16, 15, 10, 8]));
+test("valeurs de depart : Nails 16, Hair 15, Slim 11 (drainage du 3 déc.), RegenX 8", () => egal(["nails", "hair", "slim", "regenx"].map((a) => C.CATALOGUE_DEPART.filter((x) => x.activite === a).length), [16, 15, 11, 8]));
+test("drainage Slim & Lift : 250 ₪, 60 min, publié, identifiant fixe, rangé après la cavitation", () => {
+  const d = C.CATALOGUE_DEPART.find((x) => x.id === "slim-drainage");
+  egal([d.nom, d.prix, d.dureeMinutes, d.publiee, d.categorie], ["Drainage", 250, 60, true, "Drainage"]);
+  egal(C.CATALOGUE_DEPART.filter((x) => x.activite === "slim").sort((a, b) => a.ordre - b.ordre).map((x) => x.id).indexOf("slim-drainage"), 5);
+  egal(C.CATALOGUE_DEPART.find((x) => x.nom === "Anti-cellulite, cure 10 séances").id, "slim-041");
+});
 test("prix valides du 4 nov. (VSP 100 / 1h30, mariee 1200 / 2h30)", () => {
   const vsp = C.CATALOGUE_DEPART.find((x) => x.nom === "Semi-permanent (VSP)");
   const mar = C.CATALOGUE_DEPART.find((x) => x.nom === "Coiffure mariée, jour J");

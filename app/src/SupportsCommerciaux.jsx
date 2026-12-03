@@ -11,7 +11,7 @@ import { useGrilleDigitalPro } from "./components/DigitalPro.jsx";
 import { aujourdhuiIsrael } from "./prosBase.js";
 import { lireProspects } from "./pricing/prospection.js";
 import {
-  ACTIVITES_SUPPORTS, NIVEAUX, depuisBase64, enBase64, erreurFichier, filtrerSupports, grilleCatalogue, grilleCoursierTransport, grillePdf,
+  ACTIVITES_SUPPORTS, NIVEAUX, grilleTexte, depuisBase64, enBase64, erreurFichier, filtrerSupports, grilleCatalogue, grilleCoursierTransport, grillePdf,
   grillePros, grilleRestaurants, libelleActivite, libelleNiveau, normaliserSupport, parActivite, prestationsAffichees,
 } from "./pricing/supportsCommerciaux.js";
 
@@ -58,7 +58,7 @@ function MesGrilles({ index, auj }) {
     const cat = (id) => {
       const a = acts.find((x) => x.id === id) || { nom: id, ajustementPourcent: 0 };
       const p = prestationsAffichees(id, catalogue, CATALOGUE_DEPART);
-      return p.length ? grilleCatalogue(id, a.nom, p, a.ajustementPourcent || 0) : null;
+      return p.length ? grilleCatalogue(id, a.nom, p, a.ajustementPourcent || 0, a) : null;
     };
     return [grilleCoursierTransport(TARIFS), grilleRestaurants(tarifsStandard(reglageRestos), TARIFS), grillePros(digital), ...["nails", "hair", "slim", "regenx", "epoxy", "digital"].map(cat)].filter(Boolean);
   }, [reglageRestos, catalogue, activites, digital]);
@@ -66,6 +66,11 @@ function MesGrilles({ index, auj }) {
   const exporter = async (g) => {
     const r = await partagerFichier(grillePdf(g, auj), nomFichier(`Rebecca-Services-${g.titre}-${auj}`, "application/pdf"), "application/pdf");
     setInfo(r === "annule" ? "" : `📄 Grille « ${g.titre} » prête.`);
+  };
+  // 3 déc. 2026 : version texte copiable (une grille, ou toutes d'un coup) pour ChatGPT ou WhatsApp
+  const copier = async (texte, quoi) => {
+    try { await navigator.clipboard.writeText(texte); setInfo(`📋 ${quoi} copié : colle-le où tu veux (ChatGPT, Notes, WhatsApp).`); }
+    catch (x) { const r = await partagerFichier(new TextEncoder().encode(texte), nomFichier(`Rebecca-Services-${quoi}-${auj}`, "text/plain").replace(/\.jpg$/, ".txt"), "text/plain"); setInfo(r === "annule" ? "" : "📄 Fichier texte prêt."); }
   };
   const garder = async (g) => {
     const octets = grillePdf(g, auj);
@@ -82,12 +87,14 @@ function MesGrilles({ index, auj }) {
     <div className="pp-bloc">
       <h3>📊 Exporter ma grille</h3>
       <p className="tb-note">Chaque grille est fabriquée à l'instant à partir des prix du site : tarifs du transport et de la livraison (avec tes réglages), prix des restaurants, formules des pros, et ton catalogue tel qu'il est publié (ajustement compris). Un prix privé n'y apparaît jamais. Aucun coût interne, aucune remise ami ou famille.</p>
+      <button type="button" className="pp-bouton" onClick={() => copier(grilles.map((g) => grilleTexte(g, auj)).join("\n\n————————————\n\n"), "Catalogue complet")}>📋 Copier tous les catalogues en texte</button>
       {info && <p className="tb-note" role="status">{info}</p>}
       {grilles.map((g) => (
         <div key={g.id} style={{ borderTop: "1px solid rgba(0,0,0,.08)", padding: "8px 0" }}>
           <b>{g.titre}</b> <small>· {g.sections.reduce((n, s) => n + s.lignes.length, 0)} lignes</small>
           <div className="tb-actions">
             <button type="button" className="pp-bouton" onClick={() => exporter(g)}>📄 Exporter le PDF</button>
+            <button type="button" className="bouton-secondaire" onClick={() => copier(grilleTexte(g, auj), g.titre)}>📋 Copier en texte</button>
             <button type="button" className="bouton-secondaire" onClick={() => garder(g)}>💾 Garder cette version</button>
           </div>
         </div>

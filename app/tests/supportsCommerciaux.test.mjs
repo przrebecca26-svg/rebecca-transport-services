@@ -62,3 +62,11 @@ test("base64 aller-retour", () => {
   const o = new Uint8Array([0, 1, 2, 250, 255, 37, 80]);
   egal(Array.from(S.depuisBase64(S.enBase64(o))).join(), Array.from(o).join());
 });
+test("version texte : mêmes lignes que le PDF, conditions de réservation (acompte, horaires)", () => {
+  const p = S.prestationsAffichees("nails", [], CATALOGUE_DEPART);
+  const g = S.grilleCatalogue("nails", "Nails Prestige", p, 0, { jours: [0, 1, 2, 3, 4], debut: "09:00", fin: "18:00", acomptePourcent: 20, acompteMin: 10, delaiAcompteHeures: 48 });
+  const t = S.grilleTexte(g, "2026-12-03");
+  vrai(t.startsWith("REBECCA SERVICES — NAILS PRESTIGE")); vrai(t.includes("tarifs en vigueur au 03/12/2026"));
+  vrai(t.includes("- Acompte à la réservation : 20 %, 10 ₪ minimum")); vrai(t.includes("- Horaires : 09:00 – 18:00"));
+  vrai(t.includes("Semi-permanent (VSP)")); vrai(!/[\u202f\u00a0]/.test(t));
+});

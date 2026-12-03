@@ -1,5 +1,9 @@
 # Rebecca Services — Feuille de route jusqu'à la finalisation
 
+> **Mise à jour du 4 déc., 1 h 30 (PR #291, #292, en ligne et vérifiées)** — règles v44 publiées ; Pack Pro modifie sa vitrine ; conditions coursiers validées sans relecture ; **point 8 terminé** (parcours complet de la prospection, contrats). Aucune décision en attente.
+> **Suite Claude** : 9 bis. Notifications et compteurs · 10. Ordinateur, tablette, Android · 11. Parcours client et 17 sujets d'assistance · 12. Beauté, Epoxy, Digital · 13. Finances · 14. Tournées groupées · 15. Fin du projet · 16. Hébreu (en dernier).
+> **Rebecca (gestes)** : rouvrir Admin › Annuaire des professionnels (droits Pack Pro) · Équipe › Jérémy : cocher « Développement commercial » si pas encore fait · drainage « Enregistrer ce qui manque » · Coupe enfant 60 ₪.
+
 > **Mise à jour du 4 déc., 0 h 50 (PR #289, en ligne et vérifiée)** — fait : vitrine autonome Business, agenda réservé aux formules qui l'incluent, conditions coursiers (fréquence, frais, pas d'avance, incidents et retenues validées à la main, non-détournement, export), accès commercial de Jérémy (annuaire, supports en lecture, prospection avec doublons), règles v44 prêtes. Point 7 terminé.
 > **Rebecca (gestes, dans l'ordre)** : ① ouvrir Admin › Annuaire des professionnels puis Mes supports commerciaux ; ② publier les règles **v44** (page Tout copier) ; ③ Équipe › Jérémy : cocher « Développement commercial » ; ④ drainage « Enregistrer ce qui manque » ; ⑤ Coupe enfant 60 ₪ dans le catalogue Hair.
 > **Décisions restantes** : ① Pack Pro : édition autonome de la vitrine aussi (la grille dit Business seulement) ? ② faire valider juridiquement les conditions coursiers avant l'ouverture du recrutement.
@@ -104,7 +108,7 @@ Les décisions déjà validées ne sont pas reprises : elles sont dans `claude/r
 
 ### 11. Prospection
 - 🟡 Rubrique en ligne (Suivi, Inscrits gratuits, Statistiques, relances J+3 / J+10 hors Chabbat, simulateur, proposition PDF).
-- ⬜ Étapes supplémentaires, test du parcours complet, lien vers les contrats partenaires.
+- ✅ Étapes du parcours, prochaine action, contrat restaurant reconnu, bouton Contrat, testé de bout en bout (PR #292).
 
 ### 12. Club Partenaires
 - ⬜ Construire le Club **désactivé** (scénario C), paramètres réglables ; ⏸ chiffres définitifs à valider par toi.

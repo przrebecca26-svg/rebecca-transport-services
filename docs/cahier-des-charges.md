@@ -435,3 +435,12 @@ Décisions de Rebecca (texte du 3 déc., 17 h 48), mises en œuvre sans toucher 
 **Règles Firestore v44** : test émulateur 45/45 (et anciennes suites : Club 17/17, supports 51/51). À publier par Rebecca via la page « Règles Firestore v44 » (Tout copier).
 
 **État de mise en ligne** : PR #289 fusionnée (52b05a4) le 4 déc. vers 0 h 45 ; tests 1 643 / 1 643 ; compilation OK ; déployée (déploiement 6b11f231352a9f81130fcb89, prêt) ; code publié vérifié (Admin et pagesProBase contiennent les nouveautés ; accueil, annuaire, #/pro, admin sans erreur). Sauvegarde de l'ancien main : branche `sauvegarde-avant-pr-289`.
+
+### 12 septies. 4 déc. 2026, 1 h — décisions de Rebecca, point 8 (PR #291, #292)
+
+- **Règles v44 publiées par Rebecca** (vérifié : lecture publique de `pagesDroits` autorisée, zones privées toujours refusées).
+- **Pack Pro** : édition autonome de la vitrine comme Business (décision de Rebecca). Sections et options de la formule inchangées ; le module catalogue reste propre à Business. Les droits se mettent à jour quand Rebecca ouvre l'Annuaire des professionnels.
+- **Conditions coursiers** : validées par Rebecca **sans relecture juridique**. La mention « sous réserve de validation juridique » est retirée du site et des 2 documents coursiers (régénérés). La règle de Rebecca reste : aucune retenue automatique, chaque retenue validée à la main avec la case « conformité vérifiée ».
+- **Point 8, prospection — parcours complet** : sur chaque fiche prospect, les étapes jusqu'à la mise en ligne (pro : premier contact, proposition, rendez-vous facultatif, accord signé, dossier partenaire, fiche en ligne ; restaurant : premier contact, formules A/B, rendez-vous facultatif, contrat signé en ligne, contrat validé et espace créé), la **prochaine action**, le **contrat restaurant reconnu** automatiquement (même téléphone ou même nom) avec « Passer à Signé », et un bouton **📄 Contrat** (WhatsApp : contrat restaurant à signer en ligne, ou formules et conditions des pros). Jérémy voit le parcours et le bouton Contrat ; la conversion reste à Rebecca ; il ne lit pas les contrats.
+- **Tests** : 1 645 / 1 645 ; émulateur : parcours de Rebecca (restaurant avec contrat, pro) et de Jérémy en 390 px, aucune erreur, aucun débordement.
+- **Mise en ligne** : PR #291 (454cfb1) et #292 (c7aa758) fusionnées ; une seule publication Netlify (6b11f7ca9bd20a824b4c2cde, prête) ; code publié vérifié (fiche prospect, vitrine Pack Pro, PDF coursiers de la bonne taille).

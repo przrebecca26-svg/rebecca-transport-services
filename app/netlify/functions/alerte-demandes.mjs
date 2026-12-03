@@ -12,6 +12,7 @@ import { SUJET_ALERTE, demandesASignaler, documentRest, texteAlerte } from "../.
 import { messageTest } from "../../src/pricing/notifications.js";
 import { SOURCES_SITE, maintenantIsrael, messageMatin, messageSite, messageSoir, rappelsAvant, paiementsEnRetard, messageRetards, demandesSansReponse, nbEnAttente, volsASuivre, signalVol, messageVol, choisirVol, semainePassee, messageSemaine } from "../../src/pricing/planningNotif.js";
 import { adresseRecherche } from "../../src/pricing/vols.js";
+import { ligneMatinProspection, lireProspects } from "../../src/pricing/prospection.js";
 import { envoyerNotification } from "../outils/webPush.mjs";
 import { avecLocalisation, estDehors, lireStyles, styliser } from "../../src/pricing/sonsNotif.js";
 
@@ -194,6 +195,12 @@ export default async function alerteDemandes() {
         const attente = await requete(entetes, { from: [{ collectionId: "demandes" }], where: { fieldFilter: { field: { fieldPath: "statut" }, op: "EQUAL", value: { stringValue: "en attente" } } } });
         const n = nbEnAttente(attente || []);
         if (n) m.corps = `${m.corps}\n⏳ ${n} demande${n > 1 ? "s" : ""} en attente de ta réponse`;
+        // 3 déc. 2026 : relances et rendez-vous de la Prospection commerciale (le robot lit tout, n'écrit rien ici)
+        try {
+          const qs = await requete(entetes, { from: [{ collectionId: "prospects" }], limit: 500 });
+          const lp = ligneMatinProspection(lireProspects((qs || []).map((x) => ({ id: x.id, json: x.json }))), aujourdhui);
+          if (lp) m.corps = `${m.corps}\n${lp}`;
+        } catch { /* la prospection ne bloque jamais la notification du matin */ }
         messages.push(m);
         await noter(entetes, { matinFait: aujourdhui });
       }

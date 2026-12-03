@@ -276,3 +276,15 @@ export function filtrerProspects(prospects, { statut = "", source = "", texte = 
     .filter((p) => !q || sansAccent([p.nom, p.contact, p.telephone, p.ville, p.metier].join(" ")).includes(q))
     .sort((a, b) => (b.majLeMs || 0) - (a.majLeMs || 0));
 }
+
+/* ---------- Notification du matin (robot, 7h) ---------- */
+// Une ou deux lignes ajoutées à « Ta journée » : relances à faire et rendez-vous de prospection du jour. "" si rien.
+export function ligneMatinProspection(prospects, aujourdhui, t) {
+  const r = relancesAFaire(prospects, aujourdhui, t);
+  const retard = r.filter((x) => x.r.enRetard).length;
+  const rdv = rdvAVenir(prospects, aujourdhui).filter((p) => p.rdv.date === aujourdhui);
+  const l = [];
+  if (r.length) l.push(`🎯 ${r.length} relance${r.length > 1 ? "s" : ""} de prospection à faire${retard ? ` (dont ${retard} en retard)` : ""}`);
+  for (const p of rdv.slice(0, 3)) l.push(`🎯 ${p.rdv.heure || "Aujourd'hui"} : rendez-vous avec ${p.nom || p.contact}`);
+  return l.join("\n");
+}

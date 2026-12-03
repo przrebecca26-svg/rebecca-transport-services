@@ -19,6 +19,7 @@ import { Fragment, useEffect, useMemo, useState } from "react";
 import { addDoc, arrayRemove, arrayUnion, collection, deleteDoc, doc, onSnapshot, orderBy, query, serverTimestamp, setDoc, updateDoc, where, writeBatch } from "firebase/firestore";
 import { trajetACalculer } from "./services.js";
 import { db } from "./firebase.js";
+import { STATUTS_CLOS, lireProspects } from "./pricing/prospection.js";
 import { refDemandes, trierDemandes } from "./accesDemandes.js";
 import { retourAutreJour } from "./pricing/enchainement.js";
 import { appliquerCreneaux, appliquerFermetures, CRENEAUX_PAR_DEFAUT, creneauValide, lireCreneaux } from "./fermetures.js";
@@ -1431,7 +1432,7 @@ const enMinutes = (h) => {
 // Une journee : fermetures (Chabbat, fetes...), puis UN SEUL FIL dans l'ordre des heures :
 // ma tournee (etapes reelles), mes courses et rendez-vous, les missions confiees.
 // fil = etapes de ma tournee (vide si pas de tournee) ; tourneeOk = la tournee remplace les « Creneau deja reserve »
-function JourListe({ jour, creneaux, evenements, aujourdhui, titre, missions = [], pourTous = false, fil = [], tourneeOk = false, calcul = false, journee = null, valide = null, equipier = false, domicile = null }) {
+function JourListe({ jour, creneaux, evenements, aujourdhui, titre, missions = [], prospects = [], pourTous = false, fil = [], tourneeOk = false, calcul = false, journee = null, valide = null, equipier = false, domicile = null }) {
   const rep = useRepertoire();
   // 22 nov. 2026 : commandes du meme restaurant pretes a 10 min pres = une seule tournee (une arrivee, une recuperation)
   const { tournees, seules } = tourneesResto(evenements);
@@ -1445,6 +1446,8 @@ function JourListe({ jour, creneaux, evenements, aujourdhui, titre, missions = [
     ...seules.map((d) => ({ min: enMinutes(d.heure), cle: "d" + d.id + (d.estRetour ? "-r" : ""), rendu: <Evenement d={d} aujourdhui={aujourdhui} admin={pourTous} journee={journee} avecMoi={avecMoi(d)} /> })),
     ...tournees.map((t) => ({ min: enMinutes(t[0].heure), cle: "tr" + t[0].id, rendu: <TourneeResto tournee={t} domicile={domicile} aujourdhui={aujourdhui} seule={(d) => <Evenement d={d} aujourdhui={aujourdhui} admin={pourTous} journee={journee} />} /> })),
     ...missions.map((m) => ({ min: enMinutes(m.debut), cle: "m" + m.id, rendu: <Mission m={m} pourTous={pourTous} journee={journee} /> })),
+    // 3 déc. 2026 : rendez-vous de la Prospection commerciale (Rebecca seule)
+    ...prospects.map((q) => ({ min: q.rdv.heure ? enMinutes(q.rdv.heure) : 0, cle: "q" + q.id, rendu: <p className="tb-note ag-prospect">🎯 {q.rdv.heure || "Dans la journée"} · Rendez-vous de prospection : <b>{q.nom || q.contact}</b>{q.rdv.lieu ? ` · ${q.rdv.lieu}` : ""}{q.telephone ? <> · <a className="lien" href={lienWhatsApp(q.telephone, "")} target="_blank" rel="noopener noreferrer">WhatsApp</a></> : null}</p> })),
   ].sort((a, b) => a.min - b.min);
   // 19 nov. 2026 : ce qui occupe deja la journee (en minutes), pour « trouve-moi un créneau » dans la dictée
   const occupe = [
@@ -1557,6 +1560,19 @@ export default function Agenda() {
   const [vue, setVue] = useState("jour");
   const [ref, setRef] = useState(aujourdhui);
   const [fermetures, setFermetures] = useState([]); // fermetures enregistrees par Rebecca
+  // 3 déc. 2026 : rendez-vous de la Prospection commerciale, lus seulement par Rebecca (règles v43)
+  const [rdvProspects, setRdvProspects] = useState({});
+  useEffect(() => {
+    if (moi !== ADMIN_ID) return undefined;
+    return onSnapshot(collection(db, "prospects"), (snap) => {
+      const parJour = {};
+      for (const q of lireProspects(snap.docs.map((x) => ({ id: x.id, json: x.data().json })))) {
+        if (!q.rdv.date || STATUTS_CLOS.includes(q.statut)) continue;
+        (parJour[q.rdv.date] = parJour[q.rdv.date] || []).push(q);
+      }
+      setRdvProspects(parJour);
+    }, () => setRdvProspects({}));
+  }, [moi]);
   const [creneaux, setCreneaux] = useState(CRENEAUX_PAR_DEFAUT); // creneaux fixes (actifs ou libres)
   // Missions confiees (ramassage scolaire) : Rebecca voit toutes, un coequipier seulement les siennes
   const [missions, setMissions] = useState([]);
@@ -1708,9 +1724,9 @@ export default function Agenda() {
       {vue === "jour" && tourneeOk && ref === aujourdhui && voirMaTournee && <MaPositionBloc jour={ref} fil={filTrafic} domicile={maJournee.domicile} journee={maJournee} courses={parDate[ref] || []} />}
       {vue === "jour" && tourneeOk && ref === aujourdhui && voirMaTournee && <TraficDuMatin jour={ref} fil={filTrafic} domicile={maJournee.domicile} ici={dehorsIci} aLaMaison={ouAujourdhui === "maison"} />}
       {vue === "jour" && voirMaTournee && <AgendaIphone jour={ref} />}
-      {vue === "jour" && <JourListe domicile={maJournee.domicile} equipier={moi !== ADMIN_ID} fil={voirMaTournee ? maJournee.fil(ref) : []} journee={voirMaTournee && tourneeOk && ref >= aujourdhui ? maJournee : null} valide={voirMaTournee && tourneeOk && ref <= aujourdhui && ref >= ajouterJours(aujourdhui, -1) ? maJournee : null} tourneeOk={tourneeOk} calcul={calcul} jour={ref} creneaux={creneauxParJour[ref] || []} evenements={parDate[ref] || []} missions={missionsParDate[ref] || []} pourTous={moi === ADMIN_ID} aujourdhui={aujourdhui} />}
+      {vue === "jour" && <JourListe domicile={maJournee.domicile} equipier={moi !== ADMIN_ID} fil={voirMaTournee ? maJournee.fil(ref) : []} journee={voirMaTournee && tourneeOk && ref >= aujourdhui ? maJournee : null} valide={voirMaTournee && tourneeOk && ref <= aujourdhui && ref >= ajouterJours(aujourdhui, -1) ? maJournee : null} tourneeOk={tourneeOk} calcul={calcul} jour={ref} creneaux={creneauxParJour[ref] || []} evenements={parDate[ref] || []} missions={missionsParDate[ref] || []} prospects={voirMaTournee ? rdvProspects[ref] || [] : []} pourTous={moi === ADMIN_ID} aujourdhui={aujourdhui} />}
 
-      {vue === "semaine" && jours.map((j) => <JourListe key={j} titre domicile={maJournee.domicile} equipier={moi !== ADMIN_ID} fil={voirMaTournee ? maJournee.fil(j) : []} journee={voirMaTournee && tourneeOk && j >= aujourdhui ? maJournee : null} tourneeOk={tourneeOk} calcul={calcul} jour={j} creneaux={creneauxParJour[j] || []} evenements={parDate[j] || []} missions={missionsParDate[j] || []} pourTous={moi === ADMIN_ID} aujourdhui={aujourdhui} />)}
+      {vue === "semaine" && jours.map((j) => <JourListe key={j} titre domicile={maJournee.domicile} equipier={moi !== ADMIN_ID} fil={voirMaTournee ? maJournee.fil(j) : []} journee={voirMaTournee && tourneeOk && j >= aujourdhui ? maJournee : null} tourneeOk={tourneeOk} calcul={calcul} jour={j} creneaux={creneauxParJour[j] || []} evenements={parDate[j] || []} missions={missionsParDate[j] || []} prospects={voirMaTournee ? rdvProspects[j] || [] : []} pourTous={moi === ADMIN_ID} aujourdhui={aujourdhui} />)}
 
       {vue === "mois" && (
         <>

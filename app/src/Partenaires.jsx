@@ -320,7 +320,7 @@ function Coursiers({ candidatures, setInfo }) {
           {FREQUENCES_VERSEMENT.map((f) => <option key={f.v} value={f.v}>{f.l}</option>)}
         </select>
       </label>
-      <p className="tb-note">Frais des courses (carburant, parking, péages, entretien, assurance) : à la charge du coursier. Aucune avance d'argent. Conditions sous réserve de validation juridique avant application.</p>
+      <p className="tb-note">Frais des courses (carburant, parking, péages, entretien, assurance) : à la charge du coursier. Aucune avance d'argent.</p>
       <IncidentsCoursiers coursiers={coursiers} setInfo={setInfo} />
       <p className="tb-note">Pour confier une course : ouvre une livraison ou des courses acceptée dans « Demandes », bloc « 🛵 Coursier partenaire ».</p>
     </div>

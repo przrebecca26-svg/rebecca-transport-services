@@ -505,7 +505,7 @@ export function validerRetenue(i, montant, aujourdhui) {
   return { erreur: "", incident: suite, reglement: { coursier: x.coursier, date: aujourdhui, sens: "retenue", montant: m, motif: `Incident du ${x.date.split("-").reverse().join("/")} : ${(TYPES_INCIDENT.find((t) => t.v === x.type) || {}).l}`.slice(0, 200), incident: x.id } };
 }
 
-// Clause de protection de la clientèle (texte du contrat ; sous réserve de validation juridique)
+// Clause de protection de la clientèle (texte du contrat)
 export const CLAUSE_NON_DETOURNEMENT = "Le coursier partenaire s'interdit de démarcher directement les clients qui lui sont confiés par Rebecca Services, de détourner des commandes et de proposer à ces clients de passer par lui pour contourner Rebecca Services. Un manquement établi peut entraîner la suspension ou la désactivation de son compte.";
 
 // Relevé exportable (tableur, séparateur « ; » pour Excel / Numbers en français)

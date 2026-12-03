@@ -159,7 +159,7 @@ def fonctionnement():
 <h2 style="margin-top:8mm">Les règles de la collaboration</h2>
 <ul>{''.join(f'<li>{e(x)}</li>' for x in regles)}</ul>
 <div class="carte" style="margin-top:6mm"><h2>Votre espace coursier</h2><ul><li>Les missions proposées et acceptées, avec adresses et horaires.</li><li>Les preuves de livraison en photo.</li><li>Votre relevé : courses, commissions, pourboires, espèces gardées, retenues éventuelles, solde de la période.</li></ul></div>
-<p class="note">Le règlement complet est présenté et accepté au moment de la candidature, avant tout accord. Conditions applicables sous réserve de validation juridique.</p>
+<p class="note">Le règlement complet est présenté et accepté au moment de la candidature, avant tout accord.</p>
 {pied()}</section>"""
 
 def inscription():

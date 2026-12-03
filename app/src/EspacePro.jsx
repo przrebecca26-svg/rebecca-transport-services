@@ -254,7 +254,7 @@ export default function EspacePro({ compte, deconnecter }) {
   const agenda = useAgendaPro(proId);
   const rdvs = useRdvPro(proId);
   // 3 déc. 2026 (Rebecca) : l'agenda est payant (Pack Pro, ou Business avec le module agenda) ; la gestion de la vitrine
-  // est comprise dans Business. Droits recopiés par Rebecca dans le compte ; sans droits enregistrés, rien de payant.
+  // est comprise dans Business et Pack Pro (4 déc.). Droits recopiés par Rebecca dans le compte ; sans droits enregistrés, rien de payant.
   const droits = compte.droits || {};
   const [vue, setVue] = useState(droits.agenda ? "agenda" : droits.edition ? "vitrine" : "club");
   const [jour, setJour] = useState(aujourdhuiIsrael);

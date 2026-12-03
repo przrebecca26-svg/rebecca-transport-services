@@ -1,4 +1,8 @@
 rules_version = '2';
+// Regles Rebecca Services v43 (3 decembre 2026) = v42 + :
+//   - prosStats : compteur « rdv » (demandes de rendez-vous) et « partages » (partage de fiche), +1 seulement ;
+//   - prospects/{id}, propositionsCommerciales/{id}, supportsCommerciaux/{id} : Rebecca seule (lecture et ecriture).
+//   Rien d'autre ne change.
 // Regles Rebecca Services v42 (27 novembre 2026, generateur de pages professionnelles, lot 1) = v41 INCHANGEE +
 //   5 nouvelles collections ajoutees a la fin (rien d'autre ne change) :
 //   - pagesProAdmin, pagesProVersions : pages en preparation, tarifs des clients, anciennes versions -> Rebecca seule ;
@@ -1553,13 +1557,17 @@ service cloud.firestore {
     // Compteurs d'une fiche (visites, clics WhatsApp) : +1 seulement, et seulement quand l'annuaire est ouvert
     match /prosStats/{id} {
       allow read, delete: if estAdmin();
-      allow create: if pagePros() && request.resource.data.keys().hasOnly(["visites", "whatsapp"])
+      allow create: if pagePros() && request.resource.data.keys().hasOnly(["visites", "whatsapp", "rdv", "partages"])
         && request.resource.data.get("visites", 0) in [0, 1]
-        && request.resource.data.get("whatsapp", 0) in [0, 1];
-      allow update: if pagePros() && request.resource.data.keys().hasOnly(["visites", "whatsapp"])
+        && request.resource.data.get("whatsapp", 0) in [0, 1]
+        && request.resource.data.get("rdv", 0) in [0, 1]
+        && request.resource.data.get("partages", 0) in [0, 1];
+      allow update: if pagePros() && request.resource.data.keys().hasOnly(["visites", "whatsapp", "rdv", "partages"])
         && request.resource.data.diff(resource.data).affectedKeys().size() == 1
         && request.resource.data.get("visites", 0) - resource.data.get("visites", 0) in [0, 1]
-        && request.resource.data.get("whatsapp", 0) - resource.data.get("whatsapp", 0) in [0, 1];
+        && request.resource.data.get("whatsapp", 0) - resource.data.get("whatsapp", 0) in [0, 1]
+        && request.resource.data.get("rdv", 0) - resource.data.get("rdv", 0) in [0, 1]
+        && request.resource.data.get("partages", 0) - resource.data.get("partages", 0) in [0, 1];
     }
     // Invitation a l'espace pro : creee par Rebecca, liee a l'e-mail du pro (lue seulement par CE compte)
     match /prosInvitations/{code} {
@@ -1667,6 +1675,21 @@ service cloud.firestore {
         && request.resource.data.keys().hasOnly(["donnees", "pageId", "octets", "majLe"])
         && request.resource.data.donnees is string && request.resource.data.donnees.size() <= 900000
         && request.resource.data.donnees.matches("data:image/(jpeg|png|webp);base64,.*");
+    }
+
+    // v43 : Prospection commerciale (inscrits gratuits, prospects, relances). Rebecca seule.
+    match /prospects/{id} {
+      allow read, write: if estAdmin();
+    }
+
+    // v43 : Simulateur commercial (propositions chiffrees). Rebecca seule.
+    match /propositionsCommerciales/{id} {
+      allow read, write: if estAdmin();
+    }
+
+    // v43 : Mes supports commerciaux (PDF, JPG, grilles, versions). Confidentiel : Rebecca seule, jamais public.
+    match /supportsCommerciaux/{id} {
+      allow read, write: if estAdmin();
     }
 
     // Tout le reste : Rebecca peut lire, mais rien d'autre n'est ecrit sans regle precise

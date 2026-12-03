@@ -19,14 +19,14 @@ const LOGOS_RS = { nails: "/brand/logo-nails-prestige.png", hair: "/brand/logo-p
 const idDansLien = (h) => (/^#\/pros\/([A-Za-z0-9_-]{2,30})$/.exec(h || "") || [])[1] || "";
 
 // 25 nov. 2026, 20h23 (Rebecca) : pas de blocage Chabbat pour les pros (seul l'agenda de Rebecca Services est fermé)
-function Contact({ fiche, onClic, t }) {
+function Contact({ fiche, onClic, onRdv, t }) {
   const c = lienContactPro(fiche, null, { texte: t.msgContact(fiche.nomCommercial) });
   const r = lienContactPro(fiche, null, { rdv: true, texte: t.msgRdv(fiche.nomCommercial) });
   if (!c.lien) return <p className="tb-note" role="status">{t.pasDeNumero}</p>;
   return (
     <div className="fp-actions">
       <a className="fp-bouton fp-bouton-plein" href={c.lien} target="_blank" rel="noopener noreferrer" onClick={onClic}>{t.contacter}</a>
-      <a className="fp-bouton fp-bouton-contour" href={r.lien} target="_blank" rel="noopener noreferrer" onClick={onClic}>{t.demanderRdv}</a>
+      <a className="fp-bouton fp-bouton-contour" href={r.lien} target="_blank" rel="noopener noreferrer" onClick={onRdv}>{t.demanderRdv}</a>
     </div>
   );
 }
@@ -102,11 +102,13 @@ function ReserverPro({ f, apercu, t, langue }) {
 }
 
 // Partage de la fiche : lien direct vers la fiche, par WhatsApp ou le partage natif du téléphone
-function PartagerFiche({ f, t }) {
+// 3 déc. 2026 (v43) : un partage est compté quand il a vraiment lieu (pas si la cliente annule la fenêtre du téléphone)
+function PartagerFiche({ f, t, onPartage }) {
   const lien = `${window.location.origin}${window.location.pathname}#/pros/${f.id}`;
   const texte = t.partageTexte(f.nomCommercial);
   const partager = async () => {
-    if (navigator.share) { try { await navigator.share({ title: f.nomCommercial, text: texte, url: lien }); return; } catch (e) { return; } }
+    if (navigator.share) { try { await navigator.share({ title: f.nomCommercial, text: texte, url: lien }); if (onPartage) onPartage(); return; } catch (e) { return; } }
+    if (onPartage) onPartage();
     window.open(`https://wa.me/?text=${encodeURIComponent(`${texte}\n${lien}`)}`, "_blank", "noopener,noreferrer");
   };
   return <div className="fp-actions"><button type="button" className="fp-bouton fp-bouton-contour" onClick={partager}>{t.partager}</button></div>;
@@ -165,8 +167,8 @@ function Fiche({ f, categories, ouverte, onOuvrir, apercu, t, langue }) {
             </p>
           )}
           {f.activiteRS && <p><a className="pp-bouton" href={prestationDeFiche(f) ? `#/rs/${prestationDeFiche(f)}` : "https://rebeccaservices.com"}>{prestationDeFiche(f) ? "Voir les prestations, les tarifs et réserver" : t.voirSiteRS}</a></p>}
-          <Contact fiche={f} t={t} onClic={() => !apercu && compterPro(f.id, "whatsapp")} />
-          <PartagerFiche f={f} t={t} />
+          <Contact fiche={f} t={t} onClic={() => !apercu && compterPro(f.id, "whatsapp")} onRdv={() => !apercu && compterPro(f.id, "rdv")} />
+          <PartagerFiche f={f} t={t} onPartage={() => !apercu && compterPro(f.id, "partages")} />
           <ReserverPro f={f} apercu={apercu} t={t} langue={langue} />
           <p className="tb-note" style={{ marginTop: 8 }}>
             {f.activiteRS ? <><b>{t.activiteRS}.</b> {t.activiteRSTexte}</> : <><b>{t.independant}</b> {t.independantTexte}</>}

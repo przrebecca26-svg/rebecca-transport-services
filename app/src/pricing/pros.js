@@ -320,7 +320,7 @@ export function tableauReseau({ dossiers: tous = [], categories = [], demandes =
     const livEncaisse = livs.reduce((s, x) => s + encaisseDe(x.id, mouvements), 0);
     const digital = d.projetDigital ? recuProjet(d.projetDigital) : 0;
     const st = stats[d.id] || {};
-    return { id: d.id, nom: d.nomCommercial, statut: d.statut, formule: d.formule, abonnement: ab, abonnementPeriode: Math.round(abPeriode * 100) / 100, livraisons: livs.length, livraisonsEncaisse: Math.round(livEncaisse * 100) / 100, digital, visites: Number(st.visites) || 0, clics: Number(st.whatsapp) || 0, total: Math.round((abPeriode + livEncaisse + digital) * 100) / 100 };
+    return { id: d.id, nom: d.nomCommercial, statut: d.statut, formule: d.formule, abonnement: ab, abonnementPeriode: Math.round(abPeriode * 100) / 100, livraisons: livs.length, livraisonsEncaisse: Math.round(livEncaisse * 100) / 100, digital, visites: Number(st.visites) || 0, clics: Number(st.whatsapp) || 0, rdv: Number(st.rdv) || 0, partages: Number(st.partages) || 0, total: Math.round((abPeriode + livEncaisse + digital) * 100) / 100 };
   });
   const somme = (k) => Math.round(lignes.reduce((s, l) => s + (Number(l[k]) || 0), 0) * 100) / 100;
   return {

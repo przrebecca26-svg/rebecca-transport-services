@@ -1,5 +1,5 @@
 import { Fragment, useEffect, useMemo, useState } from "react";
-import { categoriesVisibles, libelleFormule, lienContactPro, nomCategorie, rechercherPros, villesDesFiches } from "../pricing/pros.js";
+import { categoriesVisibles, libelleFormule, lienContactPro, lieuFiche, nomCategorie, rechercherPros, villesDesFiches } from "../pricing/pros.js";
 import { fermetureEnCours } from "../pricing/assistance.js";
 import { compterPro, demanderRdvPro, useAgendaPro, useAnnuairePros, useCategoriesPros, useCellulesPro, useImagesPro } from "../prosBase.js";
 import { useHebreuPros } from "../prosBase.js";
@@ -137,7 +137,7 @@ function Fiche({ f, categories, ouverte, onOuvrir, apercu, t, langue }) {
   return (
     <article className={"pp-bloc" + (f.activiteRS ? " pp-fiche-rs" : "")} style={{ padding: 12 }}>
       <button type="button" onClick={onOuvrir} style={{ all: "unset", cursor: "pointer", display: "flex", gap: 12, alignItems: "center", width: "100%" }} aria-expanded={ouverte}>
-        {(f.activiteRS && LOGOS_RS[prestationDeFiche(f)]) || img.logo ? <img src={(f.activiteRS && LOGOS_RS[prestationDeFiche(f)]) || img.logo} alt="" style={{ width: 64, height: 64, objectFit: "cover", borderRadius: f.activiteRS ? "50%" : 12 }} /> : <span style={{ fontSize: 40 }}>{(categories.find((c) => c.id === f.categorie) || {}).icone || "✨"}</span>}
+        {(f.activiteRS && LOGOS_RS[prestationDeFiche(f)]) || img.logo ? <img src={(f.activiteRS && LOGOS_RS[prestationDeFiche(f)]) || img.logo} alt="" style={{ width: 64, height: 64, objectFit: "cover", borderRadius: f.activiteRS ? "50%" : 12 }} /> : <span className="fp-logo-vide" aria-hidden="true">{String(f.nomCommercial || "?").trim().charAt(0).toUpperCase()}</span>}
         <span style={{ flex: 1 }}>
           <strong style={{ fontSize: "1.1em" }}><bdi>{f.nomCommercial}</bdi></strong>
           {f.verifie && <span title={t.verifieTitre} style={{ marginInlineStart: 6 }}>{t.verifie}</span>}
@@ -145,7 +145,9 @@ function Fiche({ f, categories, ouverte, onOuvrir, apercu, t, langue }) {
           <br />
           <small>{[nomMetier(categories.find((c) => c.id === f.categorie), langue) || nomCategorie(categories, f.categorie), f.metier].filter(Boolean).map((x, i) => <Fragment key={i}>{i > 0 && " · "}<bdi>{x}</bdi></Fragment>)}</small>
           <br />
-          <small>📍 <bdi>{Array.isArray(f.villes) ? f.villes.join(", ") : f.villes}</bdi>{f.zone ? <> · <bdi>{f.zone}</bdi></> : ""}</small>
+          <small>📍 <bdi>{lieuFiche(f.villes, f.zone)}</bdi></small>
+          <br />
+          <small className="fp-voir" aria-hidden="true">{ouverte ? "Refermer ⌃" : "Voir la fiche ›"}</small>
         </span>
       </button>
       {ouverte && (

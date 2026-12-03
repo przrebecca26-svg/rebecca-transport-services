@@ -76,7 +76,7 @@ test("Business + Catalogue ouvre « Commander »", () => { vrai(sectionsPermises
 import { fichePublique as fp, lireCategories } from "../src/pricing/pros.js";
 section("Annuaire complet : Mode et boutiques");
 const catsA = lireCategories(JSON.stringify([{ id: "beaute", nom: "Beauté" }, { id: "autres", nom: "Autres métiers" }]));
-test("la catégorie Mode et boutiques est ajoutée avant Autres", () => egal(catsA.map((c) => c.id), ["beaute", "mode", "coursiers", "autres"]));
+test("la catégorie Mode et boutiques est ajoutée avant Autres", () => egal(catsA.map((c) => c.id), ["beaute", "mode", "coursiers", "digital", "creations", "autres"]));
 test("Mode & Tendances 26 rangée dans Autres → Mode et boutiques", () => egal(fp({ id: "m", nomCommercial: "Mode & Tendances 26", metier: "Boutique de vêtements", statut: "accepte", actif: true, categorie: "autres" }, catsA, "2026-12-03").categorie, "mode"));
 test("Boutique Epoxy (activité RS) ne bouge pas", () => egal(fp({ id: "e", nomCommercial: "Boutique Epoxy", metier: "Créations en résine", statut: "accepte", actif: true, categorie: "autres", activiteRS: true }, catsA, "2026-12-03").categorie, "autres"));
 
@@ -105,4 +105,4 @@ section("Catégorie Coursiers « Prochainement » (3 déc.)");
 const ancienAccueil = JSON.stringify({ categories: [{ id: "beaute", nom: "Beauté" }, { id: "autres", nom: "Autres services" }] });
 test("accueil enregistré plus ancien : Coursiers ajoutée avant Autres", () => egal(lireAccueil(ancienAccueil).categories.map((c) => c.id).join(","), "beaute,coursiers,autres"));
 test("Coursiers affichée même vide, marquée Prochainement", () => { const c = lireAccueil(ancienAccueil).categories.find((x) => x.id === "coursiers"); vrai(c.prochainement && c.masquerSiVide === false && c.icone === "camion"); });
-test("annuaire : Coursiers garantie avant Autres", () => egal(lireCategories(JSON.stringify([{ id: "beaute", nom: "B" }, { id: "autres", nom: "A" }])).map((x) => x.id).join(","), "beaute,mode,coursiers,autres"));
+test("annuaire : Coursiers garantie avant Autres", () => egal(lireCategories(JSON.stringify([{ id: "beaute", nom: "B" }, { id: "autres", nom: "A" }])).map((x) => x.id).join(","), "beaute,mode,coursiers,digital,creations,autres"));

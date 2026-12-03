@@ -31,7 +31,7 @@ export const TEXTES = {
   fr: {
     accueil: "← Accueil",
     titre: "✨ Professionnels partenaires",
-    intro: "Des professionnels indépendants recommandés en Israël : beauté, ménage, travaux, traiteurs, événements… Contactez-les directement.",
+    intro: "Des professionnels indépendants référencés en Israël : beauté, ménage, travaux, traiteurs, événements… Contactez-les directement.",
     metier: "Métier",
     tousMetiers: "Tous les métiers",
     ville: "Ville",

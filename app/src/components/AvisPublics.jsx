@@ -19,7 +19,8 @@ export default function AvisPublics() {
   const moyenne = Math.round((liste.reduce((s, a) => s + a.etoiles, 0) / liste.length) * 10) / 10;
   return (
     <section className="bloc avis-publics" aria-label="Avis des clientes">
-      <h2>Ils m'ont fait confiance ⭐ {String(moyenne).replace(".", ",")}/5</h2>
+      {/* 3 déc. 2026 (Rebecca) : la note avec le nombre réel d'avis, et le lien pour que les vraies clientes laissent le leur */}
+      <h2>Ils m'ont fait confiance ⭐ {String(moyenne).replace(".", ",")}/5 <small style={{ fontWeight: 400, fontSize: "0.7em" }}>· {liste.length} avis</small></h2>
       <div className="avis-liste">
         {liste.slice(0, 12).map((a) => (
           <figure key={a.id} className="avis-carte">
@@ -29,6 +30,7 @@ export default function AvisPublics() {
           </figure>
         ))}
       </div>
+      <p style={{ marginTop: 10 }}><a className="bouton-secondaire" href="#/avis">⭐ Vous êtes cliente ? Laisser un avis</a></p>
     </section>
   );
 }

@@ -835,7 +835,8 @@ export default function App() {
         )}
       </main>
       <footer>
-        <small>{NOM} · Aucun service pendant Chabbat et les fêtes</small>
+        {/* 3 déc. 2026 : la fermeture concerne Rebecca Services ; les partenaires indépendants restent joignables (décision du 25 nov.) */}
+        <small>{NOM} · Prestations Rebecca Services fermées pendant Chabbat et les fêtes. Les partenaires indépendants restent joignables selon leurs propres horaires.</small>
         <br />
         <a className="lien" href="#/assistance" style={{ display: "inline-block", textDecoration: "none" }}>💬 Assistance</a>
         <br />

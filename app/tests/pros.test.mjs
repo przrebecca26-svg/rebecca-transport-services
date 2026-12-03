@@ -11,7 +11,7 @@ const base = () => P.normaliserDossier({ id: "p1", nomCommercial: "Ongles de Lou
 test("catégories : garde d'enfants cachée par défaut, lecture tolérante", () => {
   vrai(!P.categoriesVisibles(CATS).some((c) => c.id === "garde"));
   egal(P.lireCategories("pas du json").length, CATS.length);
-  egal(P.lireCategories(JSON.stringify([{ id: "x1", nom: "Test" }, { id: "x1", nom: "doublon" }, { id: "MAUVAIS ID" }])).map((c) => c.id), ["x1", "mode", "coursiers"]); // 3 déc. 2026 : « Mode et boutiques » et « Coursiers » toujours présentes
+  egal(P.lireCategories(JSON.stringify([{ id: "x1", nom: "Test" }, { id: "x1", nom: "doublon" }, { id: "MAUVAIS ID" }])).map((c) => c.id), ["x1", "mode", "coursiers", "digital", "creations"]); // 3 déc. 2026 : « Mode et boutiques » et « Coursiers » toujours présentes
 });
 
 test("statuts : pas de saut interdit, motif obligatoire pour refuser ou suspendre, journal", () => {
@@ -130,4 +130,22 @@ test("règles du dépôt = v43 : prosStats accepte rdv et partages, blocs admin 
   const r = readFileSync(new URL("../../firestore.rules", import.meta.url), "utf8");
   vrai(r.includes('hasOnly(["visites", "whatsapp", "rdv", "partages"])'));
   ["prospects", "propositionsCommerciales", "supportsCommerciaux"].forEach((c) => vrai(r.includes(`match /${c}/{id}`)));
+});
+
+// 3 déc. 2026 (retour iPhone de Rebecca) : annuaire
+section("Annuaire : corrections du 3 déc.");
+test("localisation sans répétition « Netanya · Netanya »", () => {
+  egal(P.lieuFiche("Netanya", "Netanya  – sur rendez-vous"), "Netanya  – sur rendez-vous");
+  egal(P.lieuFiche("Netanya", ""), "Netanya");
+  egal(P.lieuFiche("Netanya", "Toute Israël – livraison possible"), "Netanya · Toute Israël – livraison possible");
+  egal(P.lieuFiche(["Netanya", "Hadera"], ""), "Netanya, Hadera");
+});
+test("Boutique Epoxy et Digital & Applications rangées dans leur vraie catégorie (publication existante comprise)", () => {
+  const l = P.lireAnnuaire(JSON.stringify([{ id: "a", nomCommercial: "Boutique Epoxy", categorie: "autres", activiteRS: true }, { id: "b", nomCommercial: "Digital & Applications", categorie: "autres", activiteRS: true }]));
+  egal(l.map((f) => f.categorie).join(), "creations,digital");
+  vrai(P.lireCategories(null).some((c) => c.id === "digital") && P.lireCategories(null).some((c) => c.id === "creations"));
+});
+test("textes : « professionnels référencés », plus « recommandés »", () => {
+  const t = readFileSync(new URL("../src/pricing/prosTextes.js", import.meta.url), "utf8");
+  vrai(t.includes("indépendants référencés")); vrai(!t.includes("indépendants recommandés"));
 });

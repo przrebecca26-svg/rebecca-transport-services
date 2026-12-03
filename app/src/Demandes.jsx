@@ -1,4 +1,6 @@
 import RentabiliteDetail from "./components/RentabiliteDetail.jsx";
+import EtudePrix from "./components/EtudePrix.jsx";
+import "./devis-rapide.css";
 import { useEffect, useMemo, useState } from "react";
 import { texteDuree } from "./pricing/circulation.js";
 import InfoVol from "./components/InfoVol.jsx";
@@ -617,6 +619,8 @@ function Detail({ d, toutes, marge, aller, onFermer }) {
       <div className="tb-bloc">
         <h3>Prix</h3>
         <p>{resto ? "Prix du contrat du restaurant" : d.source === "manuel" ? "Prix convenu" : `Estimation du site : ${typeof d.prixEstime === "number" ? d.prixEstime + " ₪" : d.surDevis ? "sur devis" : "aucune"}`}{typeof d.prixFinal === "number" && <> · <strong>{d.source === "manuel" ? "" : "Prix retenu : "}{d.prixFinal} ₪</strong></>}</p>
+        {d.details && d.details.estimationIndicative && <p className="tb-note">Estimation indicative montrée à la cliente : {String(d.details.estimationIndicative).replace("-", " à ")} ₪{d.details.formuleLD ? ` (formule ${d.details.formuleLD === "economique" ? "Économique groupée" : "dédiée"})` : ""}. Enregistre ton prix ci-dessous : c'est le devis définitif.</p>}
+        {d.service === "livraison" && typeof d.kmEstime === "number" && d.kmEstime > 50 && <EtudePrix service="livraison" trajet={{ km: d.kmEstime, minutes: d.minutesEstimees }} prixCalcule={typeof d.prixEstime === "number" ? d.prixEstime : null} prixManuel={prix} onPrixManuel={setPrix} longueDistance={!!(d.details && d.details.estimationIndicative)} />}
         {d.pourboire > 0 && <p className="tb-note">Pourboire{d.statut === "terminee" ? "" : " prévu"} : {d.pourboire} ₪ (à part, hors chiffre d'affaires)</p>}
         <div className="tb-prix">
           <input inputMode="decimal" value={prix} onChange={(e) => setPrix(e.target.value)} placeholder="Prix en ₪" aria-label="Prix en shekels" />

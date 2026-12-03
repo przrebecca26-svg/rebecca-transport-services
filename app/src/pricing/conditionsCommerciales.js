@@ -3,6 +3,8 @@
 // viennent du site (TARIFS, réglages admin, catalogue). Ce qui attend encore sa validation est signalé comme tel.
 // Une section = { titre, lignes: [{ libelle, valeur }], notes: [] }
 
+import { estimationEilat } from "./etudePrix.js";
+
 const s = (titre, lignes = [], notes = []) => ({ titre, lignes, notes });
 const l = (libelle, valeur) => ({ libelle, valeur });
 
@@ -66,6 +68,12 @@ export const CONDITIONS_ACTIVITE = {
 };
 
 // Coursier, livraison, transport : explications à donner devant un client (montants passés par le site)
+// Eilat : estimation calculée avec les réglages actuels (repère Netanya → Eilat, 360 km, 4 h)
+function eilatTexte(t) {
+  const e = estimationEilat({ km: 360, minutes: 240 }, t || undefined);
+  const f = (x) => String(x).replace(/\B(?=(\d{3})+(?!\d))/g, " ");
+  return e ? `dédiée ≈ ${f(e.dediee.prix)} à ${f(e.dediee.prixMax)} ₪ · Économique ≈ ${e.economique.parEnvoi} à ${e.economique.parEnvoiMax} ₪ par envoi` : "sur estimation";
+}
 export function conditionsCoursier(t) {
   const shek = (n) => `${Math.round(Number(n) || 0).toLocaleString("fr-FR").replace(/ /g, " ")} ₪`;
   const ram = (t.ramassage && t.ramassage.grille2026) || null;
@@ -98,11 +106,11 @@ export function conditionsCoursier(t) {
     l("Repères Haïfa", "275 / 205 / 65 ₪"),
     l("Repères Jérusalem", "400 / 295 / 85 ₪"),
     l("Repères Beer Sheva", "610 / 450 / 90 ₪"),
-    l("Repères Eilat (Express / Standard)", "1 430 / 1 045 ₪"),
+    l("Eilat (estimation indicative, devis définitif par Rebecca)", eilatTexte(t)),
   ], [
     "Le montant exact est calculé pour chaque destination et toujours annoncé avant la confirmation.",
     "Économique : le colis part avec la prochaine tournée confirmée vers son secteur ; la date est donnée dès que la tournée est confirmée. Vous pouvez passer en Express à tout moment.",
-    "Eilat, formule Économique : conditions en cours de finalisation.",
+    "Eilat : calcul à part (distance réelle, voyage aller et retour, temps de route et frais du voyage). Livraison dédiée ou Économique groupée : la cliente voit une estimation indicative et envoie sa demande ; Rebecca confirme le devis définitif. L'Économique part quand la tournée vers Eilat est complète.",
   ]));
   out.push(s("Suppléments : précisions", [], [
     "Urgence : transport +5 ₪, ou +10 ₪ si le départ est dans l'heure ; livraison urgente +10 ₪.",

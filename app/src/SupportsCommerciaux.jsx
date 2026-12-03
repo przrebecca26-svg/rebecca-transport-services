@@ -1,4 +1,6 @@
 // MES SUPPORTS COMMERCIAUX v3 (admin, Rebecca seule) — 3 décembre 2026, 13 h.
+import { useReglagesClub } from "./clubBase.js";
+import { presentationClub } from "./pricing/club.js";
 // Six rubriques : catalogues de présentation, grilles tarifaires (dynamiques), livret, publicités et visuels,
 // arguments et outils, documents et archives. Fichiers : supportsBase.js (stockage découpé, privé, sans forfait payant).
 // v3 : catalogues générés par le site, grilles complètes (conditions), textes commerciaux personnalisables,
@@ -91,6 +93,7 @@ async function grilleAvecLogo(g, auj) {
 }
 function useGrilles() {
   const digital = useGrilleDigitalPro();
+  const club = useReglagesClub(); // 3 déc. 2026 : présentation du Club Partenaires dans la grille des pros
   const [restos, setRestos] = useState(null);
   const [catalogue, setCatalogue] = useState(null);
   const [activites, setActivites] = useState([]);
@@ -105,8 +108,8 @@ function useGrilles() {
       const p = prestationsAffichees(id, catalogue, CATALOGUE_DEPART);
       return p.length ? grilleCatalogue(id, a.nom, p, a.ajustementPourcent || 0, a) : null;
     };
-    return [grilleCoursierTransport(TARIFS), grilleRestaurants(tarifsStandard(restos), TARIFS), grillePros(digital), ...["nails", "hair", "slim", "regenx", "epoxy", "digital"].map(cat)].filter(Boolean);
-  }, [restos, catalogue, activites, digital]);
+    return [grilleCoursierTransport(TARIFS), grilleRestaurants(tarifsStandard(restos), TARIFS), grillePros(digital, club && club.actif ? presentationClub(club) : null), ...["nails", "hair", "slim", "regenx", "epoxy", "digital"].map(cat)].filter(Boolean);
+  }, [restos, catalogue, activites, digital, club]);
 }
 function GrilleEcran({ g, onFermer, auj, onGarder, setInfo }) {
   const fichier = async () => ({ octets: await grilleAvecLogo(g, auj), nom: nomFichier(`Rebecca-Services-${g.titre}-${auj}`, "application/pdf"), type: "application/pdf" });

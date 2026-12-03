@@ -328,7 +328,7 @@ export default function ServiceForm({ service, depart, onRetour, onEnvoye, onCom
 
       <div className="barre-envoi">
         <div className="barre-prix">
-          {bloque ? <strong>Indisponible</strong> : prixConnu ? <strong>{resultat.total} ₪</strong> : <span>Devis</span>}
+          {bloque ? <strong>Indisponible</strong> : prixConnu ? <strong>{resultat.total} ₪</strong> : resultat && resultat.details && resultat.details.estimationIndicative ? <strong>≈ {resultat.details.estimationIndicative.min} ₪</strong> : <span>Devis</span>}
         </div>
         <button type="submit" className="bouton" disabled={bloque || envoi.enCours}>
           {envoi.enCours ? "Envoi…" : "Envoyer ma demande"}

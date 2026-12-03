@@ -185,6 +185,9 @@ export const CATALOGUE_DEPART = [
   p("digital", "Options", "Langue supplémentaire", 700, null, { typePrix: "apartir", description: "Interface traduite dans une nouvelle langue." }),
   p("digital", "Options", "Refonte graphique", 1500, null, { typePrix: "apartir", description: "Modernisation de l'apparence d'un site existant." }),
 ];
+// 3 déc. 2026 (décision de Rebecca, 17 h 48) : Slim & Lift, drainage 250 ₪, 60 minutes. Ajouté APRÈS la liste avec un
+// identifiant fixe : les identifiants des articles déjà enregistrés ne changent pas. Prix et durée modifiables dans l'admin.
+CATALOGUE_DEPART.push({ ...p("slim", "Drainage", "Drainage", 250, 60), id: "slim-drainage", ordre: 36.5 });
 
 function EPOXY_DEPART() {
   // Logos ou formes de marques : caches jusqu'a l'avis d'un juriste (decision du 4 nov.)
@@ -430,6 +433,17 @@ export const TARIFS_EDITABLES = [
   { chemin: "insertion.marge", label: "Nouvelle course dans ma journée : marge gardée avant ET après chaque rendez-vous (10 à 15 min)", unite: "min", groupe: "Circulation (durée des trajets)" },
   { chemin: "calendrier.margeAvantMinutes", label: "Chabbat et fêtes : je ferme avant l'entrée (allumage des bougies)", unite: "min", groupe: "Chabbat et fêtes" },
   { chemin: "calendrier.margeApresMinutes", label: "Chabbat et fêtes : je rouvre après la sortie", unite: "min", groupe: "Chabbat et fêtes" },
+  { chemin: "longueDistance.economiqueMinimum", label: "Longue distance, formule Économique : minimum (le calcul l'emporte s'il est plus élevé)", unite: "₪", groupe: "Longue distance" },
+  { chemin: "longueDistance.economiqueKmMinimum", label: "Longue distance, formule Économique : ce minimum s'applique au-delà de", unite: "km", groupe: "Longue distance" },
+  { chemin: "eilat.kmDetection", label: "Eilat : calcul spécial à partir de", unite: "km", groupe: "Eilat (estimation indicative)" },
+  { chemin: "eilat.coutKm", label: "Eilat : carburant + usure, par km roulé (aller et retour à vide)", unite: "₪", decimales: true, groupe: "Eilat (estimation indicative)" },
+  { chemin: "eilat.heureDediee", label: "Eilat : valeur de mon heure, livraison dédiée", unite: "₪", groupe: "Eilat (estimation indicative)" },
+  { chemin: "eilat.heureMinimum", label: "Eilat : minimum rentable par heure (alerte en dessous)", unite: "₪", groupe: "Eilat (estimation indicative)" },
+  { chemin: "eilat.pauseMinutes", label: "Eilat : pause sur la route (aller + retour)", unite: "min", groupe: "Eilat (estimation indicative)" },
+  { chemin: "eilat.fraisSupplementaires", label: "Eilat : frais en plus par voyage (péage, parking, repas…)", unite: "₪", groupe: "Eilat (estimation indicative)" },
+  { chemin: "eilat.manutentionMinutes", label: "Eilat : temps de remise par envoi", unite: "min", groupe: "Eilat (estimation indicative)" },
+  { chemin: "eilat.envoisTournee", label: "Eilat, Économique : nombre d'envois regroupés pour partager la tournée", unite: "envois", groupe: "Eilat (estimation indicative)" },
+  { chemin: "eilat.margeFourchette", label: "Eilat : haut de la fourchette montrée à la cliente", unite: "%", pourcent: true, groupe: "Eilat (estimation indicative)" },
   { chemin: "carburant.prixLitre", label: "Prix du litre d'essence", unite: "₪", decimales: true, groupe: "Calcul du prix" },
   { chemin: "tempsParHeure", label: "Valeur de mon heure de travail", unite: "₪", groupe: "Calcul du prix" },
 ];

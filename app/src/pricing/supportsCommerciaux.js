@@ -144,7 +144,8 @@ export function grilleRestaurants(tarifs, t) {
   };
 }
 
-export function grillePros(g) {
+// club : presentationClub(réglages du Club Partenaires) ; absent = pas de section
+export function grillePros(g, club = null) {
   const ligne = (nom, x) => ({ libelle: nom, valeur: `${shek(x.creation)} de création + ${shek(x.mois)} / mois` });
   return {
     id: "pros", titre: "Professionnels partenaires", sousTitre: "Annuaire, page pro et espace Business", activite: "pros",
@@ -152,6 +153,7 @@ export function grillePros(g) {
       { titre: "Formules", lignes: [{ libelle: "Référencement dans l'annuaire", valeur: "gratuit" }, ligne("Vitrine", g.vitrine), ligne("Business", g.business), ligne(`Pack Pro${g.packPro && g.packPro.contenu ? ` (${g.packPro.contenu})` : ""}`, g.packPro)], notes: g.engagementMois ? [`Engagement : ${g.engagementMois} mois.`] : [] },
       { titre: "Modules Business (en plus)", lignes: (g.modules || []).map((x) => ligne(x.nom, x)), notes: [] },
       ...conditionsPros(g),
+      ...(club ? [{ titre: `${club.titre} (adhésion gratuite)`, lignes: club.lignes, notes: [club.accroche, club.validite, ...club.conditions] }] : []),
     ],
   };
 }

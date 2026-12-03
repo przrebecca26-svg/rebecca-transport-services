@@ -2,6 +2,7 @@ import { useState } from "react";
 import { INTERETS_PRO, CONDITIONS_ANNUAIRE, FORMULES_PRO, LANGUES, categoriesVisibles, erreursInscription, inscriptionVide, messageInscriptionWhatsApp } from "../pricing/pros.js";
 import { LANGUES_SITE, langueDepart, memoriserLangue, nomMetier, sens, traduction } from "../pricing/prosTextes.js";
 import { lienWhatsApp } from "../pricing/navigation.js";
+import { lireCodeAdresse, normaliserCode, codeValide } from "../pricing/club.js";
 import { WHATSAPP } from "../contact.js";
 import { envoyerCandidature, useCategoriesPros } from "../prosBase.js";
 import { useHebreuPros } from "../prosBase.js";
@@ -30,7 +31,8 @@ export default function ProInscription({ onAccueil }) {
   const hebreu = useHebreuPros(); // 26 nov. 2026 : hébreu caché tant que Rebecca ne l'active pas
   const langueVue = hebreu ? langue : "fr";
   const t = traduction(langueVue);
-  const [f, setF] = useState(inscriptionVide);
+  // Club Partenaires (3 déc. 2026) : code du parrain repris du lien (#/pro?parrain=RS…), modifiable
+  const [f, setF] = useState(() => ({ ...inscriptionVide(), parrain: typeof window !== "undefined" ? lireCodeAdresse(window.location.hash, window.location.search) : "" }));
   const [eBrut, setE] = useState({});
   const [etat, setEtat] = useState({ fait: false, lien: "", enCours: false });
   // erreurs (écrites en français dans la logique) traduites à l'affichage
@@ -143,6 +145,12 @@ export default function ProInscription({ onAccueil }) {
             <label key={x.v} className="case"><input type="checkbox" checked={(f.interets || []).includes(x.v)} onChange={() => setF({ ...f, interets: (f.interets || []).includes(x.v) ? f.interets.filter((y) => y !== x.v) : [...(f.interets || []), x.v] })} /><span>{x.l}</span></label>
           ))}
         </fieldset>
+        <label className="champ">
+          <span>{langueVue === "he" ? "קוד המלצה של שותף (לא חובה)" : "Code de parrainage d'un partenaire (facultatif)"}</span>
+          <input value={f.parrain} maxLength={12} autoCapitalize="characters" placeholder="RS…" onChange={(x) => setF({ ...f, parrain: normaliserCode(x.target.value) })} />
+          {f.parrain && !codeValide(f.parrain) && <span className="aide">Code incomplet : il commence par RS et compte 8 caractères.</span>}
+          {f.parrain && codeValide(f.parrain) && <span className="aide">✓ Recommandé par un partenaire du Club Rebecca Services.</span>}
+        </label>
         <details className="champ">
           <summary style={{ cursor: "pointer", fontWeight: 600 }}>{t.lireConditions} ({conditions.length})</summary>
           <ul className="tb-note">{conditions.map((c) => <li key={c}>{c}</li>)}</ul>

@@ -110,11 +110,19 @@ Voir le document « Grille tarifaire officielle », extrait du site. Il est en v
 - Le retour à vide est toujours compté.
 - **Le minimum rentable n'est jamais le prix commercial.**
 
-### 6.3 En étude (non validé)
+### 6.3 Longue distance (validé ; décisions des 3 déc., 13 h et 17 h 48)
 
-- **Au-delà de 50 km** : trois formules, ① Express, ② Standard (seulement si un retour est déjà trouvé), ③ Économique groupée (tournée par secteur, nombre minimum de colis).
-- Moteurs séparés par activité, avec un calcul de coût commun.
-- Simulations dans « Décisions à valider ».
+- **Au-delà de 50 km** : trois formules calculées, montrées à la cliente avec leur montant : ① Express (dédiée), ② Standard (seulement si un retour est déjà prévu), ③ Économique (tournée groupée par secteur, « à la prochaine tournée confirmée »).
+- **Économique : minimum 90 ₪ au-delà de 120 km** (repère Beer Sheva), **réglable** dans Réglages › Tarifs › « Longue distance » (montant et distance). Le minimum **ne remplace jamais** un calcul plus élevé (on garde le plus haut des deux). En ligne : PR #285.
+- **Rentabilité réelle de l'Économique** (vérifiée le 3 déc.) : ajoutée à une course déjà payée dans le secteur, elle est rentable (on ne paie que le détour) ; pour une tournée faite exprès (aller + retour à vide), elle n'est rentable qu'**à partir de 7 envois** pour Beer Sheva (40 ₪/h), objectif atteint à 8 envois. L'étude de prix de l'admin affiche ce seuil pour chaque distance. **Règle : ne confirmer une tournée Économique qu'à partir du seuil**, sinon proposer l'Express ou le Standard. Aucune tournée ne part automatiquement.
+
+### 6.4 Eilat (décision du 3 déc., 17 h 48 ; en ligne, PR #285)
+
+- Calcul **à part**, indépendant de la grille classique, à partir de 300 km (réglable) : distance réelle, aller + retour à vide (approche si départ hors Netanya), carburant et usure (1,30 ₪/km), temps de route, pause, frais supplémentaires (péage, parking, repas), temps de remise par envoi, regroupement des envois.
+- Deux formules : **livraison dédiée** et **Économique groupée** (le coût de la tournée se partage entre les envois regroupés ; 8 par défaut).
+- La cliente voit une **estimation indicative** (fourchette : calcul + 10 %), jamais « Sur devis » seul ; elle choisit et envoie sa demande ; **Rebecca ajuste et enregistre le devis définitif** dans la demande (« Enregistrer le prix »).
+- Repère actuel (Netanya → Eilat, 360 km, 4 h, réglages de départ) : dédiée ≈ 1 430 à 1 580 ₪ ; Économique ≈ 190 à 210 ₪ par envoi ; une tournée Économique n'est rentable qu'à partir de 7 envois.
+- **Aucun tarif définitif** : tous les paramètres sont dans Réglages › Tarifs › « Eilat (estimation indicative) » ; l'admin a une **simulation de rentabilité** (nombre d'envois, prix par envoi, gain, ₪/h) dans le Devis rapide et dans chaque demande.
 
 ## 7. Restaurants partenaires
 
@@ -171,16 +179,31 @@ Catégories : « Coursiers » conservée dans les catégories du réseau (accuei
 
 Formules : Référencement gratuit, Vitrine, Business + modules, Pack Pro (prix dans la grille officielle).
 
+## 8 bis. Club Partenaires Rebecca Services (validé le 3 déc., 17 h 48 ; en ligne, PR #285)
+
+- **Adhésion gratuite** pour les professionnels du réseau. But : qu'ils recommandent Rebecca Services et développent le réseau.
+- **Récompenses de lancement** (toutes réglables dans Admin › Annuaire des professionnels › 🤝 Club › Réglages) :
+  - 5 nouveaux professionnels référencés gratuitement **et validés** = 7 jours de mise en avant dans l'annuaire (badge « ⭐ À la une », en tête des partenaires) ;
+  - parrainage d'un pro qui souscrit **Vitrine = 50 ₪** de crédit, **Business = 100 ₪**, **Pack Pro = 100 ₪**.
+- Crédits utilisables sur les abonnements, les modules, les prestations Digital et les options de visibilité ; **ni remboursables ni convertibles en espèces**.
+- Formules payantes : récompense validée **après encaissement effectif** (paiement noté dans l'abonnement du filleul), sans annulation ni remboursement.
+- **Rien n'est automatique** : chaque récompense passe par le bouton « Valider » de Rebecca.
+- Ce qui existe : code et lien individuels (`rebeccaservices.com/#/pro?parrain=RS…`, le code se remplit tout seul à l'inscription), bouton de partage WhatsApp, tableau de bord dans l'espace pro (onglet « 🤝 Club » : code, lien, solde, palier en cours, filleuls, récompenses et leur statut, historique, conditions), notification « 🎉 Nouvelle récompense », statuts en attente / validée / utilisée / annulée (et expirée), solde des crédits, historique des opérations, crédit utilisé enregistré par Rebecca (jamais plus que le solde), mise en avant activée à la date choisie.
+- **Protections** : autoparrainage (même dossier, même téléphone, e-mail ou osek), doublons, fiches de démonstration, codes inconnus, parrain non validé ; mes propres activités ne parrainent pas. Les filleuls en attente restent anonymes pour le parrain.
+- Réglables : montants, palier (nombre et jours), validité (12 mois par défaut, **à confirmer**), conditions (texte), programme actif ou en pause.
+- Supports commerciaux : section « Club Partenaires » dans la grille des pros (montants à jour), 2 textes (présentation, relance), présentation à copier ou envoyer dans l'onglet Club.
+- Données : aucune nouvelle règle Firebase (réglages publics, registre privé, résumé dans le compte du pro) ; vérifié sur l'émulateur (17 contrôles).
+
 ## 9. Projets décidés, à développer
 
 | Projet | État |
 |---|---|
 | Livraison économique et tournées groupées | Cahier du 1er décembre :<br>• secteurs (Netanya, Sharon, Tel-Aviv/centre, sud du centre, nord, Jérusalem) ;<br>• tournées proposées automatiquement ;<br>• rentabilité par tournée, objectifs du jour 5/10/15/20 ;<br>• rentabilité marginale d'une commande ajoutée ;<br>• interrupteur dans l'admin ; caché au public au début |
 | Kit commercial | Voir 9 bis. Rubriques « Prospection commerciale » et « Mes supports commerciaux » (fiches de tarifs générées par le site) |
-| Club Partenaires | Scénario C à approfondir :<br>• parrainage des restaurants, des professionnels et des clients ;<br>• fidélité Silver, Gold, VIP.<br>Récompense seulement quand le filleul est réellement actif ; tout réglable dans l'admin |
+| Club Partenaires | ✅ **Validé le 3 déc. (17 h 48) et en ligne (PR #285)** pour les **professionnels** : voir 8 bis. Parrainage des clients et fidélité Silver / Gold / VIP : non validés, restent en idée |
 | Lots 4 à 6 | Mes modèles ; espaces Business et leurs modules (règles v43) ; tests complets |
 | Hébreu | Dernier lot |
-| Plus tard | Agenda iPhone ; application App Store ; logiciel de facturation agréé ; visibilité Google (adresses sans #, sitemap) |
+| Plus tard | Application App Store ; logiciel de facturation agréé ; visibilité Google (adresses sans #, sitemap) |
 
 ## 9 bis. Kit commercial (décisions du 1er, du 2 et du 3 décembre)
 
@@ -198,12 +221,12 @@ Formules : Référencement gratuit, Vitrine, Business + modules, Pack Pro (prix 
 |---|---|---|
 | 01 Présentation générale | Catalogue général v2 (une page par activité, distinction activités / partenaires) · présentation du site, avec captures | ✅ fait |
 | 02 Transport & Livraison | 8 fiches : transport privé, aéroport, coursier, courses, déménagement, Hatan & Kala, mise à disposition, ramassage | ✅ fait |
-| 03 Beauté & Bien-être | Catalogue des 4 activités (couverture aux 4 logos) + Nails, Hair (30 ans d'expérience), RegenX (déroulé du soin), Slim & Lift | ✅ fait · ⚠️ drainage absent de ton catalogue : à confirmer |
+| 03 Beauté & Bien-être | Catalogue des 4 activités (couverture aux 4 logos) + Nails, Hair (30 ans d'expérience), RegenX (déroulé du soin), Slim & Lift | ✅ fait · drainage ajouté le 3 déc. (fiche Slim & Lift, catalogue Beauté, catalogue général, livret 4 activités) |
 | 04 Boutique Epoxy | Présentation, personnalisation et commandes, catalogue des créations | ✅ fait |
 | 05 Digital & Applications | Sites et applications sur mesure / vitrines Rebecca Services bien séparés, exemples réels, méthode | ✅ fait |
 | 06 Réseau de partenaires | 9 fiches métier : indépendants, restaurants (création offerte aux 10 premiers), traiteurs, boulangeries-pâtisseries, boutiques (captures de Mode & Tendances 26), commerces alimentaires, artisans, beauté, coursiers | ✅ fait |
 | 07 Grilles tarifaires | 6 grilles · comparatif des 4 formules pros · modules · conditions en vigueur · recueil | ✅ fait · Beauté et Digital : attend tes vrais prix |
-| 08 Prospection | Argumentaire et messages WhatsApp (premier contact, J+3, J+10) pour 8 métiers · techniques pour conclure · plan terrain, objections | ✅ fait · Club Partenaires : après validation |
+| 08 Prospection | Argumentaire et messages WhatsApp (premier contact, J+3, J+10) pour 8 métiers · techniques pour conclure · plan terrain, objections | ✅ fait · Club Partenaires : 2 textes ajoutés le 3 déc. (présentation, relance) |
 | Formats | Chaque page aussi en JPG ; ZIP rangé en dossiers pour l'iPhone | ✅ fait |
 | Visuels | 4 visuels publicitaires fournis par Rebecca (restaurants ×2, partenaires ×2) intégrés en couverture des fiches métier, avec la mention « Visuel d'illustration » | ✅ fait (v3) |
 | QR officiel restaurant | Intégré aux supports restaurants, traiteurs, boulangeries | ✅ fait (v3) |
@@ -223,6 +246,9 @@ Formules : Référencement gratuit, Vitrine, Business + modules, Pack Pro (prix 
 | Plafond Netanya | 100 ₪ si départ et arrivée à Netanya et jusqu'à 15 km | Réglable (Tarifs) | Conforme | — | ✅ cohérent |
 | Restaurants | A 30/40, B 25/35, commande en plus 15 ₪ (grille du 25 nov., **validée par Rebecca le 3 déc. et confirmée à 0 h 56**) | Le réglage périmé du 20 nov. est ignoré (PR #249) ; un réglage enregistré après le 26 nov. reste prioritaire | Conformes | Nouveaux contrats aux prix validés ; contrats déjà signés inchangés | ✅ cohérent, vérifié en ligne sur #/restaurant-partenaire |
 
+| Point 6 (3 déc. soir) : moteur ↔ réglages ↔ grilles | Chaque palier livraison et transport, les repères longue distance et Eilat, le plafond Netanya : identiques dans le moteur, les réglages et les grilles générées (tests automatiques, 7 contrôles) | Pas de réglage « Tarifs » enregistré en ligne : le site applique les valeurs validées du code | Grilles générées par le site = moteur ; PDF du kit sans prix sauf RegenX 150 ₪ (= site) et comparatif pros (= grille Digital pros) | — | ✅ cohérent |
+| Catalogue beauté en ligne ↔ code | Le site applique ton catalogue en base (fait foi) | — | Grilles Beauté générées depuis ton catalogue en base | — | ⚠️ 2 écarts entre ton catalogue en ligne et les valeurs de départ du code (sans effet sur le site) : **Coupe enfant 100 ₪ en ligne / 60 ₪ dans le code** (question ouverte depuis le 11 nov.) ; **Miroir coquillages 145 ₪ en ligne / 45 ₪ dans le code**. À me confirmer ; rien n'est changé |
+
 ## 9 quint. Outils commerciaux de l'admin (demande du 3 décembre, développement lancé)
 
 - **Simulateur commercial**. Existe déjà dans Pages pros › onglet « Forfait et tarif » : formule, modules, remise en % ou en ₪, création offerte, mois offerts, tarif préférentiel, historique figé. **À ajouter** sans doublon :
@@ -239,7 +265,7 @@ Formules : Référencement gratuit, Vitrine, Business + modules, Pack Pro (prix 
   - conversion en partenaire sans ressaisie ;
   - statistiques ;
   - **liste des professionnels inscrits gratuitement**, avec leurs centres d'intérêt, pour leur proposer une Vitrine, Business, Pack Pro ou des modules (demande du 3 décembre).
-- **Club Partenaires** : préparé dans la structure, désactivé tant que les conditions ne sont pas validées.
+- **Club Partenaires** : validé et en ligne le 3 déc. (voir 8 bis).
 
 ## 9 ter. Orientations du 3 décembre (à confirmer définitivement)
 
@@ -247,14 +273,11 @@ Formules : Référencement gratuit, Vitrine, Business + modules, Pack Pro (prix 
   - 3 formules ; le Standard seulement si une autre course confirmée est prévue ;
   - objectif 60 ₪/h ;
   - le client voit toujours un montant calculé, plus seulement « sur devis » (décision de clôture commerciale du 3 décembre ; à développer avec le moteur du Devis rapide) ;
-  - Eilat : proposition du 3 décembre (150 ₪ par colis, 1 500 ₪ minimum par tournée), non finalisée sans l'accord de Rebecca.
+  - Eilat : **décidé le 3 déc. à 17 h 48** (voir 6.4) ; l'ancienne proposition 150 ₪ / 1 500 ₪ est remplacée par le calcul réglable.
 - **Restaurants** :
   - retour sous 3 mois sans frais, avec archivage contrôlé (jamais de suppression automatique) ;
   - frais acquis après 60 jours, sous réserve juridique, avec les preuves conservées.
-- **Club Partenaires**, scénario C :
-  - plafond des mois offerts ;
-  - contrôle de rentabilité avant toute remise ;
-  - administration complète, historique, avantages activables un par un.
+- **Club Partenaires** : **décidé le 3 déc. à 17 h 48** (voir 8 bis).
 - **Annuaire** : validation manuelle (confirmée) ; catégorie « Mode et boutiques » (faite) ; catégorie « Coursiers » Prochainement (faite).
 
 ## 10. Sécurité
@@ -340,3 +363,28 @@ Formules : Référencement gratuit, Vitrine, Business + modules, Pack Pro (prix 
 **Corrections** : écriture par transaction (relecture du serveur, version la plus récente gardée, aucun dossier retiré sans demande explicite) ; copies de sécurité automatiques (version précédente + première version de chaque jour) ; outil « 🛟 Récupérer des informations » dans la fiche (vitrine, copies, sauvegardes du dimanche ; seulement les champs vides cochés, noté au journal) ; à chaque publication de vitrine, la fiche reprend ses champs vides ; bouton du badge bloqué tant que justificatifs ou n° d'osek manquent.
 **Tests** : 9 tests de l'incident (liste périmée, enregistrement d'un seul champ, 4 modules gardés, suppression explicite, démo → vraie fiche, double normalisation, récupération vitrine et sauvegarde, badge) ; 1 590 / 1 590.
 **À contrôler par Rebecca** (données privées, lisibles seulement connectée) : modules, abonnement, espace pro et note privée dans la fiche ; puis « Récupérer des informations » › cocher spécialité, présentation, zone › « Compléter ».
+
+### 12 quater. Décisions du 3 déc. (17 h 48) — PR #285
+
+Décisions de Rebecca (texte du 3 déc., 17 h 48), mises en œuvre sans toucher aux autres tarifs, aux fonctionnalités validées, aux contrats ni aux données des pros. Sauvegarde : branche `decisions-3-dec-soir`, poussée à chaque étape.
+
+| Décision | Ce qui est fait | Statut |
+|---|---|---|
+| 1. Économique longue distance, 90 ₪ au-delà de 120 km | Minimum et distance réglables (Réglages › Tarifs › « Longue distance ») ; le calcul l'emporte s'il est plus élevé ; seuil de rentabilité de la tournée dans l'étude de prix (Beer Sheva : 7 envois) | Développé et testé · voir état en ligne ci-dessous |
+| 2. Eilat | Calcul à part, 2 formules en estimation indicative, demande en devis, devis définitif par Rebecca, simulation de rentabilité, 9 paramètres réglables (voir 6.4) | Développé et testé |
+| 3. Club Partenaires | Voir 8 bis | Développé et testé (émulateur : admin, espace pro, inscription par lien) |
+| 4. Slim & Lift, drainage 250 ₪ / 60 min | Catalogue de départ (identifiant fixe, ordre après la cavitation), réservation et grilles depuis le catalogue, 4 PDF du kit (sans prix sur les pubs) | Développé et testé · **1 clic de Rebecca** pour le publier (ton catalogue Slim est déjà en base) |
+| 5. Calendrier iPhone | Audit complet (ci-dessous) ; 7 défauts de lecture du calendrier trouvés par des tests et corrigés | Développé et testé · tes exemples réels restent à recevoir |
+| Point 6 de la liste | Cohérence admin / grilles / moteur : tests automatiques ; 2 écarts de catalogue signalés (9 quater) | Fait |
+
+**Audit du calendrier iPhone (3 déc.)** — vérifications, pas d'anomalie constatée par Rebecca à ce jour :
+- *Fonctionnement* : l'iPhone publie un **lien public** du calendrier (iCloud, « Calendrier public ») ; le site le lit par une fonction Netlify (iCloud et Google seulement), toutes les 15 minutes, **en lecture seule** : rien n'est jamais écrit dans l'iPhone, et les rendez-vous du site n'y arrivent pas tout seuls.
+- *Fuseau Israël* : conforme (heures avec fuseau, heures UTC, journée entière, passage de minuit).
+- *Corrigé* : un rendez-vous répété créé avant le changement d'heure s'affichait **une heure plus tôt** après ; une occurrence **déplacée** sur l'iPhone apparaissait **deux fois** (ancienne et nouvelle heure) ; les occurrences **supprimées** sur une même ligne restaient affichées ; les répétitions **annuelles** (anniversaires) et « le **2e mardi** du mois / le **dernier vendredi** » n'étaient pas lues ; « **4 fois** » comptait des semaines au lieu des rendez-vous ; le **dernier jour** d'une série (« jusqu'au … ») manquait ; la **durée** (sans heure de fin) était ignorée. 7 tests ajoutés.
+- *Événements annulés* : retirés. *Doublons* entre l'agenda du site et l'iPhone : un même moment bloqué deux fois ne crée pas de double réservation (il est seulement occupé).
+- *Confidentialité* : les titres et lieux de l'iPhone ne sont visibles que dans l'admin ; la liste publique des créneaux occupés ne contient que début et fin. **Attention** : un calendrier iCloud « public » est lisible par toute personne qui a le lien ; conseil : partager seulement un calendrier dédié (ex. « Rebecca – occupée ») et non ton calendrier personnel complet.
+- *Perso / pro* : tout ce qui vient de l'iPhone est traité comme « occupé » (aucune distinction possible dans un lien public).
+- *Limites* : le lien est enregistré sur l'appareil où tu l'as collé (à recoller sur un autre appareil) ; les créneaux iPhone ne bloquent les 30 prochains jours que lorsque l'admin est ouvert ; ils bloquent les réservations **beauté** en ligne ; les demandes de courses restent confirmées par toi (le Calendrier montre tes rendez-vous iPhone à côté, pour voir les conflits).
+- *À vérifier par Rebecca sur son iPhone* : exemples réels (captures) d'un rendez-vous manquant, en double, décalé ou modifié.
+
+**État de mise en ligne** : voir la fin de ce journal (mis à jour après déploiement).

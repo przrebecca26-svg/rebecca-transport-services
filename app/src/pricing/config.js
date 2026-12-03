@@ -180,6 +180,24 @@ export const TARIFS = {
   // 25 nov. 2026 (Rebecca : « je suis trop chère, on me refuse ») : grille par distance, comme les coursiers du marché.
   // Le prix suit la distance récupération -> livraison ; au-delà du dernier palier = sur devis.
   // 26 nov. 2026 : nouvelle grille (30 ₪ jusqu'a 3 km, puis paliers ; au-dela de 8 km, au moins 45 ₪/h retour a vide compris ; au-dela de 50 km = sur devis)
+  // 3 déc. 2026, 17 h 48 (décision de Rebecca) : formule Économique longue distance, minimum 90 ₪ au-delà de 120 km
+  // (repère Beer Sheva). Le minimum ne remplace jamais un calcul plus élevé. Réglable dans Réglages › Tarifs.
+  longueDistance: { economiqueMinimum: 90, economiqueKmMinimum: 120 },
+  // 3 déc. 2026, 17 h 48 : EILAT, calcul à part (indépendant de la grille classique). La cliente voit une ESTIMATION
+  // INDICATIVE et envoie sa demande ; Rebecca ajuste et valide le devis définitif. Aucun tarif définitif ici :
+  // tous ces paramètres se règlent dans Réglages › Tarifs, groupe « Eilat ».
+  eilat: {
+    kmDetection: 300, // à partir de cette distance depuis le départ, le calcul Eilat s'applique
+    coutKm: 1.3, // carburant + usure du véhicule, par km roulé (aller, retour à vide)
+    heureDediee: 60, // valeur de l'heure pour une livraison dédiée (objectif)
+    heureMinimum: 40, // en dessous : pas rentable (alerte)
+    pauseMinutes: 0, // pause sur la route (aller + retour)
+    fraisSupplementaires: 0, // péage, parking, repas… par voyage
+    manutentionMinutes: 10, // temps de remise par envoi
+    envoisTournee: 8, // envois regroupés sur lesquels se partage une tournée Économique
+    margeFourchette: 0.1, // haut de la fourchette indicative montrée à la cliente (+10 %)
+  },
+
   livraison: { minimum: 25, plafondAvantDevis: 250, urgence: 10, progressif: true,
     // 26 nov. 2026, 00h52 (Rebecca : « on essaie ses paliers ») : grille de l'audit ChatGPT, progressive
     paliers: [{ kmMax: 2, prix: 25 }, { kmMax: 3, prix: 30 }, { kmMax: 5, prix: 35 }, { kmMax: 8, prix: 45 }, { kmMax: 10, prix: 50 }, { kmMax: 15, prix: 75 }, { kmMax: 20, prix: 95 }, { kmMax: 30, prix: 125 }, { kmMax: 40, prix: 160 }, { kmMax: 50, prix: 200 }] },

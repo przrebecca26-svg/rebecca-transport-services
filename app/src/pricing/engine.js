@@ -378,6 +378,12 @@ function livraisonLongueDistance(d, minutes, estimation) {
   const formules = formulesLongueDistance(d.aller.km, minutes);
   const choisie = formules.find((x) => x.id === d.formuleLD && x.prix > 0);
   if (!choisie) return construire({ lignes: [], devis: true, aConfirmer: ["Livraison longue distance : choisissez une formule (Express, Standard ou Économique)."], details: { estimation, longueDistance: true, formules } });
+  // Eilat (3 déc., 17 h 48) : estimation INDICATIVE, la demande part en devis ; Rebecca valide le devis définitif
+  if (choisie.indicatif) {
+    const fourchette = choisie.prixMax > choisie.prix ? `${choisie.prix} à ${choisie.prixMax} ₪` : `${choisie.prix} ₪`;
+    const quoi = choisie.id === "economique" ? `${choisie.nom} : environ ${fourchette} par envoi, départ quand la tournée vers Eilat est complète (date donnée à la confirmation)` : `${choisie.nom} : environ ${fourchette}`;
+    return construire({ lignes: [], devis: true, aConfirmer: [`Estimation indicative. ${quoi}. Rebecca vous envoie le devis définitif après vérification (distance réelle, horaires, regroupement).`], details: { estimation, longueDistance: true, eilat: true, formules, formule: choisie.id, estimationIndicative: { min: choisie.prix, max: choisie.prixMax || choisie.prix } } });
+  }
   const notes = { standard: "Formule Standard : confirmée seulement si un retour est déjà prévu dans ce secteur ; sinon Rebecca vous propose l'Express ou l'Économique.", economique: "Formule Économique : départ avec la prochaine tournée confirmée vers votre secteur ; la date est donnée dès la confirmation. Passage en Express possible à tout moment." };
   return construire({ lignes: [{ libelle: `Livraison longue distance, formule ${choisie.nom}`, montant: choisie.prix, base: true }], aConfirmer: notes[choisie.id] ? [notes[choisie.id]] : [], details: { estimation, longueDistance: true, formules, formule: choisie.id } });
 }

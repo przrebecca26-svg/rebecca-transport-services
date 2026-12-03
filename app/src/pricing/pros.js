@@ -290,6 +290,9 @@ export function normaliserDossier(d) {
     activiteRS: v.activiteRS === true,
     // 2 déc. 2026 : fiche de test / démonstration (jamais publique, hors stats, CA, abonnements, 10 places, rappels)
     demo: v.demo === true,
+    // 3 déc. 2026 (Club Partenaires) : code du parrain reçu à l'inscription ; mise en avant gagnée (dernier jour inclus)
+    parrain: /^RS[A-Z2-9]{6}$/.test(String(v.parrain || "").toUpperCase().replace(/[^A-Z0-9]/g, "")) ? String(v.parrain).toUpperCase().replace(/[^A-Z0-9]/g, "") : "",
+    miseEnAvantJusqua: DATE_OK.test(v.miseEnAvantJusqua || "") ? v.miseEnAvantJusqua : "",
   };
 }
 // Lien public d'un réseau : accepte « @compte », « compte » ou une adresse complète ; "" si rien d'utilisable
@@ -444,6 +447,8 @@ export function fichePublique(dossier, categories, aujourdhui) {
     facebook: lienReseau("facebook", d.facebook),
     siteWeb: lienReseau("site", d.siteWeb),
     activiteRS: d.activiteRS,
+    // Club Partenaires : mise en avant dans l'annuaire jusqu'à cette date (comprise)
+    ...(d.miseEnAvantJusqua && d.miseEnAvantJusqua >= (aujourdhui || "") ? { avantJusqua: d.miseEnAvantJusqua } : {}),
   };
 }
 export const annuairePublic = (dossiers, categories, aujourdhui) => (dossiers || []).map((d) => fichePublique(d, categories, aujourdhui)).filter(Boolean)
@@ -481,7 +486,9 @@ export function rechercherPros(fiches, { categorie = "", ville = "", texte = "" 
     return true;
   });
   const texteFiche = (f) => `${f.nomCommercial} ${f.metier} ${f.description} ${f.prestations}`;
-  return trierAvecPriorite(liste, { priorite, direct: (f) => !sansAccents(t) || correspondDirect(t, texteFiche(f)) });
+  // Club Partenaires (3 déc. 2026) : un partenaire « mis en avant » passe en tête des partenaires jusqu'à sa date de fin
+  const jour = new Date().toLocaleDateString("sv-SE", { timeZone: "Asia/Jerusalem" });
+  return trierAvecPriorite(liste, { priorite, direct: (f) => !sansAccents(t) || correspondDirect(t, texteFiche(f)), avant: (f) => !!f.avantJusqua && f.avantJusqua >= jour });
 }
 // Villes proposees dans la recherche (celles des fiches publiees)
 export function villesDesFiches(fiches) {
@@ -511,7 +518,7 @@ export function lienContactPro(fiche, fermeture = null, options = {}) {
 export const inscriptionVide = () => ({
   nomCommercial: "", prenom: "", nom: "", categorie: "", metier: "", description: "", prestations: "", tarifs: "",
   villes: "", zone: "", langues: ["Français"], horaires: "", telephone: "", whatsapp: "", whatsappPublic: true, email: "",
-  osek: "", formule: "referencement", conditions: false, independant: false, instagram: "", facebook: "", siteWeb: "",
+  osek: "", formule: "referencement", conditions: false, independant: false, instagram: "", facebook: "", siteWeb: "", parrain: "",
 });
 export function erreursInscription(f) {
   const e = erreursDossier(normaliserDossier(f));
@@ -543,6 +550,7 @@ export function messageInscriptionWhatsApp(f, categories) {
     `Téléphone : ${f.telephone || "-"} · WhatsApp : ${f.whatsapp || "-"}${f.email ? " · " + f.email : ""}`,
     ...(f.instagram || f.facebook || f.siteWeb ? [`Réseaux : ${[f.instagram && "Instagram " + f.instagram, f.facebook && "Facebook " + f.facebook, f.siteWeb && "Site " + f.siteWeb].filter(Boolean).join(" · ")}`] : []),
     `Formule souhaitée : ${libelleFormule(f.formule)}`,
+    ...(f.parrain ? [`Code de parrainage : ${f.parrain}`] : []),
     "",
     `Présentation : ${f.description}`,
     f.prestations ? `Prestations : ${f.prestations}` : "",

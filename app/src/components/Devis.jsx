@@ -64,16 +64,18 @@ export default function Devis({ resultat, trajet, pretPourCalcul, manque, quand,
       <h3>Votre devis</h3>
       {formules && formules.length > 0 && (
         <div className="formules-ld" role="radiogroup" aria-label="Formule de livraison longue distance">
-          <p className="note"><strong>Livraison longue distance : choisissez votre formule</strong></p>
+          <p className="note"><strong>{formules.some((f) => f.indicatif) ? "Livraison vers Eilat : choisissez votre formule (estimation indicative, devis définitif envoyé par Rebecca)" : "Livraison longue distance : choisissez votre formule"}</strong></p>
           {formules.map((f) => (
             <button key={f.id} type="button" role="radio" aria-checked={resultat.details.formule === f.id} disabled={!f.prix} className={`formule-ld${resultat.details.formule === f.id ? " choisie" : ""}`} onClick={() => onFormule && f.prix && onFormule(f.id)}>
               <span><strong>{f.nom}</strong><small>{f.note || f.delai}</small></span>
-              <span className="prix">{f.prix ? `${f.prix} ₪` : "—"}</span>
+              <span className="prix">{f.prix ? (f.indicatif ? `≈ ${f.prix}${f.prixMax > f.prix ? `–${f.prixMax}` : ""} ₪` : `${f.prix} ₪`) : "—"}</span>
             </button>
           ))}
         </div>
       )}
-      {resultat.devis && formules && formules.length ? (
+      {resultat.devis && resultat.details && resultat.details.estimationIndicative ? (
+        <p className="total">≈ {resultat.details.estimationIndicative.min}{resultat.details.estimationIndicative.max > resultat.details.estimationIndicative.min ? ` à ${resultat.details.estimationIndicative.max}` : ""} ₪ <small>estimation indicative</small></p>
+      ) : resultat.devis && formules && formules.length ? (
         <p className="total">À choisir</p>
       ) : resultat.devis ? (
         <p className="total">Sur devis</p>

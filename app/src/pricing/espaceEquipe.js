@@ -65,9 +65,25 @@ export function validerFiche(f) {
   const telephone = String(f.telephone || "").trim().slice(0, 20);
   return {
     erreur: "",
-    fiche: { nom, telephone, activites, services, voitTelephone: f.voitTelephone !== false, actif: f.actif !== false, plafond: Math.round(plafond), modes: validerModes(f.modes).modes || [] },
+    fiche: { nom, telephone, activites, services, voitTelephone: f.voitTelephone !== false, actif: f.actif !== false, plafond: Math.round(plafond), modes: validerModes(f.modes).modes || [], commercial: lireCommercial(f.commercial) },
   };
 }
+
+// 3 déc. 2026, 19 h 03 (Rebecca) : droits commerciaux d'un membre (Jérémy), réglés par Rebecca, rubrique par rubrique.
+// Ils ne donnent JAMAIS accès aux données privées de Rebecca (notes, osek, justificatifs, finances, réglages sensibles).
+export const DROITS_COMMERCIAUX = [
+  { id: "annuaire", label: "Annuaire, partenaires et offres (consultation, coordonnées commerciales)" },
+  { id: "supports", label: "Supports commerciaux (consulter, télécharger, imprimer, partager)" },
+  { id: "prospection", label: "Prospection : voir les prospects" },
+  { id: "prospectionEcriture", label: "Prospection : ajouter et modifier des prospects, noter les échanges et les relances" },
+];
+export function lireCommercial(c) {
+  const v = c && typeof c === "object" ? c : {};
+  const r = Object.fromEntries(DROITS_COMMERCIAUX.map((d) => [d.id, v[d.id] === true]));
+  if (r.prospectionEcriture) r.prospection = true; // écrire suppose de voir
+  return r;
+}
+export const RUBRIQUES_COMMERCIALES = { annuaire: "offres", supports: "supports", prospection: "prospection" };
 
 // Role de la personne connectee : admin (Rebecca), equipe (membre actif), attente, desactive, aucun
 export function roleDe({ estAdmin, fiche, demande }) {
@@ -81,9 +97,13 @@ export function roleDe({ estAdmin, fiche, demande }) {
 // Rebecca, 9 nov. 2026 (16h42) : il a tout le menu sauf « Equipe » et « Finances », chaque rubrique selon SON compte.
 // 12 nov. 2026 : il a aussi tout le « Repertoire » (decision de Rebecca).
 const RUBRIQUES_EQUIPE = ["tableau", "devis", "activites", "demandes", "transferts", "agenda", "repertoire", "clients", "mesfinances", "statistiques", "rapports", "reglages"];
-export function rubriquesPour(role) {
+export function rubriquesPour(role, fiche = null) {
   if (role === "admin") return null; // toutes
-  if (role === "equipe") return RUBRIQUES_EQUIPE;
+  if (role === "equipe") {
+    // ses rubriques transport et livraison restent toutes ; les rubriques commerciales s'ajoutent selon ses droits
+    const c = lireCommercial(fiche && fiche.commercial);
+    return [...RUBRIQUES_EQUIPE, ...Object.entries(RUBRIQUES_COMMERCIALES).filter(([d]) => c[d]).map(([, r]) => r)];
+  }
   return [];
 }
 

@@ -3,7 +3,7 @@ import { collection, deleteDoc, doc, getDoc, onSnapshot, runTransaction, serverT
 import { db } from "./firebase.js";
 import { reduirePhoto } from "./photoReduite.js";
 import {
-  ajouterVersion, conflitPage, formulePage, jetonAleatoire, lirePagePublique, lireVersions, normaliserPage, pageHorsLigne, pagePublique, photosAEffacer, photosPermises, photosReferencees,
+  ajouterVersion, appliquerEditionPro, conflitPage, droitsPublicsPage, editionDepuisPage, filtrerAvecDroits, formulePage, lireEdition, publiqueApresEditionPro, versionsApres, jetonAleatoire, lirePagePublique, lireVersions, normaliserPage, pageHorsLigne, pagePublique, photosAEffacer, photosPermises, photosReferencees,
 } from "./pricing/pagesPro.js";
 
 // GENERATEUR DE PAGES PROFESSIONNELLES - lecture et ecriture Firebase (lot 1, 27 nov. 2026). Voir pricing/pagesPro.js.
@@ -53,10 +53,58 @@ export async function lirePublique(adresse) {
   const s = await getDoc(doc(db, "pagesPubliques", adresse));
   return s.exists() ? lirePagePublique(s.data().json) : null;
 }
+// 3 déc. 2026 : droits publics d'une page (formule, modules, photos), écrits par Rebecca seule (règles v44)
+export async function lireDroitsPage(adresse) {
+  if (!adresse) return null;
+  const s = await getDoc(doc(db, "pagesDroits", adresse)).catch(() => null);
+  return s && s.exists() ? s.data() : null;
+}
+export async function ecrireDroitsPage(page, dossier) {
+  if (!page || page.type !== "pro" || !page.adresse) return false;
+  const d = droitsPublicsPage(page, dossier);
+  const avant = await lireDroitsPage(page.adresse);
+  if (avant && JSON.stringify({ formule: avant.formule, modules: avant.modules, photos: avant.photos, proId: avant.proId }) === JSON.stringify(d)) return false;
+  await setDoc(doc(db, "pagesDroits", page.adresse), { ...d, majLe: serverTimestamp() });
+  return true;
+}
+
+/* ---------- 3 déc. 2026 : le professionnel (Business) gère lui-même sa vitrine (règles v44) ---------- */
+export function useEditionPro(proId) {
+  const [e, setE] = useState(undefined);
+  useEffect(() => (proId ? onSnapshot(doc(db, "pagesProEdition", proId), (s) => setE(s.exists() ? { ...s.data(), edition: lireEdition(s.data().json) } : null), () => setE(null)) : undefined), [proId]);
+  return e;
+}
+// Enregistre ET publie la modification du pro : version précédente gardée (5), refus si modifiée ailleurs entre-temps
+export async function publierEditionPro({ proId, adresse, edition, base, auteur }) {
+  const ref = doc(db, "pagesProEdition", proId);
+  const refPub = doc(db, "pagesPubliques", adresse);
+  const maintenant = Date.now();
+  return runTransaction(db, async (t) => {
+    const s = await t.get(ref);
+    const p = await t.get(refPub);
+    const avant = s.exists() ? s.data() : null;
+    if (avant && base != null && Number(avant.majLeMs) > Number(base) + 1) throw new Error("CONFLIT");
+    const pub = p.exists() ? lirePagePublique(p.data().json) : null;
+    if (!pub || pub.statut !== "publiee") throw new Error("Ta page n'est pas en ligne : demande à Rebecca de la publier.");
+    const ancienJson = avant ? avant.json : JSON.stringify(editionDepuisPage(pub));
+    const json = JSON.stringify(lireEdition(JSON.stringify(edition)));
+    t.set(ref, { json, versions: versionsApres(avant && avant.versions, ancienJson), majLeMs: maintenant, majLe: serverTimestamp(), auteur: String(auteur || "pro").slice(0, 60) });
+    t.set(refPub, { json: JSON.stringify(publiqueApresEditionPro(pub, lireEdition(json), maintenant)), majLe: serverTimestamp() });
+    return maintenant;
+  });
+}
+export async function ajouterPhotoPro(fichier, pageId, type = "photo") {
+  return ajouterPhoto(fichier, pageId, type);
+}
+
 export function usePagePublique(adresse) {
   const [p, setP] = useState(undefined);
+  const [droits, setDroits] = useState(undefined);
+  useEffect(() => { if (adresse) lireDroitsPage(adresse).then(setDroits, () => setDroits(null)); }, [adresse]);
   useEffect(() => (adresse ? onSnapshot(doc(db, "pagesPubliques", adresse), (s) => setP(s.exists() ? lirePagePublique(s.data().json) : null), () => setP(null)) : undefined), [adresse]);
-  return p;
+  // 3 déc. 2026 : la formule fait foi (pagesDroits, Rebecca seule) : jamais une section ou une photo non comprise
+  if (p === undefined || droits === undefined) return undefined;
+  return p && droits ? filtrerAvecDroits(p, droits) : p;
 }
 export function useApercu(jeton) {
   const [p, setP] = useState(undefined);
@@ -99,6 +147,7 @@ export async function publierPage(page, dossier, versions, ancienneAdresse = "")
   lot.set(doc(db, colAdmin(p.type), p.id), { json: JSON.stringify(p), majLe: serverTimestamp() });
   await lot.commit();
   copierLogoVersAnnuaire(p, dossier).catch(() => {});
+  ecrireDroitsPage(p, dossier).catch(() => {}); // 3 déc. 2026 : formule et modules qui font foi sur la page publique
   return p;
 }
 // Suspendre / archiver / remettre en preparation : la page en ligne n'affiche plus que « momentanement indisponible »

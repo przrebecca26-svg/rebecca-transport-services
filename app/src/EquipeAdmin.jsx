@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { collection, doc, onSnapshot, serverTimestamp, setDoc, updateDoc, writeBatch } from "firebase/firestore";
 import { db } from "./firebase.js";
 import { SERVICES } from "./services.js";
-import { ACTIVITES_ACCES, MODES, ficheParDefaut, validerFiche, validerMesReglages, validerModes } from "./pricing/espaceEquipe.js";
+import { ACTIVITES_ACCES, DROITS_COMMERCIAUX, MODES, ficheParDefaut, lireCommercial, validerFiche, validerMesReglages, validerModes } from "./pricing/espaceEquipe.js";
 import { libelleType, validerVehicule, vehiculeNeuf, vehiculesEffectifs } from "./pricing/quiFait.js";
 import "./reglages.css";
 import "./equipe.css";
@@ -85,6 +85,14 @@ function FicheMembre({ uid, fiche, onFermer }) {
           );
         })}
         <Case coche={f.voitTelephone !== false} onChange={(v) => changer("voitTelephone", v)}>Il voit le téléphone des clients</Case>
+      </div>
+
+      <div className="tb-bloc">
+        <h3>Développement commercial</h3>
+        <p className="tb-note">Les mêmes outils que toi, avec les mêmes documents et les mêmes données (rien n'est recopié) : tout ce que tu modifies est aussitôt à jour chez lui. Jamais tes notes privées, les n° d'osek ni les justificatifs des pros, tes finances ni tes réglages. Nécessite les règles Firebase v44.</p>
+        {DROITS_COMMERCIAUX.map((d) => (
+          <Case key={d.id} coche={lireCommercial(f.commercial)[d.id]} onChange={(v) => changer("commercial", { ...lireCommercial(f.commercial), [d.id]: v, ...(d.id === "prospection" && !v ? { prospectionEcriture: false } : {}) })}>{d.label}</Case>
+        ))}
       </div>
 
       <div className="tb-bloc">

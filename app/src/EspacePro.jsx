@@ -1,5 +1,6 @@
 import { lazy, Suspense, useState } from "react";
 const ProVisuels = lazy(() => import("./components/ProVisuels.jsx")); // 26 nov. 2026 : kit marketing
+const VitrinePro = lazy(() => import("./components/VitrinePro.jsx")); // 3 déc. 2026 : le pro Business gère sa vitrine
 import {
   JOURS_SEMAINE, agendaVide, ajouterJoursDate, changerStatutRdv, conflitRdv, erreursAgenda, libelleStatutRdv, lienWhatsAppClient, lireAgenda,
   messageRdv, rappelsDeDemain, rdvDuJour, rdvVide, statsRdv, statutsRdvPossibles,
@@ -252,7 +253,10 @@ export default function EspacePro({ compte, deconnecter }) {
   const proId = compte.proId;
   const agenda = useAgendaPro(proId);
   const rdvs = useRdvPro(proId);
-  const [vue, setVue] = useState("agenda");
+  // 3 déc. 2026 (Rebecca) : l'agenda est payant (Pack Pro, ou Business avec le module agenda) ; la gestion de la vitrine
+  // est comprise dans Business. Droits recopiés par Rebecca dans le compte ; sans droits enregistrés, rien de payant.
+  const droits = compte.droits || {};
+  const [vue, setVue] = useState(droits.agenda ? "agenda" : droits.edition ? "vitrine" : "club");
   const [jour, setJour] = useState(aujourdhuiIsrael);
   const [edition, setEdition] = useState(null);
   const [lien, setLien] = useState("");
@@ -270,15 +274,17 @@ export default function EspacePro({ compte, deconnecter }) {
           <h2>✨ {nom}</h2>
           <p className="tb-note">Espace professionnel · Rebecca Services</p>
           <div className="tb-actions">
-            {[["agenda", `📅 Agenda${aConfirmer.length ? ` (${aConfirmer.length})` : ""}`], ["reglages", "⚙️ Horaires et prestations"], ["livraison", "📦 Livraison"], ["visuels", "🎨 Mes visuels"], ["club", `🤝 Club${nouvellesRecompenses(lireResumePro(compte.club), lireVues()).length ? " 🎉" : ""}`]].map(([v, l]) => (
+            {[...(droits.agenda ? [["agenda", `📅 Agenda${aConfirmer.length ? ` (${aConfirmer.length})` : ""}`], ["reglages", "⚙️ Horaires et prestations"]] : []), ...(droits.edition ? [["vitrine", "🖼 Ma vitrine"]] : []), ["livraison", "📦 Livraison"], ["visuels", "🎨 Mes visuels"], ["club", `🤝 Club${nouvellesRecompenses(lireResumePro(compte.club), lireVues()).length ? " 🎉" : ""}`]].map(([v, l]) => (
               <button key={v} type="button" className={vue === v ? "pp-bouton" : "bouton-secondaire"} onClick={() => { setVue(v); setEdition(null); }}>{l}</button>
             ))}
           </div>
           {!agenda && vue === "agenda" && <p className="tb-note">Commence par « Horaires et prestations » pour créer ton agenda.</p>}
+          {!droits.agenda && <p className="tb-note">L'agenda en ligne fait partie du Pack Pro et du module « Agenda et rendez-vous » de la formule Business : parle-en à Rebecca pour l'ajouter.</p>}
           {lien && <p><a className="pp-bouton" href={lien} target="_blank" rel="noopener noreferrer" onClick={() => setLien("")}>💬 Prévenir la cliente sur WhatsApp</a></p>}
         </div>
         {vue === "visuels" && <Suspense fallback={<p className="tb-note">Chargement…</p>}><ProVisuels proId={proId} nom={nom} metier={(agenda && agenda.metier) || ""} /></Suspense>}
-        {vue === "reglages" && <Reglages agenda={agenda} proId={proId} nom={nom} />}
+        {vue === "reglages" && droits.agenda && <Reglages agenda={agenda} proId={proId} nom={nom} />}
+        {vue === "vitrine" && <Suspense fallback={<p className="tb-note">Chargement…</p>}><VitrinePro compte={compte} nom={nom} /></Suspense>}
         {vue === "club" && <ClubPro compte={compte} nom={nom} />}
         {vue === "livraison" && (
           <div className="pp-bloc">
@@ -288,8 +294,8 @@ export default function EspacePro({ compte, deconnecter }) {
             <p className="tb-note">Ou fais une demande sur rebeccaservices.com → Services coursier.</p>
           </div>
         )}
-        {vue === "agenda" && edition && <FormRdv initial={edition} agenda={a} rdvs={rdvs} proId={proId} nom={nom} onFin={(l) => { setEdition(null); if (l) setLien(l); }} />}
-        {vue === "agenda" && !edition && (
+        {vue === "agenda" && droits.agenda && edition && <FormRdv initial={edition} agenda={a} rdvs={rdvs} proId={proId} nom={nom} onFin={(l) => { setEdition(null); if (l) setLien(l); }} />}
+        {vue === "agenda" && droits.agenda && !edition && (
           <>
             {aConfirmer.length > 0 && (
               <div className="pp-bloc">

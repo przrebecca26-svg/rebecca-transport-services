@@ -10,14 +10,36 @@ import { compteurStockage, decouper, doublon, empreinte, idMorceau, importsANett
 const C = "supportsCommerciaux";
 export const nouvelIdSupport = () => `s${Date.now().toString(36)}${Math.floor(Math.random() * 1e6).toString(36)}`;
 
-export function useIndexSupports() {
+export function useIndexSupports(actif = true) {
   const [l, setL] = useState(null);
-  useEffect(() => onSnapshot(doc(db, C, "index"), (s) => {
+  useEffect(() => (actif ? onSnapshot(doc(db, C, "index"), (s) => {
     try { setL((JSON.parse((s.exists() && s.data().json) || "[]") || []).map(normaliserSupport)); } catch (x) { setL([]); }
-  }, () => setL([])), []);
+  }, () => setL([])) : undefined), [actif]);
   return l;
 }
-export const enregistrerIndex = (liste) => setDoc(doc(db, C, "index"), { json: JSON.stringify(liste.filter((d) => !d.integre).map((d) => ({ ...normaliserSupport(d), donnees: "" }))), majLe: serverTimestamp() });
+// 3 déc. 2026 (Rebecca) : vue de l'équipe commerciale (Jérémy) = les mêmes documents, sans copie des fichiers.
+// Seulement la liste des documents partageables (ni internes, ni brouillons, ni archivés) et leurs numéros,
+// que les règles v44 utilisent pour n'ouvrir QUE ces fichiers-là.
+export const indexCommercial = (liste) => (liste || []).filter((d) => !d.integre && d.niveau !== "interne" && d.statut !== "brouillon" && !d.archive).map((d) => ({ ...normaliserSupport(d), donnees: "" }));
+export function useIndexCommercial(actif = true) {
+  const [l, setL] = useState(null);
+  useEffect(() => (actif ? onSnapshot(doc(db, C, "indexCommercial"), (s) => {
+    try { setL((JSON.parse((s.exists() && s.data().json) || "[]") || []).map(normaliserSupport)); } catch (x) { setL([]); }
+  }, () => setL([])) : undefined), [actif]);
+  return l;
+}
+export async function synchroniserIndexCommercial(liste) {
+  const l = indexCommercial(liste);
+  const json = JSON.stringify(l);
+  const s = await getDoc(doc(db, C, "indexCommercial")).catch(() => null);
+  if (s && s.exists() && s.data().json === json) return false;
+  await setDoc(doc(db, C, "indexCommercial"), { json, ids: l.map((d) => d.id), majLe: serverTimestamp() });
+  return true;
+}
+export async function enregistrerIndex(liste) {
+  await setDoc(doc(db, C, "index"), { json: JSON.stringify(liste.filter((d) => !d.integre).map((d) => ({ ...normaliserSupport(d), donnees: "" }))), majLe: serverTimestamp() });
+  await synchroniserIndexCommercial(liste).catch(() => {}); // Jérémy voit tout de suite les changements
+}
 export function useConfigSupports() {
   const [c, setC] = useState(null);
   useEffect(() => onSnapshot(doc(db, C, "config"), (s) => setC(lireConfig(s.exists() ? s.data().json : "{}")), () => setC(lireConfig("{}"))), []);

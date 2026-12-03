@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { addDoc, collection, deleteDoc, doc, increment, onSnapshot, query, runTransaction, serverTimestamp, setDoc, where } from "firebase/firestore";
 import { db } from "./firebase.js";
-import { ajouterJournal, annuairePublic, candidatureVersDossier, fusionnerDossiers, lireAnnuaire, lireCategories, lireDossiers, normaliserDossier } from "./pricing/pros.js";
+import { vueCommerciale, ajouterJournal, annuairePublic, candidatureVersDossier, fusionnerDossiers, lireAnnuaire, lireCategories, lireDossiers, normaliserDossier } from "./pricing/pros.js";
 import { lireAgenda, normaliserRdv, quartsDe, quartsOccupes } from "./pricing/prosAgenda.js";
 import { lireParams } from "./pricing/livraisonPartenaire.js";
 
@@ -11,14 +11,14 @@ import { lireParams } from "./pricing/livraisonPartenaire.js";
 
 export const aujourdhuiIsrael = () => new Date().toLocaleDateString("sv-SE", { timeZone: "Asia/Jerusalem" });
 
-function useDocJson(chemin, lire) {
+function useDocJson(chemin, lire, actif = true) {
   const [v, setV] = useState(null);
-  useEffect(() => onSnapshot(doc(db, ...chemin), (s) => setV(lire(s.exists() ? s.data().json : null)), () => setV(lire(null))), [chemin.join("/")]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => (actif ? onSnapshot(doc(db, ...chemin), (s) => setV(lire(s.exists() ? s.data().json : null)), () => setV(lire(null))) : undefined), [chemin.join("/"), actif]); // eslint-disable-line react-hooks/exhaustive-deps
   return v;
 }
 export const useCategoriesPros = () => useDocJson(["reglages", "prosCategories"], lireCategories);
 export const useAnnuairePros = () => useDocJson(["reglages", "prosAnnuaire"], lireAnnuaire);
-export const useDossiersPros = () => useDocJson(["admin", "prosDossiers"], lireDossiers);
+export const useDossiersPros = (actif = true) => useDocJson(["admin", "prosDossiers"], lireDossiers, actif);
 
 // Logo et photos publiques d'une fiche (reglages/prosImg_ID : 1 Mo maximum, 4 photos reduites)
 export function useImagesPro(id) {
@@ -47,6 +47,8 @@ export async function publierAnnuaire(dossiers, categories) {
   const visible = await pageProsVisible().catch(() => false);
   const liste = visible ? annuairePublic(dossiers, categories, aujourdhuiIsrael()) : [];
   await setDoc(doc(db, "reglages", "prosAnnuaire"), { json: JSON.stringify(liste), majLe: serverTimestamp() });
+  // 3 déc. 2026 : vue commerciale pour l'équipe (Jérémy) : coordonnées et suivi, sans aucune donnée privée (règles v44)
+  await setDoc(doc(db, "commercial", "annuaire"), { json: JSON.stringify(vueCommerciale(dossiers)), majLe: serverTimestamp() }).catch(() => {});
   return { visible, nombre: liste.length };
 }
 // 3 déc. 2026 (incident Mode & Tendances 26) : écriture sûre, voir fusionnerDossiers. `supprimes` = seuls ids retirés.
@@ -278,4 +280,11 @@ export async function supprimerEspacePro(proId, codeInvitation) {
   await parProId("prosCreneaux");
   await deleteDoc(doc(db, "prosAgenda", proId)).catch(() => {});
   await deleteDoc(doc(db, "prosStats", proId)).catch(() => {});
+}
+
+// Vue commerciale (équipe) : lecture seule
+export function useVueCommerciale(actif = true) {
+  const [l, setL] = useState(null);
+  useEffect(() => (actif ? onSnapshot(doc(db, "commercial", "annuaire"), (s) => { try { setL(JSON.parse((s.exists() && s.data().json) || "[]")); } catch { setL([]); } }, () => setL([])) : undefined), [actif]);
+  return l;
 }

@@ -8,7 +8,7 @@ import {
   abonnementDepuisContrat, adresseDepuisNom, adresseUnique, ajouterJournalPage, calculTarif, changerModele, compteurEspace, contratDepuisTarif,
   contratEnVigueur, dupliquerPage, enLigne, enMo, erreursPage, libelleStatutPage, lienApercu, lienPage, lienWhatsAppPage, modele, modifsNonPubliees,
   nombrePhotos, normaliserPage, pagePublique, pageVide, poidsPhotos, restaurerVersion, sectionsDePage, sectionsPermises,
-  formulePage, modelesPour, offreLancement, pageDepuisFicheResto,
+  formulePage, modelesPour, offreLancement, pageDepuisFicheResto, appliquerEditionPro,
 } from "./pricing/pagesPro.js";
 import { fraisCreationMenu, moisMenuLancement, offreLancementMenu, prixMenuLancement, prixMenuMensuel } from "./menusRestosBase.js";
 import { useVitrineRestos } from "./vitrineRestosBase.js";
@@ -16,7 +16,7 @@ import { CATEGORIES_DEFAUT, FORMULES_PRO, dossierVide, etatAbonnement, libelleFo
 import { aujourdhuiIsrael, enregistrerDossiers, modifierDossier, useCategoriesPros, useDossiersPros } from "./prosBase.js";
 import {
   ajouterPhoto, creerApercu, enregistrerPageAdmin, exporterPages, lirePublique, publierPage, rangerPhotos, restaurerSauvegarde, retirerPage,
-  copierLogosVersAnnuaire, supprimerApercu, useGrilleDigitalPro, usePagesAdmin, usePhoto, useVersionsPage, lireContratsSignes, lienSurFicheResto,
+  copierLogosVersAnnuaire, supprimerApercu, useGrilleDigitalPro, usePagesAdmin, usePhoto, useVersionsPage, lireContratsSignes, lienSurFicheResto, useEditionPro,
 } from "./pagesProBase.js";
 import { SITE_OFFICIEL } from "./site.js";
 import { DUREES_CALCUL, coutSurDuree, messageProposition, propositionDepuisCalcul, propositionPdf } from "./pricing/propositionCommerciale.js";
@@ -326,6 +326,15 @@ function Editeur({ pageInitiale, pages, dossiers, categories, grille, onRetour, 
   const minuteur = useRef(null);
   const derniere = useRef(page);
   const base = useRef(pageInitiale.majLeMs); // version de la page chargée ou enregistrée en dernier (anti-écrasement)
+  // 3 déc. 2026 : ce que le pro (Business) a modifié lui-même dans son espace est repris ici avant toute republication
+  const editionPro = useEditionPro(page.type === "pro" ? page.proId : "");
+  const reprise = useRef(false);
+  useEffect(() => {
+    if (reprise.current || !editionPro || !(Number(editionPro.majLeMs) > Number(page.publieeLeMs || 0))) return;
+    reprise.current = true;
+    setPage((p) => ajouterJournalPage(appliquerEditionPro(p, editionPro.edition), `Modifications du professionnel reprises (${new Date(editionPro.majLeMs).toLocaleString("fr-FR", { timeZone: "Asia/Jerusalem" })})`));
+    setInfo("Le professionnel a modifié sa vitrine lui-même : ses changements sont repris dans ce brouillon.");
+  }, [editionPro]); // eslint-disable-line react-hooks/exhaustive-deps
   const conflit = useRef(false);
   const sauver = async (p) => {
     if (conflit.current) throw new Error("CONFLIT");

@@ -161,7 +161,7 @@ export default function PageProVue({ page, largeur = 0, apercu = false }) {
           <article key={i} className="pv-produit">
             {x.photo && d.produits !== "menu" && d.produits !== "liste" && <Img id={x.photo} alt={x.nom} className="pv-produit-photo" />}
             <div className="pv-produit-texte">
-              <div className="pv-produit-ligne"><h3>{x.nom}</h3>{d.produits === "menu" && <span className="pv-points" aria-hidden="true" />}{x.prix && <span className="pv-prix">{x.prix}</span>}</div>
+              <div className="pv-produit-ligne"><h3>{x.nom}</h3>{d.produits === "menu" && <span className="pv-points" aria-hidden="true" />}{x.disponible === false ? <span className="pv-prix">Indisponible</span> : x.prix && <span className="pv-prix">{x.prix}</span>}</div>
               {x.description && <p>{x.description}</p>}
               {wa && x.nom && d.produits !== "menu" && <a className="pv-lien-produit" href={lienWhatsAppPage(p.whatsapp || p.telephone, messageProduit(x.nom))} target="_blank" rel="noopener noreferrer">Demander sur WhatsApp →</a>}
             </div>

@@ -180,7 +180,12 @@ test("textes commerciaux : personnalisation, aperçu sans mot coupé, sans prix"
   egal(new Set(MESSAGES_COMMERCIAUX.map((m) => m.categorie)).size >= 8, true);
 });
 import { statSync } from "fs";
-test("kit (3 déc. soir) : aucun brouillon, chaque PDF présent avec sa taille exacte, coursiers et couvertures finalisés", () => {
+test("kit intégré (3 déc. soir) : les 46 documents actifs et complets (fichier, miniature, pages). Les documents que Rebecca ajoute elle-même peuvent rester en brouillon (non concernés)", () => {
+  egal(KIT_DOCUMENTS.length, 46);
+  for (const d of KIT_DOCUMENTS.filter((x) => x.url && x.url.endsWith(".pdf"))) {
+    vrai(d.pages >= 1 && d.nom && d.rubrique && (d.categorie || d.rubrique === "grilles"), d.id);
+    vrai(!d.apercu || statSync(new URL("../public" + d.apercu, import.meta.url)).size > 1000, d.id + " miniature");
+  }
   egal(KIT_DOCUMENTS.filter((d) => d.statut === "brouillon").map((d) => d.id), []);
   egal(MESSAGES_COMMERCIAUX.filter((d) => d.statut === "brouillon" && !d.archive).map((d) => d.id), []);
   for (const d of KIT_DOCUMENTS.filter((x) => x.url && x.url.endsWith(".pdf"))) egal(statSync(new URL("../public" + d.url, import.meta.url)).size, d.octets, d.id);

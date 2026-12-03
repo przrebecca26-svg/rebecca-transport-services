@@ -39,7 +39,6 @@ export const NIVEAUX = [
   { v: "commercial", l: "Commercial (envoyé à un prospect)" },
   { v: "confidentiel", l: "Confidentiel (moi seule)" },
 ];
-export const libelleNiveau = (v) => (NIVEAUX.find((n) => n.v === v) || NIVEAUX[1]).l;
 
 /* ---------- Grilles à partir des vrais tarifs ---------- */
 // Une grille = { id, titre, sousTitre, activite, sections: [{ titre, lignes: [{ libelle, valeur }], notes: [] }] }
@@ -198,78 +197,169 @@ export function grilleTexte(g, date = "") {
 }
 
 /* ---------- PDF d'une grille (plusieurs pages si besoin) ---------- */
-export function grillePdf(g, date = "") {
+// 3 déc. 2026 : plus de dernière page presque vide. Si la dernière page est remplie à moins d'un quart, on resserre
+// les ESPACEMENTS (jamais la taille du texte, qui reste à 10,5 pt) pour tout faire tenir sur une page de moins.
+export function miseEnPageGrille(g, date = "", k = 1) {
   const L = A4.largeur, H = A4.hauteur, m = 50;
   const pages = [];
   let el = [];
   let y = 0;
+  const lh = 14 * k;
   const entete = (premiere) => {
     el.push({ t: "rect", x: 0, y: 0, w: L, h: premiere ? 110 : 50, fond: NOIR });
     el.push({ t: "texte", x: m, y: premiere ? 52 : 32, texte: "Rebecca Services", taille: premiere ? 24 : 14, gras: true, couleur: CREME });
     if (premiere) el.push({ t: "texte", x: m, y: 78, texte: `${g.titre} · ${g.sousTitre}`, taille: 10, couleur: ROSE });
     el.push({ t: "trait", x1: 0, y1: premiere ? 110 : 50, x2: L, y2: premiere ? 110 : 50, couleur: OR, epaisseur: 3 });
     y = premiere ? 145 : 80;
-    if (premiere && date) { el.push({ t: "texte", x: m, y, texte: `Tarifs en vigueur au ${fr(date)}`, taille: 10, couleur: GRIS }); y += 24; }
+    if (premiere && date) { el.push({ t: "texte", x: m, y, texte: `Tarifs en vigueur au ${fr(date)}`, taille: 10, couleur: GRIS }); y += 24 * k; }
   };
   const pied = () => el.push({ t: "texte", x: L / 2, y: H - 30, texte: "rebeccaservices.com · WhatsApp +972 54-738-0193", taille: 9, couleur: OR, align: "centre" });
   const place = (h) => { if (y + h > H - 60) { pied(); pages.push(el); el = []; entete(false); } };
   entete(true);
   for (const s of g.sections) {
     if (!s.lignes.length && !s.notes.length) continue;
-    place(50);
+    place(50 * k);
     el.push({ t: "texte", x: m, y, texte: s.titre, taille: 13, gras: true, couleur: NOIR });
-    y += 20;
+    y += 20 * k;
     for (const l of s.lignes) {
       const valeur = couper(l.valeur, 10.5, 200);
       const lib = couper(l.libelle, 10.5, L - 2 * m - 215);
-      const h = 14 * Math.max(valeur.length, lib.length) + 8;
+      const h = lh * Math.max(valeur.length, lib.length) + 8 * k;
       place(h);
-      lib.forEach((t, i) => el.push({ t: "texte", x: m, y: y + i * 14, texte: t, taille: 10.5, couleur: NOIR }));
-      valeur.forEach((t, i) => el.push({ t: "texte", x: L - m, y: y + i * 14, texte: t, taille: 10.5, gras: true, couleur: NOIR, align: "droite" }));
+      lib.forEach((t, i) => el.push({ t: "texte", x: m, y: y + i * lh, texte: t, taille: 10.5, couleur: NOIR }));
+      valeur.forEach((t, i) => el.push({ t: "texte", x: L - m, y: y + i * lh, texte: t, taille: 10.5, gras: true, couleur: NOIR, align: "droite" }));
       y += h;
-      el.push({ t: "trait", x1: m, y1: y - 6, x2: L - m, y2: y - 6, couleur: "#e3d6d2" });
+      el.push({ t: "trait", x1: m, y1: y - 6 * k, x2: L - m, y2: y - 6 * k, couleur: "#e3d6d2" });
     }
-    for (const n of s.notes) for (const t of couper(n, 9.5, L - 2 * m)) { place(14); el.push({ t: "texte", x: m, y, texte: t, taille: 9.5, couleur: GRIS }); y += 13; }
-    y += 16;
+    for (const n of s.notes) for (const t of couper(n, 9.5, L - 2 * m)) { place(13); el.push({ t: "texte", x: m, y, texte: t, taille: 9.5, couleur: GRIS }); y += 13; }
+    y += 16 * k;
   }
   pied();
   pages.push(el);
-  return fabriquerPdfPages({ fond: CREME, pages, titre: `Rebecca Services - ${g.titre}` });
+  const remplissage = pages.length > 1 ? (y - 80) / (H - 60 - 80) : 1;
+  return { pages, remplissage };
+}
+export function grillePdf(g, date = "") {
+  let choix = miseEnPageGrille(g, date, 1);
+  if (choix.remplissage < 0.25) {
+    for (const k of [0.92, 0.85, 0.78]) {
+      const essai = miseEnPageGrille(g, date, k);
+      if (essai.pages.length < choix.pages.length) { choix = essai; break; }
+    }
+  }
+  return fabriquerPdfPages({ fond: CREME, pages: choix.pages, titre: `Rebecca Services - ${g.titre}` });
 }
 
 /* ---------- Mes documents ---------- */
-export const TAILLE_MAX_OCTETS = 700000; // un document Firestore fait 1 Mo au plus (texte base64 compris)
+export const TAILLE_MAX_OCTETS = 25 * 1024 * 1024; // 3 déc. 2026 : fichiers découpés en morceaux (voir stockageSupports.js)
 export const TYPES_FICHIER = ["application/pdf", "image/jpeg", "image/png"];
 export function erreurFichier(f) {
   if (!f) return "Choisis un fichier.";
   if (!TYPES_FICHIER.includes(f.type)) return "Seulement un PDF, un JPG ou un PNG.";
-  if (f.size > TAILLE_MAX_OCTETS) return `Fichier trop lourd (${Math.round(f.size / 1024)} Ko) : 700 Ko au plus. Pour un gros PDF, envoie-le en plusieurs parties ou ses pages en JPG.`;
+  if (f.size > TAILLE_MAX_OCTETS && !/^image\//.test(f.type)) return `Fichier trop lourd (${Math.round(f.size / 1048576)} Mo) : 25 Mo au plus par PDF. Exporte-le un peu plus léger (ChatGPT ou Canva le font).`;
   return "";
 }
+export const RUBRIQUES = [
+  { v: "catalogues", l: "Mes catalogues de présentation", court: "Catalogues", texte: "Beaux visuels commerciaux classés par activité." },
+  { v: "grilles", l: "Mes grilles tarifaires", court: "Grilles", texte: "Tarifs du site, conditions, suppléments et options." },
+  { v: "livret", l: "Mon livret commercial", court: "Livret", texte: "Présentation complète, par chapitre ou en entier." },
+  { v: "publicites", l: "Mes publicités et visuels", court: "Publicités", texte: "Instagram, Facebook, stories, WhatsApp, flyers et affiches, sans prix." },
+  { v: "arguments", l: "Mes arguments et outils", court: "Arguments", texte: "Messages de prospection, relances, avantages, réponses aux objections." },
+  { v: "archives", l: "Mes documents et archives", court: "Archives", texte: "Tous les documents, anciennes versions et éléments archivés." },
+];
+export const SECTIONS_CATALOGUES = ["Présentation générale de Rebecca Services", "Coursier, livraison et transport", "Restaurants et traiteurs partenaires", "Réseau de professionnels", "Boutiques et commerces partenaires", "Référencement gratuit", "Formules Vitrine, Business et Pack Pro", "Digital et applications", "Boutique Epoxy et créations", "Nails Prestige", "Prestige Hair", "Prestige Slim & Lift", "RegenX"];
+export const FORMATS_PUBLICITE = ["Publications Instagram et Facebook", "Stories", "Visuels WhatsApp", "Flyers", "Affiches", "Visuels de prospection"];
+export const TYPES_ARGUMENT = ["Présentation d'une offre", "Arguments de vente", "Avantages partenaires", "Comparatif des formules", "Message WhatsApp", "Message de relance", "Réponse à une objection", "Offre de lancement"];
+export const categoriesDefaut = () => ({ catalogues: [...SECTIONS_CATALOGUES], publicites: [...FORMATS_PUBLICITE], arguments: [...TYPES_ARGUMENT], livret: ["Livret complet", "Chapitres"], archives: ["Documents", "Anciennes versions"] });
+export function lireConfig(json) {
+  let c = {};
+  try { c = JSON.parse(json || "{}") || {}; } catch (x) { c = {}; }
+  const d = categoriesDefaut();
+  const cats = {};
+  for (const r of Object.keys(d)) cats[r] = Array.isArray((c.categories || {})[r]) ? c.categories[r].map((x) => txt(x, 80)).filter(Boolean).slice(0, 60) : d[r];
+  return { categories: cats, enCours: Array.isArray(c.enCours) ? c.enCours.slice(0, 20) : [] };
+}
+// Kit commercial déjà réalisé (projet Rebecca Services) : intégré au site, sans réimport (visuels sans prix)
+const kit = (fichier, nom, activite, categorie, rubrique = "publicites") => ({ id: "kit_" + fichier.replace(/\W+/g, "_"), integre: true, nom, activite, rubrique, categorie, niveau: "public", statut: "finalise", type: "image/jpeg", url: `/brand/kit/${fichier}`, version: "2026-11-08", source: "kit" });
+export const KIT_INTEGRE = [
+  kit("00_publicite_generale.jpg", "Publicité générale Rebecca Services", "general", "Affiches"),
+  kit("01_services_coursier.jpg", "Services coursier", "coursier", "Publications Instagram et Facebook"),
+  kit("02_nails_prestige.jpg", "Nails Prestige", "nails", "Publications Instagram et Facebook"),
+  kit("03_prestige_hair.jpg", "Prestige Hair", "hair", "Publications Instagram et Facebook"),
+  kit("04_regenx.jpg", "RegenX", "regenx", "Publications Instagram et Facebook"),
+  kit("05_prestige_slim_lift.jpg", "Prestige Slim & Lift", "slim", "Publications Instagram et Facebook"),
+  kit("06_boutique_epoxy.jpg", "Boutique Epoxy", "epoxy", "Publications Instagram et Facebook"),
+  kit("07_digital_applications.jpg", "Digital & Applications", "digital", "Publications Instagram et Facebook"),
+  kit("08_affiche_services_coursier.jpg", "Affiche services coursier", "coursier", "Affiches"),
+  kit("09_sur_la_route.jpg", "Sur la route", "coursier", "Visuels de prospection"),
+  kit("10_mon_outil_de_travail.jpg", "Mon outil de travail", "coursier", "Visuels de prospection"),
+  kit("11_direction_la_livraison.jpg", "Direction la livraison", "coursier", "Stories"),
+  kit("12_planche_mes_journees.jpg", "Planche « Mes journées »", "general", "Visuels de prospection"),
+  kit("13_affiche_complete.jpg", "Affiche complète", "general", "Affiches"),
+  kit("14_affiche_et_scenes.jpg", "Affiche et scènes", "general", "Affiches"),
+  kit("Rebecca-Services-affiche-avis-voiture.jpg", "Affiche « Votre avis » (voiture)", "general", "Flyers"),
+  { ...kit("QR_restaurant_partenaire.png", "QR code restaurant partenaire", "restos", "Visuels de prospection"), type: "image/png" },
+];
 export function normaliserSupport(d) {
   const v = d || {};
+  const niveau = v.niveau === "confidentiel" ? "interne" : v.niveau;
   return {
-    id: txt(v.id, 40),
+    id: txt(v.id, 60),
     nom: txt(v.nom, 100) || "Document",
+    rubrique: RUBRIQUES.some((r) => r.v === v.rubrique) ? v.rubrique : (v.source === "grille" ? "grilles" : "archives"),
+    categorie: txt(v.categorie, 80),
     activite: ACTIVITES_SUPPORTS.some((a) => a.v === v.activite) ? v.activite : "general",
-    niveau: NIVEAUX.some((n) => n.v === v.niveau) ? v.niveau : "commercial",
+    niveau: ["public", "commercial", "interne"].includes(niveau) ? niveau : "commercial",
+    statut: v.statut === "brouillon" ? "brouillon" : "finalise",
+    favori: v.favori === true,
+    archive: v.archive === true,
     prospectId: txt(v.prospectId, 30),
     prospectNom: txt(v.prospectNom, 80),
     version: /^\d{4}-\d{2}-\d{2}$/.test(v.version || "") ? v.version : "",
+    numero: Math.max(1, Math.round(Number(v.numero) || 1)),
+    versionDe: txt(v.versionDe, 60),
+    ordre: Number.isFinite(Number(v.ordre)) ? Number(v.ordre) : 999,
     note: txt(v.note, 300),
-    type: TYPES_FICHIER.includes(v.type) ? v.type : "application/pdf",
+    texte: txt(v.texte, 4000),
+    type: TYPES_FICHIER.includes(v.type) || v.type === "text/plain" ? v.type : "application/pdf",
     octets: Number(v.octets) || 0,
-    source: v.source === "grille" ? "grille" : "fichier",
+    octetsMiniature: Number(v.octetsMiniature) || 0,
+    morceaux: Math.max(0, Math.round(Number(v.morceaux) || 0)),
+    hash: /^[0-9a-f]{64}$/.test(v.hash || "") ? v.hash : "",
+    hashSource: /^[0-9a-f]{64}$/.test(v.hashSource || "") ? v.hashSource : "",
+    stockage: ["firestore", "storage", "site"].includes(v.stockage) ? v.stockage : "firestore",
+    url: typeof v.url === "string" && v.url.startsWith("/brand/") ? v.url : "",
+    integre: v.integre === true,
+    source: ["grille", "fichier", "kit", "texte"].includes(v.source) ? v.source : "fichier",
     donnees: typeof v.donnees === "string" ? v.donnees : "",
     creeLeMs: Number(v.creeLeMs) || 0,
   };
 }
-export function filtrerSupports(l, { activite = "", niveau = "", prospect = "" } = {}) {
+export const libelleNiveau = (v) => ({ public: "Public (sans prix)", commercial: "Commercial (client)", interne: "Interne (moi seule)" })[v] || "Commercial (client)";
+export const NIVEAUX_V2 = [{ v: "public", l: "Public (sans prix)" }, { v: "commercial", l: "Commercial (client)" }, { v: "interne", l: "Interne (moi seule)" }];
+const sansAccent = (x) => String(x || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+export const typeDoc = (d) => (d.source === "texte" ? "texte" : d.type === "application/pdf" ? "pdf" : "image");
+// Recherche et filtres : rubrique, activité, type, mois, texte, favoris ; archives seulement dans la rubrique Archives
+export function filtrerSupports(l, { rubrique = "", activite = "", type = "", mois = "", texte = "", favoris = false, prospect = "", niveau = "" } = {}) {
+  const q = sansAccent(texte).trim();
   return (l || [])
-    .filter((d) => (!activite || d.activite === activite) && (!niveau || d.niveau === niveau) && (!prospect || d.prospectId === prospect))
-    .sort((a, b) => (b.version || "").localeCompare(a.version || "") || b.creeLeMs - a.creeLeMs);
+    .filter((d) => (rubrique === "archives" ? true : !d.archive) && (!rubrique || rubrique === "archives" || d.rubrique === rubrique))
+    .filter((d) => (!activite || d.activite === activite) && (!type || typeDoc(d) === type) && (!mois || (d.version || "").startsWith(mois)))
+    .filter((d) => (!favoris || d.favori) && (!prospect || d.prospectId === prospect) && (!niveau || d.niveau === niveau))
+    .filter((d) => !q || sansAccent(`${d.nom} ${d.categorie} ${d.note} ${d.texte}`).includes(q))
+    .sort((a, b) => (b.favori - a.favori) || (a.ordre - b.ordre) || (b.version || "").localeCompare(a.version || "") || b.creeLeMs - a.creeLeMs);
 }
-// Regroupe par activité (ordre de la liste des activités) ; dans chaque activité, les versions d'un même nom se suivent
+export function parCategorie(l, categories = []) {
+  const ordre = [...categories, ""];
+  const groupes = new Map(ordre.map((c) => [c, []]));
+  for (const d of l) { const c = categories.includes(d.categorie) ? d.categorie : ""; groupes.get(c).push(d); }
+  return [...groupes.entries()].filter(([, docs]) => docs.length).map(([categorie, docs]) => ({ categorie: categorie || "Autres", docs }));
+}
+// Remplacer par une nouvelle version : l'ancienne est archivée (gardée), la nouvelle reprend rubrique, catégorie, favori
+export function nouvelleVersion(ancien, champs, quandMs = Date.now()) {
+  return { ...ancien, ...champs, id: champs.id, numero: (ancien.numero || 1) + 1, versionDe: ancien.versionDe || ancien.id, archive: false, creeLeMs: quandMs };
+}
+// Regroupe par activité (ancienne présentation, gardée pour compatibilité)
 export function parActivite(l) {
   return ACTIVITES_SUPPORTS.map((a) => ({ activite: a, docs: l.filter((d) => d.activite === a.v) })).filter((x) => x.docs.length);
 }

@@ -246,3 +246,11 @@ html:has(.theme-sombre), body:has(.theme-sombre) { background: #080709; }
   .theme-sombre .ts-contenu h2 { font-size: 1.35rem; line-height: 1.25; }
   .theme-sombre .ts-contenu .pp-bloc h3 { font-size: 1.1rem; }
 }
+/* 3 déc. 2026, 17h40 (2e capture) : titre en double masqué, plus de bande noire derrière les filtres, boutons des cartes plus petits */
+@media (max-width: 600px) {
+  .theme-sombre .ts-contenu .pg-admin > h2:first-child { display: none; }
+  .theme-sombre .ts-contenu .pg-filtres { background: transparent; }
+  .theme-sombre .ts-contenu .pg-filtres button { padding: 7px 12px; font-size: 14px; }
+  .theme-sombre .ts-contenu .pp-bloc .pp-bouton, .theme-sombre .ts-contenu .pp-bloc .bouton-secondaire { padding: 7px 14px; font-size: 14px; margin-top: 6px; }
+  .theme-sombre .ts-contenu .pp-bloc h3 { font-size: 1.05rem; }
+}

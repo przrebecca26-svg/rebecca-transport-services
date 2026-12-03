@@ -199,7 +199,7 @@ function EPOXY_DEPART() {
     e("Décoration", "Support de téléphone", 65),
     e("Décoration", "Carrousel", null, v(["Avec lumière", 150], ["Sans lumière", 125])),
     e("Décoration", "Vase petit", 125),
-    e("Décoration", "Miroir coquillages", 45),
+    e("Décoration", "Miroir coquillages", 145), // 3 déc. 2026 : aligné sur le catalogue en ligne (décision de Rebecca)
     e("Décoration", "Vase sac", 550, { description: MARQUE }),
     e("Rangement", "Petite boîte à bijoux", 55),
     e("Rangement", "Boîte de rangement", null, v(["Petite", 75], ["Moyenne", 95], ["Grande", 120])),

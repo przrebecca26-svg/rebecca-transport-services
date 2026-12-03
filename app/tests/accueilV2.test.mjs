@@ -132,3 +132,14 @@ test("dates de début et de fin respectées", () => {
   egal(annoncesActives(c, "2026-11-27").length, 0);
 });
 test("accueil vide : rien à la une", () => egal(misEnAvantListe(accueilVide(), P).length, 0));
+
+section("Annuaire : un pro dans toutes ses sous-catégories (3 déc. 2026)");
+test("boutique de vêtements femme : Vêtements, Mode féminine et Prêt-à-porter", () => {
+  const mode = C.categories.find((c) => c.id === "mode");
+  const p2 = P.find((p) => p.id === "p2");
+  const specs = specialitesDuPartenaire(C, p2, mode);
+  vrai(["vetements", "mode-feminine", "pret-a-porter"].every((s) => specs.includes(s)));
+  vrai(!specs.includes("chaussures"));
+  for (const s of ["vetements", "mode-feminine", "pret-a-porter"]) vrai(partenairesDeCategorie(C, P, "mode", { specialite: s }).some((p) => p.id === "p2"));
+});
+test("le compteur d'une catégorie compte chaque pro une seule fois", () => egal(nombreParCategorie(C, P).mode, 1));

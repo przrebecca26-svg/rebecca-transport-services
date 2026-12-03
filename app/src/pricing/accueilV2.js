@@ -173,7 +173,7 @@ export const annoncesActives = (config, jour) => (config.annonces || []).filter(
 
 /* ---------- Partenaires : pros (annuaire public) + restaurants (vitrine) ---------- */
 // Zone par défaut de mes activités quand leur fiche n'existe pas (sinon : la ville et la zone de la fiche)
-export const ZONES_RS = { nails: "Netanya et alentours", hair: "Netanya et alentours", regenx: "Netanya et alentours", slim: "Netanya et alentours", epoxy: "Netanya et alentours", digital: "Toute Israël, à distance" };
+export const ZONES_RS = { nails: "Netanya et alentours", hair: "Netanya et alentours", regenx: "Netanya et alentours", slim: "Netanya et alentours", epoxy: "Netanya et alentours", digital: "Tout Israël, à distance" };
 // 27 nov. 2026, 15h30 (Rebecca) : ses activités (fiches « Activité Rebecca Services ») font partie de l'annuaire, en premier
 // Test / démonstration (2 déc. 2026, Rebecca) : exclus du public, des 10 places, des abonnements, du CA et des stats
 export const estDemo = (x) => !!x && (x.demo === true || x.test === true || x.statut === "test" || x.statut === "demo");
@@ -202,7 +202,7 @@ export function partenairesDepuis(fiches = [], restos = []) {
 }
 
 // Catégories par défaut de mes activités (Rebecca peut les changer dans l'admin, onglet « Partenaires »)
-const CATS_RS = { nails: ["beaute"], hair: ["beaute"], regenx: ["beaute"], slim: ["beaute", "sante"], digital: ["services-pro"], epoxy: ["autres"] };
+const CATS_RS = { coursier: ["coursiers"], transport: ["coursiers"], nails: ["beaute"], hair: ["beaute"], regenx: ["beaute"], slim: ["beaute", "sante"], digital: ["services-pro"], epoxy: ["autres"] };
 // Catégories d'un partenaire : choix de Rebecca (classement) sinon rangement automatique (ancien métier, restaurant)
 export function categoriesDuPartenaire(config, p) {
   const choix = config.classement[p.cle];
@@ -217,12 +217,41 @@ export function categoriesDuPartenaire(config, p) {
   }
   return parAncien;
 }
+// 3 déc. 2026 (feuille de route : « un pro visible dans toutes ses sous-catégories ») : mots qui rangent aussi un pro
+// dans une spécialité, même si le nom exact de la spécialité n'est pas dans sa fiche (« robes femme » → Mode féminine)
+export const MOTS_SPECIALITES = {
+  "vetements": ["vetement", "robe", "robes", "jupe", "pantalon", "tenue", "tenues", "t-shirt", "chemise", "habit", "habits", "pret-a-porter", "pret a porter"],
+  "mode-feminine": ["femme", "femmes", "feminin", "feminine", "robe", "robes", "jupe", "lingerie"],
+  "pret-a-porter": ["pret a porter", "vetement", "vetements", "collection", "collections", "tenue", "tenues"],
+  "maroquinerie": ["sac", "sacs", "portefeuille", "cuir", "pochette"],
+  "sacs": ["sac", "pochette", "cabas"],
+  "chaussures": ["chaussure", "basket", "baskets", "sandale", "sandales", "talons", "escarpins", "bottes"],
+  "accessoires": ["accessoire", "ceinture", "foulard", "lunettes", "chapeau", "bijou", "bijoux", "montre"],
+  "bijoux": ["bijou", "collier", "bracelet", "bague", "boucles d'oreilles", "boucles"],
+  "createurs": ["createur", "creatrice", "fait main", "artisanal", "artisanale"],
+  "coiffure": ["coiffeur", "coiffeuse", "cheveux", "brushing", "coupe", "barbier"],
+  "onglerie": ["ongle", "ongles", "manucure", "pedicure", "nail", "gel", "vernis", "semi permanent"],
+  "esthetique": ["estheticienne", "soin du visage", "soins du visage", "visage", "peau"],
+  "maquillage": ["maquilleuse", "make up", "makeup"],
+  "epilation": ["epilation", "cire", "laser"],
+  "cils-et-sourcils": ["cils", "sourcils", "extension de cils", "rehaussement", "microblading"],
+  "massage": ["massage", "masseuse", "masseur", "relaxation"],
+  "patisseries": ["patisserie", "patissier", "gateau", "gateaux", "cake", "cupcakes"],
+  "boulangeries": ["boulangerie", "boulanger", "pain", "viennoiserie"],
+  "traiteurs": ["traiteur", "buffet", "evenement", "plateaux"],
+  "sushis": ["sushi", "maki", "japonais"],
+  "menage": ["menage", "femme de menage", "nettoyage"],
+  "photographe": ["photo", "photographe", "photographie", "shooting"],
+  "photographie": ["photo", "photographe", "shooting"],
+  "soutien-scolaire": ["soutien", "devoirs", "cours"],
+};
 // Spécialités : choix de Rebecca, sinon celles qui apparaissent dans son métier ou ses prestations
 export function specialitesDuPartenaire(config, p, categorie) {
   const choix = config.classement[p.cle];
   const specs = categorie ? categorie.specialites : config.categories.flatMap((c) => c.specialites);
   if (choix && choix.specs.length) return specs.filter((s) => choix.specs.includes(s.id)).map((s) => s.id);
-  return specs.filter((s) => correspond(s.nom, `${p.metier} ${p.recherche}`)).map((s) => s.id);
+  const texte = `${p.metier} ${p.recherche}`;
+  return specs.filter((s) => correspond(s.nom, texte) || (MOTS_SPECIALITES[s.id] || []).some((m) => correspond(m, texte))).map((s) => s.id);
 }
 export function partenairesDeCategorie(config, partenaires, categorieId, { specialite = "", ville = "" } = {}) {
   const c = config.categories.find((x) => x.id === categorieId);

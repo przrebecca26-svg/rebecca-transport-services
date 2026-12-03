@@ -103,10 +103,10 @@ section("Annuaire : réseaux et activités Rebecca Services (26 nov. 2026)");
 test("liens Instagram, Facebook, site", () => {
   egal([lienReseau("instagram", "@rebecca_services"), lienReseau("facebook", "RebeccaServices"), lienReseau("site", "rebeccaservices.com"), lienReseau("instagram", "pas valide !!")], ["https://www.instagram.com/rebecca_services", "https://www.facebook.com/RebeccaServices", "https://rebeccaservices.com", ""]);
 });
-test("activités : 5 fiches prêtes, RegenX non comprise, celles déjà créées ne reviennent pas", () => {
-  egal(ACTIVITES_RS_FICHES.length, 5);
+test("activités : 7 fiches prêtes (Transport et Coursier ajoutés le 3 déc.), RegenX non comprise, celles déjà créées ne reviennent pas", () => {
+  egal(ACTIVITES_RS_FICHES.length, 7);
   vrai(!ACTIVITES_RS_FICHES.some((a) => /regenx/i.test(a.nomCommercial)));
-  egal(activitesRSManquantes([{ nomCommercial: "Nails Prestige" }]).length, 4);
+  egal(activitesRSManquantes([{ nomCommercial: "Nails Prestige" }]).length, 6);
 });
 test("fiche publique d'une activité : mention, réseaux, jamais l'osek", () => {
   const cats = [{ id: "beaute", nom: "Beauté", visible: true }];

@@ -3,8 +3,8 @@
 // La securite repose sur la connexion administrateur et les regles Firestore.
 
 import { initializeApp } from "firebase/app";
-import { getAuth, GoogleAuthProvider } from "firebase/auth";
-import { getFirestore, initializeFirestore, persistentLocalCache, persistentSingleTabManager } from "firebase/firestore";
+import { getAuth, GoogleAuthProvider, connectAuthEmulator } from "firebase/auth";
+import { getFirestore, initializeFirestore, persistentLocalCache, persistentSingleTabManager, connectFirestoreEmulator } from "firebase/firestore";
 
 const firebaseConfig = {
   apiKey: "AIzaSyDZOjiRg9tgHo620Dqw1PYJuBciJ80Enmg",
@@ -43,6 +43,11 @@ else try {
 } catch (e) {
   console.warn("Firestore persistent cache unavailable, fallback to memory:", e && e.message);
   base = getFirestore(app);
+}
+// Contrôles visuels de Claude seulement (construction avec VITE_EMULATEUR=1) : jamais actif sur le vrai site
+if (import.meta.env && import.meta.env.VITE_EMULATEUR === "1") {
+  connectAuthEmulator(auth, "http://127.0.0.1:9099", { disableWarnings: true });
+  connectFirestoreEmulator(base, "127.0.0.1", 8089);
 }
 export const db = base;
 export const googleProvider = new GoogleAuthProvider();

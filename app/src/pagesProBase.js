@@ -3,7 +3,7 @@ import { collection, deleteDoc, doc, getDoc, onSnapshot, serverTimestamp, setDoc
 import { db } from "./firebase.js";
 import { reduirePhoto } from "./photoReduite.js";
 import {
-  ajouterVersion, jetonAleatoire, lirePagePublique, lireVersions, normaliserPage, pageHorsLigne, pagePublique, photosAEffacer, photosReferencees,
+  ajouterVersion, formulePage, jetonAleatoire, lirePagePublique, lireVersions, normaliserPage, pageHorsLigne, pagePublique, photosAEffacer, photosPermises, photosReferencees,
 } from "./pricing/pagesPro.js";
 
 // GENERATEUR DE PAGES PROFESSIONNELLES - lecture et ecriture Firebase (lot 1, 27 nov. 2026). Voir pricing/pagesPro.js.
@@ -55,6 +55,26 @@ export function useApercu(jeton) {
   return p;
 }
 
+// 3 déc. 2026 : la carte de l'annuaire montre le vrai logo du pro. Si sa fiche n'a pas de logo, on reprend celui de sa
+// vitrine publiée (seulement si sa formule autorise les photos). Un logo déjà mis dans la fiche n'est jamais remplacé.
+export async function copierLogoVersAnnuaire(page, dossier) {
+  if (!page || page.type !== "pro" || !page.proId || !page.logo || page.statut !== "publiee") return false;
+  if (!photosPermises(formulePage(page, dossier))) return false;
+  const ref = doc(db, "reglages", "prosImg_" + page.proId);
+  const s = await getDoc(ref);
+  if (s.exists() && s.data().logo) return false;
+  const ph = await getDoc(doc(db, "pagesPhotos", page.logo));
+  const donnees = ph.exists() ? ph.data().donnees || "" : "";
+  if (!/^data:image\//.test(donnees)) return false;
+  await setDoc(ref, { logo: donnees, photos: s.exists() ? (s.data().photos || []).slice(0, 4) : [], majLe: serverTimestamp() });
+  return true;
+}
+export async function copierLogosVersAnnuaire(pages, dossiers) {
+  let n = 0;
+  for (const p of pages || []) n += (await copierLogoVersAnnuaire(p, (dossiers || []).find((d) => d.id === p.proId)).catch(() => false)) ? 1 : 0;
+  return n;
+}
+
 // Publier : version en ligne + version gardee (5 dernieres) ; si l'adresse a change, l'ancienne est retiree
 export async function publierPage(page, dossier, versions, ancienneAdresse = "") {
   const maintenant = Date.now();
@@ -65,6 +85,7 @@ export async function publierPage(page, dossier, versions, ancienneAdresse = "")
   lot.set(doc(db, colVersions(p.type), p.id), { json: JSON.stringify(ajouterVersion(versions, p, maintenant)), majLe: serverTimestamp() });
   lot.set(doc(db, colAdmin(p.type), p.id), { json: JSON.stringify(p), majLe: serverTimestamp() });
   await lot.commit();
+  copierLogoVersAnnuaire(p, dossier).catch(() => {});
   return p;
 }
 // Suspendre / archiver / remettre en preparation : la page en ligne n'affiche plus que « momentanement indisponible »

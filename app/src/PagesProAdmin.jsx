@@ -16,7 +16,7 @@ import { CATEGORIES_DEFAUT, FORMULES_PRO, dossierVide, etatAbonnement, libelleFo
 import { aujourdhuiIsrael, enregistrerDossiers, useCategoriesPros, useDossiersPros } from "./prosBase.js";
 import {
   ajouterPhoto, creerApercu, enregistrerPageAdmin, exporterPages, lirePublique, publierPage, rangerPhotos, restaurerSauvegarde, retirerPage,
-  supprimerApercu, useGrilleDigitalPro, usePagesAdmin, usePhoto, useVersionsPage, lireContratsSignes, lienSurFicheResto,
+  copierLogosVersAnnuaire, supprimerApercu, useGrilleDigitalPro, usePagesAdmin, usePhoto, useVersionsPage, lireContratsSignes, lienSurFicheResto,
 } from "./pagesProBase.js";
 import { SITE_OFFICIEL } from "./site.js";
 import { DUREES_CALCUL, coutSurDuree, messageProposition, propositionDepuisCalcul, propositionPdf } from "./pricing/propositionCommerciale.js";
@@ -887,6 +887,12 @@ export default function PagesProAdmin({ univers = "pros" }) {
   const [info, setInfo] = useState("");
   const [enCours, setEnCours] = useState("");
   const fichierZip = useRef(null);
+  const logosCopies = useRef(false);
+  useEffect(() => {
+    if (restos || logosCopies.current || !pages || !dossiers) return;
+    logosCopies.current = true;
+    copierLogosVersAnnuaire(pages, dossiers).catch(() => {});
+  }, [pages, dossiers, restos]);
   if (!pages || !dossiers) return <p className="tb-note">Chargement…</p>;
   const dossierDe = (p) => dossiers.find((d) => d.id === p.proId);
   if (vue.nom === "nouvelle" && restos) return <NouvellePageResto fiches={fiches} pages={pages} onCree={(id) => setVue({ nom: "attente", id })} onAnnuler={() => setVue({ nom: "liste" })} />;

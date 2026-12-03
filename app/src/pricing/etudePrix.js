@@ -12,7 +12,7 @@ export const ETUDE_DEFAUT = {
   standardHeure: 55, // standard : objectif un peu plus bas, retour à vide partagé à moitié
   partRetourStandard: 0.5,
   // économique groupée : la livraison s'ajoute à une tournée ; on paie le détour et le temps de dépose
-  detourPart: 0.25, minutesManutention: 10, planchersEconomique: [{ kmMax: 15, prix: 35 }, { kmMax: 40, prix: 50 }, { kmMax: 80, prix: 65 }, { kmMax: Infinity, prix: 85 }],
+  detourPart: 0.25, minutesManutention: 10, planchersEconomique: [{ kmMax: 15, prix: 35 }, { kmMax: 40, prix: 50 }, { kmMax: 80, prix: 65 }, { kmMax: 120, prix: 85 }, { kmMax: Infinity, prix: 90 }], // 90 au-delà de 120 km : repère Beer Sheva validé (3 déc.),
   surPlace: { livraison: 10, transport: 5, aeroport: 10, courses: 30, demenagement: 45, hatan_kala: 15, mise_a_disposition: 0 },
 };
 const arrondi5 = (x) => Math.ceil(x / 5) * 5;
@@ -76,4 +76,21 @@ export function livraisonProlongee(km, t = TARIFS) {
   const dernier = pal[pal.length - 1];
   if (!dernier || !(km > dernier.kmMax)) return null;
   return arrondi5(dernier.prix + (km - dernier.kmMax) * ((t.transport && t.transport.auDelaParKm) || 4));
+}
+
+// LONGUE DISTANCE CÔTÉ CLIENT (3 déc. 2026, référence commerciale §4, validée) : la cliente voit toujours un montant
+// calculé, avec les 3 formules du moteur du Devis rapide. Eilat, Économique : en attente de validation (pas de prix affiché).
+export const KM_EILAT = 300;
+export const FORMULES_LD = {
+  express: { nom: "Express", delai: "Livraison dédiée, au plus vite" },
+  standard: { nom: "Standard", delai: "Trajet optimisé, quand un retour est déjà confirmé" },
+  economique: { nom: "Économique", delai: "Tournée groupée par secteur, à la prochaine tournée confirmée" },
+};
+export function formulesLongueDistance(km, minutes, p = ETUDE_DEFAUT) {
+  const e = etudierPrix({ service: "livraison", km, minutes }, p);
+  if (!e) return [];
+  return e.niveaux.map((x) => {
+    const eilat = x.id === "economique" && km >= KM_EILAT;
+    return { id: x.id, ...FORMULES_LD[x.id], prix: eilat ? null : x.prix, note: eilat ? "Conditions en cours de finalisation pour Eilat" : "" };
+  });
 }

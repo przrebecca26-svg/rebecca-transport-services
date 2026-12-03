@@ -485,6 +485,7 @@ export function versDemande(service, v, route, maintenantMs = Date.now()) {
     d.zoneArrivee = detecterZone(v.livraison && v.livraison.label);
     d.arretsZones = zonesArrets(v, "arretL", Number(v.nbLivraisons) - 1);
     d.urgent = !!v.urgent;
+    if (v.formuleLD) d.formuleLD = v.formuleLD;
   }
 
   if (service === "courses") {

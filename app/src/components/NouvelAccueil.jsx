@@ -28,7 +28,7 @@ const lireVue = () => {
     return { onglet: "accueil" };
   }
 };
-const LOGOS = { nails: "/brand/logo-nails-prestige.png", hair: "/brand/logo-prestige-hair.png", regenx: "/brand/logo-regenx.png", slim: "/brand/logo-prestige-slim-lift.png", epoxy: "/brand/logo-epoxy.png", digital: "/brand/logo-digital-applications.png" };
+const LOGOS = { nails: "/brand/logo-nails-prestige.png", hair: "/brand/logo-prestige-hair.png", regenx: "/brand/logo-regenx.png", slim: "/brand/logo-prestige-slim-lift.png", epoxy: "/brand/logo-epoxy.png", digital: "/brand/logo-digital-applications.png", transport: "/brand/logo-rebecca-services.png", coursier: "/brand/logo-rebecca-services.png" };
 const SERVICES_PUBLICS = ["ramassage"];
 const jourFr = (d) => d.split("-").reverse().join("/");
 // « ven. 4 déc. » pour la ligne compacte Chabbat

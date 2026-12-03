@@ -126,11 +126,11 @@ export const MOTS_RS = {
 /* ---------- Priorité des activités de Rebecca ---------- */
 // Ordre par défaut ; Rebecca le change dans l'admin (Nouvel accueil → Mes activités). Une nouvelle activité arrive
 // toute seule à la fin, sans toucher au code.
-export const ORDRE_RS_DEFAUT = ["s:transport", "x:nails", "x:hair", "x:regenx", "x:slim", "x:epoxy", "x:digital"];
+export const ORDRE_RS_DEFAUT = ["s:transport", "x:transport", "x:coursier", "x:nails", "x:hair", "x:regenx", "x:slim", "x:epoxy", "x:digital"];
 // Quelle prestation de Rebecca correspond à une fiche de l'annuaire (pour ouvrir directement ses prix et réservations)
 export function prestationDeFiche(f) {
   const n = sansAccents(f && f.nomCommercial);
-  return /nails/.test(n) ? "nails" : /hair/.test(n) ? "hair" : /regenx/.test(n) ? "regenx" : /slim/.test(n) ? "slim" : /epoxy/.test(n) ? "epoxy" : /digital/.test(n) ? "digital" : "";
+  return /nails/.test(n) ? "nails" : /hair/.test(n) ? "hair" : /regenx/.test(n) ? "regenx" : /slim/.test(n) ? "slim" : /epoxy/.test(n) ? "epoxy" : /digital/.test(n) ? "digital" : /coursier/.test(n) ? "coursier" : /transport/.test(n) ? "transport" : "";
 }
 // Rang d'une activité (plus petit = plus haut) : cles = « p:<id fiche> », « x:<prestation> » ou « s:transport »
 export function rangRS(priorite, cle, prestation = "") {

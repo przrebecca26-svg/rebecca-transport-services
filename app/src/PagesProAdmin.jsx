@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import { champsDepuisVitrine, completerSansEcraser } from "./pricing/recuperationPro.js";
 import QRCode from "qrcode";
 import "./pages-pro-admin.css";
 import PageProVue from "./components/PageProVue.jsx";
@@ -769,7 +770,13 @@ function Publier({ page, setPage, pages, dossier, versions, majDossier, enregist
       const p = await publierPage(ajouterJournalPage(page, enLigne(page) ? "Nouvelle version publiée" : "Publiée"), dossier, versions, ancienne);
       adresseAvant.current = p.adresse;
       setPage(p);
-      await lienAnnuaire(true);
+      // 3 déc. 2026 (incident Mode & Tendances 26) : la fiche de l'annuaire reprend les informations de la vitrine
+      // dans ses champs VIDES seulement (spécialité, présentation, tarifs, zone, horaires…) : rien n'est écrasé.
+      // Un seul enregistrement (lien + champs complétés) pour ne jamais repartir d'une copie périmée de la fiche.
+      const r = dossier && page.type !== "restaurant" && !page.demo ? completerSansEcraser(dossier, champsDepuisVitrine(p), Object.keys(champsDepuisVitrine(p)).filter((k) => k !== "siteDigital")) : { faits: [] };
+      if (r.faits.length && dossier.siteDigital !== lien) await majDossier({ siteDigital: lien, ...Object.fromEntries(r.faits.map((k) => [k, r.dossier[k]])) }, `Page en ligne : ${lien} · fiche complétée depuis la vitrine : ${r.faits.join(", ")}`);
+      else if (r.faits.length) await majDossier(Object.fromEntries(r.faits.map((k) => [k, r.dossier[k]])), `Fiche complétée depuis la vitrine : ${r.faits.join(", ")}`);
+      else await lienAnnuaire(true);
       setTimeout(menage, 2500);
       setInfo("");
     } catch (e) {

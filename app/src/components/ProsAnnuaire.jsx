@@ -143,7 +143,7 @@ function Fiche({ f, categories, ouverte, onOuvrir, apercu, t, langue }) {
           {f.verifie && <span title={t.verifieTitre} style={{ marginInlineStart: 6 }}>{t.verifie}</span>}
           {f.activiteRS && <small className="pp-badge-rs">{t.activiteRS}</small>}
           <br />
-          <small>{[nomMetier(categories.find((c) => c.id === f.categorie), langue) || nomCategorie(categories, f.categorie), f.metier].filter(Boolean).map((x, i) => <Fragment key={i}>{i > 0 && " · "}<bdi>{x}</bdi></Fragment>)}</small>
+          <small>{[(nomMetier(categories.find((c) => c.id === f.categorie), langue) || nomCategorie(categories, f.categorie) || "").replace(f.activiteRS ? /\s*\(prochainement\)/i : /$^/, ""), f.metier].filter(Boolean).map((x, i) => <Fragment key={i}>{i > 0 && " · "}<bdi>{x}</bdi></Fragment>)}</small>
           <br />
           {!ouverte && f.description && <small className="fp-resume" dir="auto">{String(f.description).replace(/\s+/g, " ").slice(0, 110)}{String(f.description).length > 110 ? "…" : ""}</small>}
           {!ouverte && f.description && <br />}

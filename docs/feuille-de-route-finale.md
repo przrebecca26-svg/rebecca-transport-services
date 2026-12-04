@@ -262,7 +262,7 @@ Déployé et vérifié (PR #333 code couleur, #334 corrections, #335 contrat cla
 - Demande de Rebecca (cliente aéroport : Netanya → Ra'anana → Tel-Aviv → aéroport, prix annoncé 380 ₪ = 275 + 105, décision de Rebecca).
 - Ajout à la main › État « Devis en attente de réponse » : la demande va dans « Demandes » en attente (n'occupe pas l'agenda), acceptée ensuite quand le client confirme.
 - « 🧮 Composer un devis en plusieurs étapes » : étapes et horaires, lignes de la grille (Netanya → ville, arrêt sur la route…) ou lignes libres, montants modifiables, total repris dans le prix ; message du devis prêt à envoyer sur WhatsApp.
-- **Règles v49 à publier par Rebecca** (devis manuel « en attente ») — testées à l'émulateur 4/4.
+- **Règles v49 publiées par Rebecca** (devis manuel « en attente ») — testées à l'émulateur 4/4.
 - À valider par Rebecca : règle automatique pour le Devis rapide (prise en charge hors de Netanya = trajet à vide compté ; arrêts en route) — deux options proposées.
 
 ### 4 déc. 2026, 16 h 20 — Itinéraire à plusieurs adresses et étapes du devis (PR #339-#341, déployé et vérifié 6b12c7ce)
@@ -274,3 +274,10 @@ Déployé et vérifié (PR #333 code couleur, #334 corrections, #335 contrat cla
 - Contrat à signer : bouton d'envoi WhatsApp persistant, copie du lien, contrat signé affiché (PR #340).
 - Point à surveiller : depuis l'aéroport vers une ville hors Netanya, la règle compte aussi le trajet à vide Netanya → aéroport (ex. aéroport → Tel-Aviv ≈ 375 ₪) ; prix modifiable à la main.
 - Tests 1757/1757.
+
+### 4 déc. 2026, 17 h — Vitrines, planning, paiements des pros (PR #343 à #346, déployé et vérifié 6b12d743)
+- #343 : police et couleurs choisies appliquées au nom et aux titres des vitrines ; couleurs détaillées.
+- #344 : correctif, le devis reçoit bien les tronçons (trajet à vide depuis Netanya compris).
+- #345 : planning, itinéraire des courses à plusieurs adresses (départ de chez toi, ordre et heure à chaque adresse).
+- #346 : paiements des pros (création + abonnement) dans le tableau de bord (CA digital, Total, Total encaissé, tuile Digital, Activités › Digital) et dans le Calendrier (💰 reçu, 📅 échéance). 🟡 Rebecca vérifie l'affichage.
+- Tests 1762/1762. Feuille de route à cocher du 4 déc. au soir : doc partagé (voir projet Claude).

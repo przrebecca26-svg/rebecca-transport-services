@@ -618,3 +618,21 @@ Construit sur l'existant (audit du 3 déc. ; formules longue distance côté cli
 - **Fait** : Pages des pros › une page › « Forfait et tarif » : « Création payée en (fois) » (1 à 12), « Premier versement le », échéancier affiché ; case « Abonnement sans engagement (arrêt à tout moment) ». Une fois « ✓ Le client accepte ce tarif » appuyé, le tarif accepté porte deux boutons : **📄 Contrat en PDF** (parties, formule, prix, échéancier daté, engagement ou sans engagement, « si l'abonnement s'arrête, la vitrine n'apparaît plus sur le site », conditions des pros déjà validées, accord « Bon pour accord » ou signature) et **💬 Message + premier versement** (récapitulatif, montant du 1er versement, liens Bit / PayBox / Revolut / PayPal de Réglages › Paiements).
 - ⏸ **À préciser par Rebecca** : si la cliente arrête l'abonnement pendant les 4 premiers mois, les versements de création restants sont-ils dus ? (le contrat n'en dit rien pour l'instant). Texte du contrat à relire au premier envoi.
 - Tests : `tests/contratPro.test.mjs` ; 1725/1725.
+
+### 12 quattuorvicies. 4 déc. 2026, 13 h 45 → 17 h — vitrines payantes, statistiques, devis en plusieurs étapes, itinéraires, paiements des pros (PR #324 à #346)
+
+Détail jour par jour : `docs/feuille-de-route-finale.md` (sections du 4 déc. 13 h 45 à 16 h 20). Tous **déployés et vérifiés en ligne** ; dernier déploiement 6b12d743799bbe52edb29f52 (main 76efc73), qui contient tout jusqu'à #346.
+
+- **Paiements des vitrines** (#324, #325) : « C'est pour » abonnement / création / les deux (181,50 = 59 + 122,50) ; preuve de paiement en photo, privée.
+- **TikTok** dans le dossier, l'inscription, l'annuaire et la création de page (#327).
+- **Échéancier, rappels, contrat à signer en ligne, galerie triée** (#328, #329) : un mois par ligne, ✓ Reçu, 💬 Rappel, alerte 48 h ; création en plusieurs fois au centime ; clause validée 13 h 55 (création en plusieurs fois = engagement jusqu'au dernier versement ; comptant = résiliable) ; signature au doigt (#/signer/CODE). **Règles v47 publiées 14 h 15.**
+- **Statistiques des partenaires** (#331) : vues, clics, provenance, par catégorie et partenaire, bilan à envoyer, liens suivis. **Règles v48 publiées 14 h 27.**
+- **Corrections vitrines payantes** (#333 à #335) : code couleur, « C'est une vraie cliente », échéancier depuis le tarif en vigueur, « Répartir selon l'échéancier », bilan de la facilité, mensualités et « À payer aujourd'hui », contrat lisible avant envoi avec tableau mois par mois et clause d'engagement en 4 points (versements dus en cas d'arrêt anticipé), parcours du client en 10 étapes.
+- **Devis en attente et en plusieurs étapes** (#337) : état « Devis en attente de réponse », composition par lignes de la grille ou libres, message WhatsApp. **Règles v49 publiées par Rebecca (4 déc., après-midi).**
+- **Devis rapide** (#339) : exception aux horaires (Chabbat) décidée par Rebecca, numéro de vol facultatif, vol intérieur (Eilat) = 1 h d'avance.
+- **Contrat à signer** (#340) : bouton WhatsApp persistant, copie du lien, contrat signé affiché.
+- **Itinéraire à plusieurs adresses** (#341, correctif #344) : décision de Rebecca 15 h 54 = départ de Netanya, somme des tronçons (trajet à vide compris) ; jusqu'à 3 adresses en route ; étapes du devis 🔴 / 🟠 / 🟢.
+- **Vitrines** (#343) : la police et les couleurs choisies s'appliquent enfin au nom et aux titres ; couleurs détaillées (nom, titres des sections, titres des prestations, texte des boutons).
+- **Planning** (#345) : itinéraire des courses à plusieurs adresses (heure de départ de chez toi, ordre et heure à chaque adresse).
+- **Paiements des pros dans le tableau de bord et le Calendrier** (#346, demande de 16 h 59) : les paiements notés dans les dossiers des pros (création + abonnement) comptent dans « Chiffre d'affaires digital », « Total », « Total encaissé », la tuile Digital & Applications et Activités › Digital ; le Calendrier montre 💰 le paiement reçu et 📅 les échéances à encaisser (repère dans la vue Mois). Démonstrations exclues ; Rebecca seule. Tests 1762/1762. 🟡 Rebecca vérifie l'affichage (Beauty Lashes by Lola, 181,50 ₪ le 4 déc.).
+- **À surveiller / à décider** : aéroport → ville hors Netanya (le trajet à vide Netanya → aéroport est compté, ex. ≈ 375 ₪ ; prix modifiable à la main) ; vidéos dans la galerie (stockage de fichiers non activé).

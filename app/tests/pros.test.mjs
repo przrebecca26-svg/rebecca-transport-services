@@ -120,9 +120,10 @@ test("tableau du réseau : fiche sans compteur = 0 partout", () => {
 test("fiche : « Demander un rendez-vous » compte rdv, le partage compte partages, WhatsApp reste whatsapp", () => {
   const src = readFileSync(new URL("../src/components/ProsAnnuaire.jsx", import.meta.url), "utf8");
   vrai(src.includes('onClick={onRdv}>{t.demanderRdv}'));
-  vrai(src.includes('onRdv={() => !apercu && compterPro(f.id, "rdv")}'));
-  vrai(src.includes('onPartage={() => !apercu && compterPro(f.id, "partages")}'));
-  vrai(src.includes('onClic={() => !apercu && compterPro(f.id, "whatsapp")}'));
+  // 4 déc. 2026 : chaque compteur est doublé d'un événement de statistiques (provenance)
+  vrai(src.includes('onRdv={() => !apercu && (compterPro(f.id, "rdv"), compterEvenement("annuaire", f.id, "rdv"))}'));
+  vrai(src.includes('onPartage={() => !apercu && (compterPro(f.id, "partages"), compterEvenement("annuaire", f.id, "partage"))}'));
+  vrai(src.includes('onClic={() => !apercu && (compterPro(f.id, "whatsapp"), compterEvenement("annuaire", f.id, "whatsapp"))}'));
   const base2 = readFileSync(new URL("../src/prosBase.js", import.meta.url), "utf8");
   vrai(base2.includes('["visites", "whatsapp", "rdv", "partages"]'));
 });

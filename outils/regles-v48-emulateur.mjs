@@ -1,0 +1,24 @@
+// Test des règles v48 (statistiques anonymes) — depuis app/ : node ../outils/regles-v48-emulateur.mjs
+import { initializeTestEnvironment, assertFails, assertSucceeds } from "@firebase/rules-unit-testing";
+import { readFileSync } from "fs";
+import { doc, addDoc, getDocs, updateDoc, collection, serverTimestamp, getDoc } from "firebase/firestore";
+const env = await initializeTestEnvironment({ projectId: "demo-v48", firestore: { rules: readFileSync("../firestore.rules", "utf8"), host: "127.0.0.1", port: 8089 } });
+await env.clearFirestore();
+const admin = env.authenticatedContext("adm", { email: "przrebecca26@gmail.com", email_verified: true }).firestore();
+const anonyme = env.unauthenticatedContext().firestore();
+const ev = (x = {}) => ({ lieu: "vitrine", ref: "beauty-lashes-lola", type: "vue", source: "insta", jour: "2026-12-04", creeLe: serverTimestamp(), ...x });
+let ok = 0, ko = 0; const t = async (n, p) => { try { await p; ok++; } catch (e) { ko++; console.log("✗", n, String(e.message).slice(0, 120)); } };
+let ref;
+await t("un visiteur ajoute une vue", assertSucceeds(addDoc(collection(anonyme, "statsEvenements"), ev()).then((r) => { ref = r; })));
+await t("un clic WhatsApp de l'annuaire", assertSucceeds(addDoc(collection(anonyme, "statsEvenements"), ev({ lieu: "annuaire", ref: "pmwyn2p7p6yg9", type: "whatsapp", source: "direct" }))));
+await t("type inconnu refusé", assertFails(addDoc(collection(anonyme, "statsEvenements"), ev({ type: "achat" }))));
+await t("source inconnue refusée", assertFails(addDoc(collection(anonyme, "statsEvenements"), ev({ source: "pirate" }))));
+await t("champ en trop refusé (téléphone)", assertFails(addDoc(collection(anonyme, "statsEvenements"), { ...ev(), tel: "054" })));
+await t("heure inventée refusée", assertFails(addDoc(collection(anonyme, "statsEvenements"), ev({ creeLe: "hier" }))));
+await t("référence piégée refusée", assertFails(addDoc(collection(anonyme, "statsEvenements"), ev({ ref: "../admin" }))));
+await t("un visiteur ne lit pas", assertFails(getDocs(collection(anonyme, "statsEvenements"))));
+await t("un visiteur ne modifie pas", assertFails(updateDoc(doc(anonyme, "statsEvenements", ref.id), { type: "rdv" })));
+await t("Rebecca lit", assertSucceeds(getDocs(collection(admin, "statsEvenements"))));
+await t("Rebecca ne modifie pas non plus", assertFails(updateDoc(doc(admin, "statsEvenements", ref.id), { type: "rdv" })));
+await t("contratsProsSignes (v47) : lecture par lien", assertSucceeds(getDoc(doc(anonyme, "contratsProsSignes", "AbCdEfGhJkLmNpQrStUvWxYz"))));
+console.log(`v48 : ${ok} réussis, ${ko} échoués`); process.exit(0);

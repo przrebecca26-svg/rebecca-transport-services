@@ -1,5 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import "../pages-pro.css";
+import { compterEvenement } from "../statsBase.js";
+import { typeDuLien } from "../pricing/statsPros.js";
 import {
   lienPolices, lienReseauPage, lienWhatsAppPage, messageParDefaut, messageProduit, nomSection, intituleSection, nomInsecable, police, groupesGalerie } from "../pricing/pagesPro.js";
 import { useMenuFicheResto, usePhoto } from "../pagesProBase.js";
@@ -60,7 +62,7 @@ const paragraphes = (t) => String(t || "").split(/\n{2,}|\n/).filter((x) => x.tr
 
 // 3 déc. 2026 : icône WhatsApp sur le bouton, pour qu'il soit reconnu tout de suite
 const IconeWa = () => <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" style={{ marginInlineEnd: 6, verticalAlign: "-3px" }}><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.7.8-.8 1-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.8 11.9 11.9 0 0 0 4.6 4c1.7.7 2.4.8 3.2.7a2.8 2.8 0 0 0 1.8-1.3 2.3 2.3 0 0 0 .2-1.3c-.1-.1-.3-.2-.5-.3Z" /></svg>;
-export default function PageProVue({ page, largeur = 0, apercu = false }) {
+export default function PageProVue({ page, largeur = 0, apercu = false, compter = false }) {
   const [zoom, setZoom] = useState(null);
   const [panier, setPanier] = useState(false);
   const [menuOuvert, setMenuOuvert] = useState(false);
@@ -78,6 +80,14 @@ export default function PageProVue({ page, largeur = 0, apercu = false }) {
     if (!l) { l = document.createElement("link"); l.id = id; l.rel = "stylesheet"; document.head.appendChild(l); }
     l.href = lienPolices([p.policeTitre, p.policeTexte]);
   }, [p.policeTitre, p.policeTexte]);
+  // 4 déc. 2026 : statistiques (vue + clics, avec la provenance), seulement sur la vraie page en ligne
+  useEffect(() => { if (compter && !apercu && p.adresse) compterEvenement("vitrine", p.adresse, "vue"); }, [compter, apercu, p.adresse]);
+  const surClic = (e) => {
+    if (!compter || apercu || !p.adresse) return;
+    const a = e.target && e.target.closest ? e.target.closest("a") : null;
+    const type = a ? typeDuLien(a.getAttribute("href") || "", { lienRdv: p.lienRdv, lienCommande: p.lienCommande, menuPdf: p.menuPdf }) : "";
+    if (type) compterEvenement("vitrine", p.adresse, type);
+  };
   useEffect(() => {
     if (apercu || !p.seo) return undefined;
     const avant = document.title;
@@ -230,7 +240,7 @@ export default function PageProVue({ page, largeur = 0, apercu = false }) {
   );
 
   return (
-    <div className={classes} style={style} lang="fr">
+    <div className={classes} style={style} lang="fr" onClickCapture={surClic}>
       {d.menu === "ancres" && visibles.length > 2 && (
         <nav className="pv-menu" aria-label="Sections">
           <span className="pv-menu-nom">{p.nom}</span>

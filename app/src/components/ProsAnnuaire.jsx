@@ -1,6 +1,7 @@
 import { Fragment, useEffect, useMemo, useState } from "react";
 import { categoriesVisibles, libelleFormule, lienContactPro, lieuFiche, nomCategorie, rechercherPros, traductionDe, villesDesFiches } from "../pricing/pros.js";
 import { fermetureEnCours } from "../pricing/assistance.js";
+import { compterEvenement } from "../statsBase.js";
 import { compterPro, demanderRdvPro, useAgendaPro, useAnnuairePros, useCategoriesPros, useCellulesPro, useImagesPro } from "../prosBase.js";
 import { useHebreuPros } from "../prosBase.js";
 import { useAccueilV2 } from "../accueilV2Base.js";
@@ -142,7 +143,7 @@ function Fiche({ f, categories, ouverte, onOuvrir, apercu, t, langue }) {
   const tr = langue === "fr" ? traductionDe(f) : {};
   const [zoom, setZoom] = useState(null);
   useEffect(() => {
-    if (ouverte && !apercu) compterPro(f.id, "visites");
+    if (ouverte && !apercu) { compterPro(f.id, "visites"); compterEvenement("annuaire", f.id, "vue"); }
   }, [ouverte, f.id, apercu]);
   return (
     <article className={"pp-bloc" + (f.activiteRS ? " pp-fiche-rs" : "")} style={{ padding: 12 }}>
@@ -179,15 +180,15 @@ function Fiche({ f, categories, ouverte, onOuvrir, apercu, t, langue }) {
           <p><b>{t.tarifs}</b> {f.tarifs === "Sur devis" ? t.surDevis : <bdi>{f.tarifs}</bdi>}{tr.tarifs && <Trad v={tr.tarifs} />}</p>
           {f.horaires && <p>🕒 <bdi>{f.horaires}</bdi>{tr.horaires && <Trad v={tr.horaires} />}</p>}
           {(f.langues || []).length > 0 && <p>🗣️ {f.langues.map((l) => (t.nomsLangues && t.nomsLangues[l]) || l).join(", ")}</p>}
-          {f.siteDigital && <p><a className="lien" href={f.siteDigital} target="_blank" rel="noopener noreferrer">{t.voirPage} ({libelleFormule(f.formule)})</a></p>}
+          {f.siteDigital && <p><a className="lien" href={`${f.siteDigital}${f.siteDigital.includes("?") ? "&" : "?"}s=annuaire`} onClick={() => !apercu && compterEvenement("annuaire", f.id, "catalogue")} target="_blank" rel="noopener noreferrer">{t.voirPage} ({libelleFormule(f.formule)})</a></p>}
           {(f.instagram || f.facebook || f.tiktok || f.siteWeb) && (
             <p>{t.reseaux}{" "}
-              {[["instagram", t.instagram], ["facebook", t.facebook], ["tiktok", t.tiktok || "TikTok"], ["siteWeb", t.siteWeb]].filter(([k]) => f[k]).map(([k, l], i) => <Fragment key={k}>{i > 0 && " · "}<a className="lien" href={f[k]} target="_blank" rel="noopener noreferrer">{l}</a></Fragment>)}
+              {[["instagram", t.instagram], ["facebook", t.facebook], ["tiktok", t.tiktok || "TikTok"], ["siteWeb", t.siteWeb]].filter(([k]) => f[k]).map(([k, l], i) => <Fragment key={k}>{i > 0 && " · "}<a className="lien" onClick={() => !apercu && compterEvenement("annuaire", f.id, "reseaux")} href={f[k]} target="_blank" rel="noopener noreferrer">{l}</a></Fragment>)}
             </p>
           )}
           {f.activiteRS && <p><a className="pp-bouton" href={prestationDeFiche(f) ? `#/rs/${prestationDeFiche(f)}` : "https://rebeccaservices.com"}>{prestationDeFiche(f) ? "Voir les prestations, les tarifs et réserver" : t.voirSiteRS}</a></p>}
-          <Contact fiche={f} t={t} onClic={() => !apercu && compterPro(f.id, "whatsapp")} onRdv={() => !apercu && compterPro(f.id, "rdv")} />
-          <PartagerFiche f={f} t={t} onPartage={() => !apercu && compterPro(f.id, "partages")} />
+          <Contact fiche={f} t={t} onClic={() => !apercu && (compterPro(f.id, "whatsapp"), compterEvenement("annuaire", f.id, "whatsapp"))} onRdv={() => !apercu && (compterPro(f.id, "rdv"), compterEvenement("annuaire", f.id, "rdv"))} />
+          <PartagerFiche f={f} t={t} onPartage={() => !apercu && (compterPro(f.id, "partages"), compterEvenement("annuaire", f.id, "partage"))} />
           <ReserverPro f={f} apercu={apercu} t={t} langue={langue} />
           <p className="tb-note" style={{ marginTop: 8 }}>
             {f.activiteRS ? <><b>{t.activiteRS}.</b> {t.activiteRSTexte}</> : <><b>{t.independant}</b> {t.independantTexte}</>}

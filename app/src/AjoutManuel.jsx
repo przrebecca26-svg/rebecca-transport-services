@@ -27,9 +27,42 @@ import {
   repartirPaiement,
   validerClient,
   validerCourse,
+  lignesRapidesDevis,
+  totalLignesDevis,
+  texteDevis,
 } from "./pricing/ajoutManuel.js";
 import { lienWhatsApp } from "./pricing/navigation.js";
 import "./demandes.css";
+
+// 4 déc. 2026 (Rebecca : trajet Netanya → Ra'anana → Tel-Aviv → aéroport impossible dans le Devis rapide) :
+// devis en plusieurs étapes, ligne par ligne, à partir de ta grille. Chaque montant reste modifiable ; le total
+// remplit « Prix convenu ». Les étapes (adresses, heures) partent dans la demande et dans le message au client.
+function ComposerDevis({ f, changer }) {
+  const [ouvert, setOuvert] = useState(!!(f.lignesDevis && f.lignesDevis.length));
+  const lignes = f.lignesDevis || [];
+  const maj = (l) => { changer("lignesDevis", l); const t = totalLignesDevis(l); changer("prix", t ? String(t) : ""); };
+  if (!ouvert) return <button type="button" className="tb-bouton tb-clair" onClick={() => setOuvert(true)}>🧮 Composer un devis en plusieurs étapes</button>;
+  return (
+    <div className="am-devis" style={{ border: "1px solid #3a3034", borderRadius: 12, padding: 10, margin: "8px 0" }}>
+      <p className="am-titre" style={{ marginTop: 0 }}>Devis en plusieurs étapes</p>
+      <label className="am-label">Étapes et horaires (pour toi et pour le client)<textarea className="am-champ" rows={4} maxLength={1500} value={f.etapesDevis || ""} onChange={(e) => changer("etapesDevis", e.target.value)} placeholder={"Ex :\n17 h 40 : 35 rue Bar Ilan, Ra'anana (2 passagères)\n18 h 15 : 9 rue Frishman, Tel-Aviv\n18 h 50 : aéroport, terminal 1"} /></label>
+      <p className="tb-note">Ajouter une ligne de ta grille :</p>
+      <div className="tb-actions" style={{ flexWrap: "wrap" }}>
+        {lignesRapidesDevis().map((x) => <button key={x.id} type="button" className="tb-bouton tb-clair" onClick={() => maj([...lignes, { libelle: x.libelle, montant: String(x.montant) }])}>{x.libelle} ({x.montant} ₪)</button>)}
+        <button type="button" className="tb-bouton tb-clair" onClick={() => maj([...lignes, { libelle: "", montant: "" }])}>+ Ligne libre</button>
+      </div>
+      {lignes.map((l, i) => (
+        <div key={i} style={{ display: "flex", gap: 6, alignItems: "center", margin: "6px 0" }}>
+          <input className="am-champ" style={{ flex: 1 }} value={l.libelle} maxLength={120} placeholder="Ex : Trajet Tel-Aviv → aéroport" onChange={(e) => maj(lignes.map((x, j) => (j === i ? { ...x, libelle: e.target.value } : x)))} />
+          <input className="am-champ" style={{ width: 80 }} inputMode="decimal" value={l.montant} onChange={(e) => maj(lignes.map((x, j) => (j === i ? { ...x, montant: e.target.value } : x)))} aria-label="Montant en shekels" />
+          <button type="button" className="tb-bouton tb-clair" onClick={() => maj(lignes.filter((_, j) => j !== i))} aria-label="Retirer la ligne">✕</button>
+        </div>
+      ))}
+      {lignes.length > 0 && <p><b>Total : {totalLignesDevis(lignes)} ₪</b> (repris dans « Prix convenu »)</p>}
+      <p className="tb-note">Pour un trajet qui n'est pas dans ta grille (ex. Tel-Aviv → aéroport), calcule-le dans le Devis rapide puis ajoute une ligne libre avec ce prix.</p>
+    </div>
+  );
+}
 
 // Ajout a la main (espace prive de Rebecca) - Lot B, seance B7.
 // mode "course" : un client (existant ou nouveau) + une course faite ou a faire + l'argent recu.
@@ -196,6 +229,16 @@ export default function AjoutManuel({ mode = "course", demandes = [], marge = MA
           <p><strong>{fini.titre}</strong></p>
           {fini.lignes.map((l, i) => <p key={i} className="tb-note">{l}</p>)}
         </div>
+        {fini.devis && (
+          <div className="tb-bloc">
+            <h3>Devis à envoyer</h3>
+            <textarea className="am-champ" rows={9} readOnly value={fini.devis} />
+            <div className="tb-actions">
+              {fini.telephone && telNormalise(fini.telephone).length >= 9 && <a className="tb-bouton" href={lienWhatsApp(fini.telephone, fini.devis)} target="_blank" rel="noopener noreferrer">💬 Envoyer le devis sur WhatsApp</a>}
+              <button className="tb-bouton tb-clair" onClick={() => { try { navigator.clipboard.writeText(fini.devis); } catch { /* copie indisponible */ } }}>📋 Copier</button>
+            </div>
+          </div>
+        )}
         {!fini.avecCompte && <Remerciement prenom={fini.prenom} telephone={fini.telephone} email={fini.email} />}
         <div className="tb-actions am-fin">
           {fini.demandeId && onOuvrirDemande && <button className="tb-bouton tb-clair" onClick={() => onOuvrirDemande(fini.demandeId)}>Voir la course</button>}
@@ -262,6 +305,9 @@ export default function AjoutManuel({ mode = "course", demandes = [], marge = MA
         const ext = extremites({ service: f.service, details: { ...f.adresses, direction: f.direction } });
         const trajet = await trajetEntre(ext.debut, ext.fin);
         const d = construireDemande(client, f, origine, trajet);
+        // devis composé : le détail part avec la demande (onglet Demandes) et dans le message au client
+        if (f.lignesDevis && f.lignesDevis.length) d.details = { ...d.details, detailDevis: texteDevis({ lignes: f.lignesDevis, etapes: f.etapesDevis, date: f.date, heure: f.heure }) };
+        if (f.etapesDevis && String(f.etapesDevis).trim()) d.message = `${d.message}\n\nÉtapes :\n${String(f.etapesDevis).trim()}`.slice(0, 5000);
         if (d.statut === "acceptee" && !forcer) {
           const res = await verifierJournee({ ...d, id: "__nouvelle" });
           if (!res.ok) {
@@ -277,7 +323,7 @@ export default function AjoutManuel({ mode = "course", demandes = [], marge = MA
         const paiement = paiementCourse(f, ref.id, jour);
         if (paiement) lot.set(doc(collection(db, "mouvements")), { ...paiement, ...champOperateur(moi), creeLe: serverTimestamp() });
         lignes.push(`${d.serviceTitre} · ${d.nom} · ${d.prixFinal === 0 ? "offert" : shekels(d.prixFinal)}${relation === "famille" ? " · 👨‍👩‍👧 Famille" : relation === "ami" ? " · 💛 Prix ami" : ""}`);
-        lignes.push(d.statut === "terminee" ? "Marquée terminée : elle compte dans tes finances à sa date." : "Ajoutée à ton agenda et à « Aujourd'hui ».");
+        lignes.push(d.statut === "terminee" ? "Marquée terminée : elle compte dans tes finances à sa date." : d.statut === "en attente" ? "Devis en attente dans « Demandes » : quand le client confirme, ouvre-la et accepte-la (elle passe alors dans ton agenda)." : "Ajoutée à ton agenda et à « Aujourd'hui ».");
         if (paiement) lignes.push(`Paiement enregistré : ${shekels(paiement.montant)} (${paiement.moyen}).`);
         if (d.pourboire) lignes.push(`Pourboire : ${shekels(d.pourboire)}, compté à part.`);
         if (d.statut === "terminee" && reste > 0) lignes.push(`Reste à encaisser : ${shekels(reste)}.`);
@@ -290,7 +336,8 @@ export default function AjoutManuel({ mode = "course", demandes = [], marge = MA
       if (demandeId && extraDemande) await updateDoc(doc(db, "demandes", demandeId), extraDemande).catch(() => lignes.push("⚠️ Rattachement au professionnel à refaire dans sa fiche."));
       if (demandeId && extraDemande && extraDemande.livraisonPartenaire) lignes.push(extraDemande.livraisonPartenaire.reduction > 0 ? `🤝 Livraison partenaire : ${extraDemande.livraisonPartenaire.nom}, avantage ${shekels(extraDemande.livraisonPartenaire.reduction)}.` : `🤝 Rattachée à ${extraDemande.livraisonPartenaire.nom} (tarif normal).`);
       setFini({
-        titre: mode === "course" ? "Course enregistrée ✓" : "Client enregistré ✓",
+        titre: mode === "course" ? (f.etat === "devis" ? "Devis enregistré ✓" : "Course enregistrée ✓") : "Client enregistré ✓",
+        devis: mode === "course" && f.etat === "devis" ? (f.lignesDevis && f.lignesDevis.length ? texteDevis({ lignes: f.lignesDevis, etapes: f.etapesDevis, date: f.date, heure: f.heure }) : `Devis pour le ${f.date.split("-").reverse().join("/")} à ${f.heure.replace(":", " h ")} : ${lireMontant(f.prix)} ₪.`) : "",
         lignes,
         demandeId,
         cle,
@@ -389,9 +436,11 @@ export default function AjoutManuel({ mode = "course", demandes = [], marge = MA
               <Choix options={REDUCTIONS_AMI.map((x) => ({ id: String(x), label: `-${x} % (${prixPropose(devisBase, "ami", x)} ₪)` }))} valeur={reduc ? String(reduc) : ""} onChoisir={(v) => choisirRelation("ami", Number(v))} label="Réduction" />
             )}
             {relation === "famille" && <button type="button" className="tb-bouton tb-clair" onClick={() => changer("prix", "0")}>Offert (0 ₪)</button>}
+            <ComposerDevis f={f} changer={changer} />
             <label className="am-label">Prix convenu (₪) *<input className="am-champ" inputMode="decimal" value={f.prix} onChange={(e) => changer("prix", e.target.value)} placeholder="Ex : 60" /></label>
             <p className="am-titre">État</p>
-            <Choix options={[{ id: "afaire", label: "À faire" }, { id: "faite", label: "Déjà faite" }]} valeur={f.etat} onChoisir={(v) => changer("etat", v)} label="État" />
+            <Choix options={[{ id: "devis", label: "Devis en attente de réponse" }, { id: "afaire", label: "À faire" }, { id: "faite", label: "Déjà faite" }]} valeur={f.etat} onChoisir={(v) => changer("etat", v)} label="État" />
+            {f.etat === "devis" && <p className="tb-note">Le devis va dans « Demandes », en attente, sans bloquer ton agenda. Tu l'acceptes quand le client confirme.</p>}
           </div>
 
           <div className="tb-bloc">

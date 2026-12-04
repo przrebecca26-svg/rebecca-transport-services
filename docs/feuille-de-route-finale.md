@@ -1,5 +1,7 @@
 # Rebecca Services — Feuille de route jusqu'à la finalisation
 
+> **Mise à jour du 4 déc., matin (PR #294, en ligne)** — **point 9 bis terminé** : compteurs Prospection, incidents coursiers, Club ; notification « vitrine modifiée ». **Suite** : 10. Ordinateur, tablette, Android · 11 · 12 · 13 · 14 · 15 · 16 (hébreu en dernier).
+
 > **Mise à jour du 4 déc., 1 h 30 (PR #291, #292, en ligne et vérifiées)** — règles v44 publiées ; Pack Pro modifie sa vitrine ; conditions coursiers validées sans relecture ; **point 8 terminé** (parcours complet de la prospection, contrats). Aucune décision en attente.
 > **Suite Claude** : 9 bis. Notifications et compteurs · 10. Ordinateur, tablette, Android · 11. Parcours client et 17 sujets d'assistance · 12. Beauté, Epoxy, Digital · 13. Finances · 14. Tournées groupées · 15. Fin du projet · 16. Hébreu (en dernier).
 > **Rebecca (gestes)** : rouvrir Admin › Annuaire des professionnels (droits Pack Pro) · Équipe › Jérémy : cocher « Développement commercial » si pas encore fait · drainage « Enregistrer ce qui manque » · Coupe enfant 60 ₪.
@@ -42,7 +44,7 @@ Les décisions déjà validées ne sont pas reprises : elles sont dans `claude/r
 - ⬜ Alléger les titres et boutons dans les autres rubriques admin (Demandes, Finances, Calendrier, Réglages…).
 - ⬜ Vérifier menus, en-têtes, pieds de page, zones de défilement : ordinateur, tablette, Android.
 - ⬜ Contrôler les liens Waze, Google Maps et Plans (terminaux de l'aéroport).
-- ⬜ Vérifier les notifications et les compteurs réels.
+- ✅ Notifications et compteurs vérifiés et complétés (PR #294).
 
 ### 2. Mes supports commerciaux (PR #261, #269, #276, #278)
 - ✅ Six rubriques ; recherche, filtres (activité, public, date), favoris ; catégories et sous-catégories créées par toi.

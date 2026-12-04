@@ -1,4 +1,4 @@
-# État du projet Rebecca Services — mis à jour le 4 décembre 2026 (1h30)
+# État du projet Rebecca Services — mis à jour le 4 décembre 2026 (matin)
 
 Document de continuité : à lire en premier à chaque nouvelle conversation.
 Légende : Validé · À développer · En développement · Développé et testé · Sauvegardé sur GitHub · Déployé et vérifié.
@@ -21,13 +21,14 @@ Légende : Validé · À développer · En développement · Développé et test
 | #286–#288 | Kit 46 documents sans brouillon, couvertures, coursiers ; point 7 (anti-écrasement des pages et fiches) | tous réussis + compilation OK | Fusionnées · en ligne · vérifiées |
 | #289 | Vitrine autonome Business, agenda payant, conditions coursiers, accès commercial Jérémy, règles v44 (dépôt) | 1643/1643 + émulateur v44 45/45 | Fusionnée (52b05a4) · déployée (6b11f231352a9f81130fcb89) · code publié vérifié · règles v44 **publiées par Rebecca** (vérifié) |
 | #291, #292 | Pack Pro : vitrine autonome ; conditions coursiers validées (mention retirée) ; point 8 : parcours complet de la prospection | 1645/1645 + essai émulateur | Fusionnées (454cfb1, c7aa758) · déployées (6b11f7ca9bd20a824b4c2cde) · code publié vérifié |
+| #294 | Point 9 bis : compteurs Prospection / incidents coursiers / Club, notification vitrine modifiée | 1648/1648 + émulateur | Fusionnée (d6c3703) · déployée (6b124b162cb291e4d5395e7d) · vérifiée |
 | #259 | Simulateur commercial (durée, PDF, WhatsApp, proposition gardée) + Prospection étape 2 (Calendrier, notification 7h) | 1550/1550 + compilation OK | Fusionnée (7e60972) · déployée (6b11341d166be88ae04359c0, ready) · code publié vérifié · notification de 7h à constater |
 
 ## En attente (à ne pas considérer comme fait)
 - **Vérification des tests de l'environnement complet** : `npm ci` ne fonctionne pas (aucun fichier package-lock.json dans le dépôt). Les tests sont lancés avec `npm test` (1550 réussis), la compilation avec `npx vite build` après `npm install --no-save`. À ajouter : un package-lock.json pour rendre l'installation reproductible.
 
 ## Chiffres de tests
-- 1645 / 1645 réussis sur main (4 déc., après #292).
+- 1648 / 1648 réussis sur main (4 déc., après #294).
 - Les chiffres 1500, 1507, 1511, 1514, 1516, 1524 et 1537 figurant dans d'anciens documents ne correspondent à aucune mesure reproductible. Ne pas les reprendre.
 
 ## Décisions validées (3 déc.) — inchangées

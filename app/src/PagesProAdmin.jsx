@@ -857,6 +857,17 @@ function ContratBoutons({ k, client, grille, formule, liensPaiement }) {
   const message = messageContrat({ k, client, formule, liensPaiement });
   // 4 déc. 2026, 13 h 53 : contrat à signer en ligne (#/signer/CODE), montants et dates déjà remplis
   const [code, setCode] = useState("");
+  // 4 déc. 2026, 15 h 36 (Rebecca) : un contrat déjà préparé (même après fermeture de l'appli) garde son bouton d'envoi
+  const [signe, setSigne] = useState(null);
+  useEffect(() => (client.proId ? ecouter(requeteFs(collection(db, "contratsProsSignes"), ouFs("proId", "==", client.proId)), (s) => {
+    const l = s.docs.map((x) => ({ code: x.id, ...x.data() })).filter((x) => Number(x.contratLeMs) === Number(k.leMs));
+    // un contrat préparé avec un ancien texte (clause modifiée depuis) n'est pas proposé : il faut le préparer à nouveau
+    const texteActuel = contratASigner({ k, client, grille, formule, proId: client.proId, date }).sections;
+    const attente = l.find((x) => x.statut === "a_signer" && x.sections === texteActuel);
+    const fait = l.find((x) => x.statut === "signe");
+    if (attente) setCode(attente.code);
+    setSigne(fait || null);
+  }, () => {}) : undefined), [client.proId, k.leMs]);
   const aSigner = async () => {
     if (!client.proId) return setInfo("Dossier du pro introuvable.");
     const c = codeSignature();
@@ -886,9 +897,12 @@ function ContratBoutons({ k, client, grille, formule, liensPaiement }) {
       </div>
     )}
     <div className="tb-actions" style={{ marginTop: 6 }}>
-      {!code && <button type="button" className="pp-bouton" style={{ marginTop: 0 }} onClick={aSigner}>✍️ Préparer le contrat à signer</button>}
-      {code && <a className="bouton-secondaire" href={lienSignature(code)} target="_blank" rel="noopener noreferrer">👁 Voir sa page de signature</a>}
-      {code && (client.telephone ? <a className="pp-bouton" style={{ marginTop: 0 }} href={lienWhatsApp(client.telephone, msgSig)} target="_blank" rel="noopener noreferrer">💬 Envoyer le contrat à signer</a>
+      {signe && <p className="tb-note" style={{ width: "100%" }}>✅ Contrat signé par {signe.signataire || "le client"}. Le PDF signé est dans sa fiche (Annuaire › « ✍️ Contrats »).</p>}
+      {!code && !signe && <button type="button" className="pp-bouton" style={{ marginTop: 0 }} onClick={aSigner}>✍️ Préparer le contrat à signer</button>}
+      {code && !signe && <p className="tb-note" style={{ width: "100%" }}>✍️ Contrat prêt : envoie-lui le lien ci-dessous pour qu'elle le signe.</p>}
+      {code && !signe && <a className="bouton-secondaire" href={lienSignature(code)} target="_blank" rel="noopener noreferrer">👁 Voir sa page de signature</a>}
+      {code && !signe && <button type="button" className="bouton-secondaire" onClick={() => { try { navigator.clipboard.writeText(lienSignature(code)); setInfo("Lien copié."); } catch (x) { setInfo("Copie impossible."); } }}>📋 Copier le lien</button>}
+      {code && !signe && (client.telephone ? <a className="pp-bouton" style={{ marginTop: 0 }} href={lienWhatsApp(client.telephone, msgSig)} target="_blank" rel="noopener noreferrer">💬 Envoyer le contrat à signer</a>
         : <button type="button" className="bouton-secondaire" onClick={() => { try { navigator.clipboard.writeText(msgSig); setInfo("Message copié."); } catch (x) { setInfo("Copie impossible."); } }}>📋 Copier le lien de signature</button>)}
       <button type="button" className="bouton-secondaire" onClick={pdf}>📄 Contrat en PDF</button>
       {client.telephone ? <a className="bouton-secondaire" href={lienWhatsApp(client.telephone, message)} target="_blank" rel="noopener noreferrer">💬 Message + premier versement</a>

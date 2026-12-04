@@ -1441,9 +1441,17 @@ const enMinutes = (h) => {
 const shekPro = (n) => `${(Math.round((Number(n) || 0) * 100) / 100).toLocaleString("fr-FR", { minimumFractionDigits: Number.isInteger(Number(n)) ? 0 : 2, maximumFractionDigits: 2 })} ₪`;
 const STATUT_ECH = { en_retard: "🔴 en retard", bientot: "🟠 dans 48 h", a_venir: "à encaisser" };
 function LignePro({ x }) {
-  const detail = x.creation > 0 && x.abonnement > 0 ? ` (création ${shekPro(x.creation)} + abonnement ${shekPro(x.abonnement)})` : x.creation > 0 ? " (création du site)" : " (abonnement)";
-  if (x.reste !== undefined) return <p className="tb-note ag-prospect">📅 Échéance Digital · <b>{x.nom}</b> · {shekPro(x.reste)}{detail} · {STATUT_ECH[x.statut] || "à encaisser"}</p>;
-  return <p className="tb-note ag-prospect">💰 Encaissé Digital · <b>{x.nom}</b> · {shekPro(x.montant)}{detail}{x.moyens.length ? ` · ${x.moyens.join(", ")}` : ""}</p>;
+  // 4 déc. 2026, 17 h 52 (Rebecca : « rien à voir dans le calendrier ») : une vraie carte, bien visible, en haut du jour
+  const detail = x.creation > 0 && x.abonnement > 0 ? `création ${shekPro(x.creation)} + abonnement ${shekPro(x.abonnement)}` : x.creation > 0 ? "création du site" : "abonnement";
+  const echeance = x.reste !== undefined;
+  const carte = { border: `1px solid ${echeance ? (x.statut === "en_retard" ? "#e05a5a" : "#e7a9b4") : "#5fbf8f"}`, borderRadius: 12, padding: "10px 12px", margin: "8px 0", background: echeance ? "rgba(231,169,180,.08)" : "rgba(95,191,143,.10)" };
+  return (
+    <div style={carte}>
+      <div style={{ fontWeight: 700, fontSize: 15 }}>{echeance ? "📅 Paiement à encaisser · Digital" : "💰 Paiement reçu · Digital"}</div>
+      <div style={{ fontSize: 15, marginTop: 2 }}><b>{x.nom}</b> · <b>{shekPro(echeance ? x.reste : x.montant)}</b></div>
+      <div className="tb-note" style={{ margin: "2px 0 0" }}>{detail}{!echeance && x.moyens.length ? ` · ${x.moyens.join(", ")}` : ""}{echeance ? ` · ${STATUT_ECH[x.statut] || "à encaisser"}` : ""}</div>
+    </div>
+  );
 }
 
 function JourListe({ jour, creneaux, evenements, aujourdhui, titre, missions = [], prospects = [], digital = [], pourTous = false, fil = [], tourneeOk = false, calcul = false, journee = null, valide = null, equipier = false, domicile = null }) {

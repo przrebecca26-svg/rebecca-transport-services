@@ -16,6 +16,7 @@ import { query as requeteFs, where as ouFs, getDocs as lireDocs, updateDoc as ma
 import { fraisCreationMenu, moisMenuLancement, offreLancementMenu, prixMenuLancement, prixMenuMensuel } from "./menusRestosBase.js";
 import { useVitrineRestos } from "./vitrineRestosBase.js";
 import PlanPaiement from "./components/PlanPaiementPro.jsx";
+import EditeurVideos from "./components/EditeurVideos.jsx";
 import { lireAbonnement } from "./pricing/pros.js";
 import { CATEGORIES_DEFAUT, FORMULES_PRO, dossierVide, etatAbonnement, libelleFormule, normaliserDossier, nouvelIdPro, ajouterJournal } from "./pricing/pros.js";
 import { aujourdhuiIsrael, enregistrerDossiers, modifierDossier, useCategoriesPros, useDossiersPros } from "./prosBase.js";
@@ -488,6 +489,7 @@ function Editeur({ pageInitiale, pages, dossiers, categories, grille, onRetour, 
               </div>
             </div>
           ))}
+          <EditeurVideos page={page} setPage={setPage} />
         </div>
       )}
 
@@ -855,7 +857,7 @@ function TarifClient({ page, setPage, grille, formule, modules, suivi = "", appl
             {i === 0 && client && <ContratBoutons k={k} client={client} grille={grille} formule={nomFormule || libelleFormule(k.formule)} liensPaiement={liensPaiement} />}
           </div>
         ))}
-        {contrat && appliquerAbonnement && <p className="tb-note">Les encaissements de l'abonnement se notent dans le dossier du pro (Annuaire des professionnels). Le tableau de bord Digital complet arrive au lot 3.</p>}
+        {contrat && appliquerAbonnement && <p className="tb-note">Les encaissements se notent ici ou dans le dossier du pro (Annuaire des professionnels) ; ils comptent tout seuls dans le tableau de bord (Digital) et apparaissent dans le Calendrier.</p>}
       </div>
     </>
   );

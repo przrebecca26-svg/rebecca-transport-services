@@ -17,3 +17,9 @@ test("traduction exacte, espaces gardés, texte inconnu laissé en français", (
   egal(traduireTexte("125 ₪", HE, MOTIFS_HE), null);
 });
 test("motifs avec une partie variable", () => egal(traduireTexte("Bonjour Naomie,", HE, MOTIFS_HE), "שלום Naomie,"));
+
+// 4 déc. 2026, 17 h 45 : accueil fermé pour Chabbat (aperçu hébreu de Rebecca)
+test("bandeau Chabbat fermé traduit", () => {
+  egal(traduireTexte("Fermé", HE, MOTIFS_HE), "סגור");
+  egal(traduireTexte("Chabbat · Reprise samedi 05/12 à 18:16", HE, MOTIFS_HE), "שבת · נפתח שוב ביום שבת 05/12 בשעה 18:16");
+});

@@ -237,6 +237,7 @@ export const HE = {
   // ----- Pages d'activité, catalogues, restaurants, carte cadeau, ramassage, assistance, coursiers (relevé sur le site) -----
   "Accueil": "דף הבית",
   "Ouvert": "פתוח",
+  "Fermé": "סגור",
   "Chabbat": "שבת",
   "du": "מ-",
   "au": "עד",
@@ -1792,7 +1793,10 @@ export const HE = {
 const JOURS_HE = { "lun.": "ב׳", "mar.": "ג׳", "mer.": "ד׳", "jeu.": "ה׳", "ven.": "ו׳", "sam.": "שבת", "dim.": "א׳" };
 const MOIS_HE = { "janv.": "בינו׳", "févr.": "בפבר׳", "mars": "במרץ", "avr.": "באפר׳", "mai": "במאי", "juin": "ביוני", "juil.": "ביולי", "août": "באוג׳", "sept.": "בספט׳", "oct.": "באוק׳", "nov.": "בנוב׳", "déc.": "בדצמ׳" };
 const FETES_HE = { Chabbat: "שבת", "Roch Hachana": "ראש השנה", "Kippour": "יום כיפור", "Souccot": "סוכות", "Pessah": "פסח", "Chavouot": "שבועות" };
+const JOURS_LONGS_HE = { lundi: "שני", mardi: "שלישי", mercredi: "רביעי", jeudi: "חמישי", vendredi: "שישי", samedi: "שבת", dimanche: "ראשון" };
 export const MOTIFS_HE = [
+  // 4 déc. 2026 : bandeau Chabbat de l'accueil fermé (« Chabbat · Reprise samedi 05/12 à 18:16 »)
+  [/^(.+) · Reprise (\S+) (\d\d\/\d\d) à (\d+:\d+)$/, (_, f, j, d, h) => `${FETES_HE[f] || f} · נפתח שוב ביום ${JOURS_LONGS_HE[j] || j} ${d} בשעה ${h}`],
   [/^Prochaine fermeture : ([^,]+), (\S+) (\d+) (\S+) à (\d+:\d+)$/, (_, f, j, d, m, h) => `הסגירה הבאה: ${FETES_HE[f] || f}, יום ${JOURS_HE[j] || j} ${d} ${MOIS_HE[m] || m} בשעה ${h}`],
   [/^Vous gardez ([\d,. ]+) ₪ de plus par commande$/, (_, n) => `נשארים לכם עוד ${n} ₪ בכל הזמנה`],
   [/^Dans 1 h · (\d+:\d+)$/, (_, h) => `בעוד שעה · ${h}`],

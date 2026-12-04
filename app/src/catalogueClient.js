@@ -9,8 +9,13 @@ import { CATALOGUE_DEPART, GALERIE_ARTICLE } from "./pricing/catalogue.js";
 
 const trier = (liste) => [...liste].sort((a, b) => (a.ordre ?? 999) - (b.ordre ?? 999) || String(a.nom).localeCompare(String(b.nom)));
 
+// 4 déc. 2026 (point 12) : une note interne écrite dans la description (ex. « à garder non publié jusqu'à l'avis
+// d'un juriste ») n'est jamais montrée aux clientes. Elle reste visible et modifiable dans l'admin.
+const NOTE_INTERNE = /avis d['’]un juriste|non publi[ée]|note interne|à valider par rebecca/i;
+export const sansNoteInterne = (p) => (p && NOTE_INTERNE.test(String(p.description || "")) ? { ...p, description: "" } : p);
+
 export function catalogueDepart(activite) {
-  return trier(CATALOGUE_DEPART.filter((p) => p.activite === activite && p.publiee === true && p.typePrix !== "prive"));
+  return trier(CATALOGUE_DEPART.filter((p) => p.activite === activite && p.publiee === true && p.typePrix !== "prive")).map(sansNoteInterne);
 }
 
 // surListe(liste, enBase) : enBase = true quand la liste vient de la base.
@@ -19,7 +24,7 @@ export function ecouterCatalogue(activite, surListe) {
     query(collection(db, "catalogue"), where("activite", "==", activite), where("publiee", "==", true)),
     (s) => {
       const enBase = s.docs.map((d) => ({ id: d.id, ...d.data() })).filter((p) => p.typePrix !== "prive");
-      if (enBase.length > 0) surListe(trier(enBase), true);
+      if (enBase.length > 0) surListe(trier(enBase).map(sansNoteInterne), true);
       else surListe(catalogueDepart(activite), false);
     },
     () => surListe(catalogueDepart(activite), false)

@@ -25,3 +25,10 @@ test("notification : vitrine modifiée par un professionnel", () => {
   egal(m.titre, "✏️ Vitrine modifiée par un professionnel");
   egal(m.corps.startsWith("Salon Test a publié"), true);
 });
+
+import { sansNoteInterne, catalogueDepart } from "../src/catalogueClient.js";
+test("catalogue public : une note interne (avis d'un juriste) n'est jamais affichée aux clientes", () => {
+  egal(sansNoteInterne({ nom: "Vase sac", description: "Modèle à logo ou forme de marque : à garder non publié jusqu'à l'avis d'un juriste." }).description, "");
+  egal(sansNoteInterne({ nom: "Cendrier", description: "Résine transparente" }).description, "Résine transparente");
+  egal(catalogueDepart("epoxy").some((p) => /juriste/.test(p.description || "")), false);
+});

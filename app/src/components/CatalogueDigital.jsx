@@ -85,6 +85,8 @@ export default function CatalogueDigital({ onRetour, onDevis }) {
 
       <h3>Forfaits de maintenance</h3>
       <p style={{ fontSize: 14, color: "var(--gris)" }}>Facultatifs et distincts de la garantie corrective gratuite de 60 jours.</p>
+      {/* 4 déc. 2026 (point 12) : conditions validées par Rebecca le 3 déc. (référence commerciale § 2) */}
+      <p style={{ fontSize: 14 }}><strong>Sans engagement :</strong> abonnement mensuel, arrêt quand vous voulez, sans frais, effectif à la fin du mois payé (pas de renouvellement). Changement de formule possible. L'arrêt de la maintenance ne ferme pas votre site ; hébergement, nom de domaine et services externes sont facturés à part.</p>
       {de("Maintenance").map((p) => {
         const f = FICHES_MAINTENANCE[p.nom];
         return (

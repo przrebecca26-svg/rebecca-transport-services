@@ -227,3 +227,14 @@ Ce réglage évite d'indexer inutilement le contenu des fichiers. Il ne change r
 - PR #325 : photo de preuve de paiement facultative (🧾), gardée en privé (admin/prosPaie_*), aucune règle Firebase à publier.
 - Tests 1729/1729 ; déploiement 6b12a80a vérifié (fichiers en ligne identiques au build).
 - Rappel : les couleurs de chaque vitrine sont déjà modifiables (Pages des pros › Style › « Couleurs du professionnel »).
+
+### 4 déc. 2026, 14 h 10 — Vitrines : échéancier, rappels, contrat signé en ligne, galerie triée (PR #327, #328, #329)
+- PR #327 (Déployé et vérifié) : champ TikTok dans le dossier, l'inscription, l'annuaire et la création de page.
+- PR #328 + correctif #329 (Déployé et vérifié, déploiement 6b12ad59) :
+  - Fiche du pro : prix de la grille sous la formule ; bouton « 💼 Forfait, tarif, contrat et création de sa vitrine » (ouvre Pages des pros › Forfait et tarif, ou la création de sa page).
+  - Échéancier automatique (après « ✓ Le client accepte ce tarif ») : un mois par ligne, création + abonnement = total ; ✓ Reçu (moyen, preuve photo, enregistré tout de suite) ; 💬 Rappel WhatsApp prérempli ; alerte du robot une fois par jour (48 h avant ou en retard).
+  - Création en plusieurs fois au centime : 490 en 4 fois = 4 × 122,50.
+  - Clause validée (Rebecca, 13 h 55) : création en plusieurs fois = engagement jusqu'au dernier versement, abonnement compris ; création comptant = abonnement résiliable à tout moment ; si l'abonnement s'arrête, la vitrine n'apparaît plus.
+  - Contrat à signer en ligne (#/signer/CODE) : signature au doigt dans une seule case, notification, PDF signé dans la fiche. **Nécessite les règles v47 (à publier par Rebecca)** — testées à l'émulateur 15/15.
+  - Galerie : chaque photo a un type (réalisation, avant/après, promotion, tarifs, publicité) ; rangement par rubrique sur la page, affiches jamais recadrées.
+- Tests 1739/1739.

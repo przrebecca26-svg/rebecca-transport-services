@@ -55,3 +55,12 @@ test("« J'ai payé » : lien de la page et déclaration", () => {
   vrai(S.declarationValide({ resId: "abc123", montant: 102, moyen: "Bit", sorte: "acompte", prenom: "Naomie" }));
   vrai(!S.declarationValide({ resId: "abc123", montant: 102, moyen: "Carte", sorte: "acompte", prenom: "" }));
 });
+
+test("4 déc. : confirmation + acompte en un seul message", () => {
+  const m = S.messageAcompte({ id: "abc123", nom: "Naomie Cohen", serviceTitre: "Pose gel", date: "2026-12-10", heure: "18:00" }, 30, { paypal: "https://www.paypal.com/ncp/payment/X" }, 48, { confirmation: true, prix: 150 });
+  vrai(m.includes("Votre réservation (Pose gel) est confirmée"), m);
+  vrai(m.includes("Prix convenu : 150 ₪"));
+  vrai(m.includes("acompte de 30 ₪ dans les 48 h"));
+  vrai(m.includes("/#/paye/abc123/30/acompte"));
+  vrai(!S.messageAcompte({ nom: "A" }, 20, {}).includes("confirmée"));
+});

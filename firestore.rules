@@ -1,4 +1,7 @@
 rules_version = '2';
+// Regles Rebecca Services v46 (4 decembre 2026) = v45 + une seule collection, juste apres « positions » :
+//   - suiviColis/{code} : page de suivi d'un colis des tournees groupees, lue par le client avec son lien secret
+//     (lecture d'UN document seulement, jamais de liste) ; ecrite par Rebecca seule ; prenom, secteur, date, etape.
 // Regles Rebecca Services v45 (4 decembre 2026) = v44 + une seule regle, tout en bas :
 //   - Rebecca (et elle seule) peut RECREER une fiche disparue depuis une sauvegarde, marquee « restaureLe » = maintenant.
 //     Creation seulement : une fiche existante ne peut jamais etre ecrasee par cette regle. Rien d'autre ne change.
@@ -1237,6 +1240,21 @@ service cloud.firestore {
         && request.resource.data.lon is number && request.resource.data.lon >= -180 && request.resource.data.lon <= 180
         && request.resource.data.prenom is string && request.resource.data.prenom.size() <= 30
         && request.resource.data.actif is bool
+        && request.resource.data.majLe == request.time;
+    }
+
+    // v46 (4 dec. 2026) : suivi de colis par lien (tournees groupees). Code secret de 20 caracteres = identifiant.
+    match /suiviColis/{code} {
+      allow get: if code.size() == 20;
+      allow list: if false;
+      allow delete: if estAdmin();
+      allow create, update: if estAdmin()
+        && request.resource.data.keys().hasOnly(["prenom", "secteur", "date", "etape", "texte", "majLe"])
+        && request.resource.data.prenom is string && request.resource.data.prenom.size() <= 40
+        && request.resource.data.secteur is string && request.resource.data.secteur.size() <= 60
+        && request.resource.data.date is string && request.resource.data.date.size() <= 10
+        && request.resource.data.etape is int && request.resource.data.etape >= -1 && request.resource.data.etape <= 3
+        && request.resource.data.texte is string && request.resource.data.texte.size() <= 200
         && request.resource.data.majLe == request.time;
     }
 

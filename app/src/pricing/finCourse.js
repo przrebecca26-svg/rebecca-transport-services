@@ -316,6 +316,16 @@ export function avisADemander(demandes, aujourdhui) {
     return DATE_OK.test(fin || "") && fin >= debut && fin < aujourdhui;
   });
 }
+// 4 déc. 2026 (suggestion 6 validée) : demande d'avis envoyée TOUTE SEULE par e-mail le soir même de la course
+// (mêmes exclusions : famille, ramassage, Digital, restaurants, avis déjà demandé)
+export function avisDuSoir(demandes, aujourdhui) {
+  if (!DATE_OK.test(aujourdhui || "")) return [];
+  return (demandes || []).filter((d) => {
+    if (d.prixFamille || d.statut !== "terminee" || d.avisDemandeLe || d.service === "ramassage" || d.service === "digital" || (d.details && d.details.commandeResto)) return false;
+    const fin = estAllerRetour(d) && DATE_OK.test((d.details || {}).dateRetour || "") ? d.details.dateRetour : d.date;
+    return fin === aujourdhui;
+  });
+}
 // Paiements encaisses depuis l'agenda sans recu fait
 export const recusAFaire = (demandes) => (demandes || []).filter((d) => d.recuAFaire && !d.recuFaitLe);
 

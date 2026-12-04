@@ -88,12 +88,28 @@ export default async function sauvegardeHebdo() {
       body: JSON.stringify({ fields: { date: chaine(date), partie: { integerValue: String(i) }, parties: { integerValue: String(morceaux) }, taille: { integerValue: String(json.length) }, json: chaine(json.slice(i * MORCEAU, (i + 1) * MORCEAU)) } }),
     });
   }
+  // 4 déc. 2026 (suggestion 2 validée) : copie HORS de Firebase (Netlify Blobs), au cas où le compte Firebase aurait
+  // un problème. Téléchargeable par Rebecca seule : Finances → Bilan → Sauvegardes → « Copies hors Firebase ».
+  let externe = "";
+  try {
+    const { getStore } = await import("@netlify/blobs");
+    const store = getStore("sauvegardes");
+    await store.set(date, json, { metadata: { taille: json.length, creeLe: new Date().toISOString() } });
+    const { blobs } = await store.list();
+    const vieilles = blobs.map((b) => b.key).filter((k) => /^\d{4}-\d{2}-\d{2}$/.test(k)).sort().reverse().slice(GARDER);
+    for (const k of vieilles) await store.delete(k);
+    externe = " Copie hors Firebase faite.";
+  } catch (e) {
+    externe = " ⚠️ Copie hors Firebase impossible cette semaine.";
+    console.log("Copie Netlify Blobs :", e && e.message);
+  }
+
   // On garde les 8 dernieres semaines
   const anciennes = (await toute(entetes, "sauvegardes")).liste.filter((s) => s && s.date && s.date < new Date(Date.parse(`${date}T12:00:00Z`) - GARDER * 7 * 86400000).toISOString().slice(0, 10));
   for (const s of anciennes) await fetch(`${BASE}/sauvegardes/${s.id}`, { method: "DELETE", headers: entetes });
 
   const total = Object.values(compte).reduce((a, b) => a + b, 0);
-  const resume = `💾 Sauvegarde du ${date.split("-").reverse().join("/")} faite : ${total} fiches (${compte.demandes} demandes, ${compte.mouvements} paiements, ${compte.clients} clientes)${erreurs.length ? ` · non copié : ${erreurs.join(", ")}` : ""}. À télécharger dans Finances → Bilan → Sauvegardes automatiques.`;
+  const resume = `💾 Sauvegarde du ${date.split("-").reverse().join("/")} faite : ${total} fiches (${compte.demandes} demandes, ${compte.mouvements} paiements, ${compte.clients} clientes)${erreurs.length ? ` · non copié : ${erreurs.join(", ")}` : ""}. À télécharger dans Finances → Bilan → Sauvegardes automatiques.${externe}`;
 
   // Notification sur le telephone
   if (env("VAPID_PRIVEE")) {

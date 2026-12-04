@@ -3,14 +3,14 @@
 // la valider À LA MAIN (jamais de départ automatique), suivre chaque colis, faire le bilan.
 // Données : admin/tourneesGroupees { json } (écriture sûre en transaction) + champ tourneeGroupee sur chaque demande.
 import { useEffect, useMemo, useState } from "react";
-import { doc, onSnapshot, runTransaction, serverTimestamp, updateDoc, deleteField } from "firebase/firestore";
+import { doc, onSnapshot, runTransaction, serverTimestamp, updateDoc, deleteField, setDoc, deleteDoc } from "firebase/firestore";
 import { db } from "../firebase.js";
 import { refDemandes } from "../accesDemandes.js";
 import { lienWazePoint, lienWhatsApp } from "../pricing/navigation.js";
 import {
   ETATS_COLIS, STATUTS_TOURNEE, ajouterColis, bilanTournee, candidats, changerEtatColis, changerStatut, grouperParSecteur, idTournee,
   infoClient, libelleEtatColis, libelleStatutTournee, lireTournees, messageClient, normaliserTournee, nouvelleTournee, planTournee,
-  prixColis, retirerColis, secteurDe, validerTournee,
+  prixColis, retirerColis, secteurDe, validerTournee, codeSuivi, ficheSuiviPublique, lienSuiviColis,
 } from "../pricing/tourneesGroupees.js";
 
 const REF = () => doc(db, "admin", "tourneesGroupees");
@@ -40,7 +40,16 @@ async function synchroniserClients(t, avant, demandes = []) {
   const ids = new Set([...(t ? t.colis.map((c) => c.demandeId) : []), ...(avant ? avant.colis.map((c) => c.demandeId) : [])]);
   for (const id of ids) {
     const info = t ? infoClient(t, id) : null;
-    const champ = { tourneeGroupee: info || deleteField() };
+    const d = parId.get(id) || {};
+    // 4 déc. 2026 (suggestion 4) : page de suivi publique par lien secret (règles v46 : suiviColis lisible par lien seulement)
+    // le code n'est gardé sur la demande que si la page de suivi a bien été écrite (jamais de lien mort envoyé au client)
+    const code = d.suiviCode || (info ? codeSuivi() : "");
+    let pageOk = false;
+    if (code) {
+      const fiche = ficheSuiviPublique(info, d);
+      pageOk = await (fiche ? setDoc(doc(db, "suiviColis", code), { ...fiche, majLe: serverTimestamp() }) : deleteDoc(doc(db, "suiviColis", code))).then(() => !!fiche, () => false);
+    }
+    const champ = { tourneeGroupee: info || deleteField(), ...(pageOk && !d.suiviCode ? { suiviCode: code } : {}) };
     await updateDoc(doc(db, "demandes", id), champ).catch(() => {});
     if ((parId.get(id) || {}).uid) await updateDoc(doc(db, "suivi", id), champ).catch(() => {});
   }
@@ -195,12 +204,13 @@ function Detail({ t, demandes, groupes, agir, info, retour }) {
           const d = parId.get(c.demandeId);
           if (!d) return <p key={c.demandeId} className="tb-note">Demande {c.demandeId} introuvable (supprimée ?).</p>;
           const sorte = t.statut === "preparation" ? "inscrit" : t.statut === "validee" ? "depart" : c.etat === "livre" ? "livre" : c.etat === "non_livre" ? "non_livre" : "";
-          const wa = sorte ? lienWhatsApp(d.telephone, messageClient(sorte, d, t)) : null;
+          const wa = sorte ? lienWhatsApp(d.telephone, messageClient(sorte, d, t, lienSuiviColis(d.suiviCode, window.location.origin))) : null;
           return (
             <div key={c.demandeId} className="tb-bloc" style={{ margin: "8px 0" }}>
               <p style={{ margin: 0 }}><strong>{d.nom || "Client"}</strong> · {prixColis(d)} ₪ · {secteurDe(d)?.ville || ""} · <em>{libelleEtatColis(c.etat)}</em>{c.motif ? ` (${c.motif})` : ""}</p>
               <div className="tb-actions" style={{ marginTop: 6 }}>
                 {wa && <a className="tb-bouton tb-clair" href={wa} target="_blank" rel="noopener noreferrer">WhatsApp</a>}
+                {d.suiviCode && <a className="tb-bouton tb-clair" href={lienSuiviColis(d.suiviCode, window.location.origin)} target="_blank" rel="noopener noreferrer">🔗 Page de suivi</a>}
                 {t.statut === "en_cours" && c.etat !== "livre" && <button type="button" className="tb-bouton" onClick={() => agir(t.id, (x) => changerEtatColis(x, c.demandeId, "livre", { jour }))}>✅ Livré</button>}
                 {t.statut === "en_cours" && c.etat !== "a_repasser" && <button type="button" className="tb-bouton tb-clair" onClick={() => agir(t.id, (x) => changerEtatColis(x, c.demandeId, "a_repasser", { jour }))}>↩︎ À repasser</button>}
                 {t.statut === "en_cours" && c.etat !== "non_livre" && (

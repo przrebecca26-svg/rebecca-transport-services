@@ -10,7 +10,7 @@
 //   7h la journee du jour, et 15 minutes avant chaque course. Regles Firebase v24.
 import { SUJET_ALERTE, demandesASignaler, documentRest, texteAlerte } from "../../src/pricing/rappelsAuto.js";
 import { messageTest } from "../../src/pricing/notifications.js";
-import { SOURCES_SITE, maintenantIsrael, messageMatin, messageSite, messageSoir, rappelsAvant, paiementsEnRetard, messageRetards, demandesSansReponse, nbEnAttente, volsASuivre, signalVol, messageVol, choisirVol, semainePassee, messageSemaine } from "../../src/pricing/planningNotif.js";
+import { SOURCES_SITE, maintenantIsrael, messageMatin, messageSite, messageSoir, rappelsAvant, paiementsEnRetard, messageRetards, demandesSansReponse, nbEnAttente, volsASuivre, signalVol, messageVol, choisirVol, semainePassee, messageSemaine, acomptesBientotEchus, messageAcomptesEchus } from "../../src/pricing/planningNotif.js";
 import { adresseRecherche } from "../../src/pricing/vols.js";
 import { ligneMatinProspection, lireProspects } from "../../src/pricing/prospection.js";
 import { envoyerNotification } from "../outils/webPush.mjs";
@@ -256,6 +256,17 @@ export default async function alerteDemandes() {
         const m = messageRetards(paiementsEnRetard([...vus.values()], mv, aujourdhui), aujourdhui);
         if (m) messages.push(m);
         await noter(entetes, { retardFait: aujourdhui });
+      }
+    }
+
+    // 5 bis. (4 déc. 2026, suggestion 7) Acompte pas encore reçu, 24 h avant la fin du délai : vérifié une fois par heure
+    if (reglage.notifAcompte !== false && min % 60 < PAS) {
+      const t48 = maintenant - 8 * 86400000;
+      const dems = await requete(entetes, { from: [{ collectionId: "demandes" }], where: { fieldFilter: { field: { fieldPath: "acompteDemandeLeMs" }, op: "GREATER_THAN", value: { integerValue: String(t48) } } } });
+      if (dems && dems.length) {
+        const du = new Date(t48).toISOString().slice(0, 10);
+        const mv = await requete(entetes, entreDates("date", du, "9999-12-31", "mouvements"));
+        if (mv) messages.push(...messageAcomptesEchus(acomptesBientotEchus(dems, mv, maintenant)));
       }
     }
 

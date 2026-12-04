@@ -206,12 +206,15 @@ export function lireAvisPublics(json) {
 /* ---------- Acompte a la confirmation (17 nov. 2026, 16h22) ----------
    Apres le message de confirmation : « Pour bloquer votre creneau, merci de regler l'acompte de X ₪ » + liens de paiement.
    delaiHeures : delai pour payer (Reglages -> Activites), sinon 48 h. */
-export function messageAcompte(d, acompte, liens, delaiHeures = 48) {
+// 4 déc. 2026 (suggestion 3 validée) : { confirmation: true, prix } → la confirmation et l'acompte (avec la page de
+// paiement PayPal / Bit / Revolut) partent dans UN SEUL message, juste après l'acceptation.
+export function messageAcompte(d, acompte, liens, delaiHeures = 48, { confirmation = false, prix = null } = {}) {
   const moyens = lignesPaiement(liens, acompte);
   const quand = d.date ? `${jourLong(d.date)}${d.heure ? ` à ${heureFr(d.heure)}` : ""}` : "";
   const lignes = [
     bonjour(d),
-    `Pour bloquer votre créneau${quand ? ` du ${quand}` : ""}, merci de régler l'acompte de ${cents(acompte)} ₪${delaiHeures ? ` dans les ${delaiHeures} h` : ""}.`,
+    ...(confirmation ? [`Votre réservation${d.serviceTitre ? ` (${d.serviceTitre})` : ""} est confirmée${quand ? ` pour le ${quand}` : ""} ✅${typeof prix === "number" && prix > 0 ? ` Prix convenu : ${cents(prix)} ₪.` : ""}`] : []),
+    `Pour bloquer ${confirmation ? "ce" : "votre"} créneau${quand && !confirmation ? ` du ${quand}` : ""}, merci de régler l'acompte de ${cents(acompte)} ₪${delaiHeures ? ` dans les ${delaiHeures} h` : ""}.`,
   ];
   const page = lienPaye(d, acompte, "acompte");
   if (page) lignes.push(`Payer et me prévenir en un clic : ${page}`);

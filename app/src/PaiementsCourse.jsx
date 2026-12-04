@@ -175,10 +175,11 @@ export default function PaiementsCourse({ d }) {
   const actRegl = regl.activites.find((x) => x.id === activiteDuService(d.service)) || {};
   const delai = Number(actRegl.delaiAcompteHeures) > 0 ? Number(actRegl.delaiAcompteHeures) : 48;
   const resteAcompte = Math.max(0, Math.round(((sit.acompte || 0) - sit.encaisse) * 100) / 100);
-  const texteAcompte = d.statut === "acceptee" && !annulation && sit.acompte > 0 && !sit.acompteRecu && resteAcompte > 0 ? messageAcompte(d, resteAcompte, liensPaiement, delai) : "";
+  const texteAcompte = d.statut === "acceptee" && !annulation && sit.acompte > 0 && !sit.acompteRecu && resteAcompte > 0 ? messageAcompte(d, resteAcompte, liensPaiement, delai, { confirmation: !d.acompteDemandeLe, prix }) : "";
   const waAcompte = texteAcompte ? lienWhatsApp(d.telephone, texteAcompte) : null;
   const demanderAcompte = () => {
-    updateDoc(doc(db, "demandes", d.id), { acompteDemandeLe: new Date().toLocaleDateString("sv-SE", { timeZone: "Asia/Jerusalem" }), majLe: serverTimestamp() }).catch(() => {});
+    // 4 déc. 2026 (suggestion 7) : heure d'envoi, délai et montant gardés pour l'alerte « 24 h avant la fin du délai »
+    updateDoc(doc(db, "demandes", d.id), { acompteDemandeLe: new Date().toLocaleDateString("sv-SE", { timeZone: "Asia/Jerusalem" }), ...(d.acompteDemandeLeMs ? {} : { acompteDemandeLeMs: Date.now(), acompteDelaiH: delai, acompteMontant: resteAcompte }), majLe: serverTimestamp() }).catch(() => {});
     envoyerMailClient(d, SUJETS.acompte, texteAcompte).then((x) => x && setInfoAcompte(x)).catch(() => {});
   };
 
@@ -313,7 +314,7 @@ export default function PaiementsCourse({ d }) {
       {texteAcompte && (
         <div className="tb-actions">
           {waAcompte ? (
-            <a className="tb-bouton" href={waAcompte} target="_blank" rel="noopener noreferrer" onClick={demanderAcompte}>💳 Demander l'acompte ({resteAcompte} ₪){d.acompteDemandeLe ? " · déjà envoyé" : ""}</a>
+            <a className="tb-bouton" href={waAcompte} target="_blank" rel="noopener noreferrer" onClick={demanderAcompte}>{d.acompteDemandeLe ? `💳 Relancer l'acompte (${resteAcompte} ₪) · déjà envoyé` : `💬 Confirmation + acompte (${resteAcompte} ₪)`}</a>
           ) : (
             <button type="button" className="tb-bouton" onClick={() => { demanderAcompte(); if (navigator.clipboard) navigator.clipboard.writeText(texteAcompte).then(() => setInfoAcompte("Message copié : colle-le dans WhatsApp ou par SMS.")).catch(() => {}); }}>💳 Copier le message d'acompte ({resteAcompte} ₪)</button>
           )}

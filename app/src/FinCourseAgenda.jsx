@@ -284,7 +284,7 @@ export default function FinCourseAgenda({ d, aujourdhui }) {
       )}
       {lienAvis && (
         <div className="tb-actions">
-          <a className="tb-bouton tb-clair" href={lienAvis} target="_blank" rel="noopener noreferrer" onClick={() => { if (!resto) mail(SUJETS.avis, messageAvis(d)); noter({ avisDemandeLe: aujourdhui }); }}>⭐ Demander un avis{resto ? " au restaurant" : ""}</a>
+          <a className="tb-bouton tb-clair" href={lienAvis} target="_blank" rel="noopener noreferrer" onClick={() => { if (!resto) mail(SUJETS.avis, messageAvis(d)); noter({ avisDemandeLe: aujourdhui }); }}>⭐ Demander un avis{resto ? " au restaurant" : ""}{d.statut === "terminee" && d.rappelMailAutoLe === aujourdhui ? " (déjà demandé par e-mail)" : ""}</a>
         </div>
       )}
       {/* 19 nov. 2026, 15h42 : le reçu PDF reste disponible dès qu'un paiement est noté (pas seulement « à faire ») */}

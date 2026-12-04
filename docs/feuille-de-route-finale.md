@@ -13,9 +13,10 @@ Légende : ✅ déployé et vérifié · 🔨 en développement · ⬜ à dével
 4. ⬜ **16. Version hébraïque complète** (en dernier) : interface client, annuaire, formulaires, assistance, messages ; relecture par une personne qui lit l'hébreu recommandée.
 
 1 bis. ✅ (4 déc., demande de 10 h 29) **Prospection › « 📨 Nouveau contact »** : message ou documents à un nouveau contact par WhatsApp, Instagram ou Facebook, noté dans le suivi.
-5. ⬜ **Suggestions validées le 4 déc.** : copie de sauvegarde hors Firebase · lien de paiement de l'acompte · suivi de colis par lien · bilan mensuel par e-mail · demande d'avis Google · alerte acompte 24 h. (Traduction automatique : en attente du choix de Rebecca.)
+5. ✅ (§ 12 septdecies, PR #311) **Suggestions validées le 4 déc.** : copie de sauvegarde hors Firebase · lien de paiement de l'acompte · suivi de colis par lien · bilan mensuel par e-mail · demande d'avis Google · alerte acompte 24 h. (Traduction automatique : en attente du choix de Rebecca.)
 
 ### B. Ce qui dépend de Rebecca
+- 🟡 **Publier les règles v46** (suivi de colis par lien) avec la page « Tout copier ».
 - ✅ Règles **v45** publiées par Rebecca le 4 déc. (contrôle public en ligne : lectures publiques 200, privées 403, création anonyme 403). La récupération sera confirmée à la première utilisation.
 - 🟡 Catalogue : publier le Drainage (Slim & Lift) et la Boîte de rangement à maquillage (Epoxy) avec « Enregistrer ce qui manque » ; Coupe enfant → 60 ₪.
 - 🟡 Rouvrir l'Annuaire des professionnels (droits Pack Pro) ; Équipe › Jérémy : cases « Développement commercial ».

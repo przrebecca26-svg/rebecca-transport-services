@@ -1,5 +1,5 @@
 // TESTS : tournées groupées (4 déc. 2026, point 14)
-import { test, egal, vrai } from "./outils.mjs";
+import { test, egal, vrai, section } from "./outils.mjs";
 import * as T from "../src/pricing/tourneesGroupees.js";
 
 const NET = { label: "Herzl 10, Netanya, Israël", lat: 32.3215, lon: 34.8532 };
@@ -103,3 +103,23 @@ test("plan du site : les vitrines publiées s'ajoutent au plan fixe, sans doublo
   egal(plan.includes("<loc>https://rebeccaservices.com/p/mode-et-tendances26</loc><lastmod>2026-12-04</lastmod>"), true);
   egal(ajouterAuPlan(plan, vitrinesDe(annuaire), "2026-12-05"), plan);
 });
+
+section("Suivi de colis par lien (4 déc. 2026)");
+{
+  const G = await import("../src/pricing/tourneesGroupees.js");
+  test("code secret de 20 caractères, lu dans le lien", () => {
+    const c = G.codeSuivi(); egal(c.length, 20); egal(G.lireLienColis(`#/colis/${c}`), c);
+    egal(G.lireLienColis("#/colis/court"), "");
+    egal(G.lienSuiviColis(c, "https://x.com"), `https://x.com/#/colis/${c}`);
+  });
+  test("fiche publique : prénom, secteur, date, étape seulement", () => {
+    const f = G.ficheSuiviPublique({ secteur: "Tel-Aviv", date: "2026-12-10", statut: "validee", etat: "prevu" }, { nom: "Naomie Cohen", adresse: "rue X", telephone: "054" });
+    egal(Object.keys(f).sort(), ["date", "etape", "prenom", "secteur", "texte"]);
+    egal(f.prenom, "Naomie"); egal(f.etape, 1);
+    egal(G.etapeSuivi({ etat: "livre" }), 3); egal(G.ficheSuiviPublique(null, {}), null);
+  });
+  test("message au client avec le lien de suivi", () => {
+    vrai(G.messageClient("depart", { nom: "Naomie" }, { secteur: "Haïfa", date: "2026-12-10" }, "https://x.com/#/colis/AAA").includes("Suivre votre colis à tout moment : https://x.com/#/colis/AAA"));
+    vrai(!G.messageClient("depart", { nom: "Naomie" }, { secteur: "Haïfa", date: "2026-12-10" }).includes("Suivre"));
+  });
+}

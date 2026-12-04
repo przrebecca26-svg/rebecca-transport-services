@@ -1,6 +1,6 @@
 # Rebecca Services — Feuille de route jusqu'à la finalisation
 
-## ★ LISTE FINALE — état au 4 décembre 2026, 10 h 30 (fait foi ; les sections plus bas sont l'historique)
+## ★ LISTE FINALE — état au 4 décembre 2026, 11 h 15 (points 1, 2, 3, suggestions 2-7 et « Nouveau contact » en ligne ; reste : hébreu) (fait foi ; les sections plus bas sont l'historique)
 
 Légende : ✅ déployé et vérifié · 🔨 en développement · ⬜ à développer · 🟡 geste ou essai de Rebecca · ⏸ attend une décision
 
@@ -18,7 +18,7 @@ Légende : ✅ déployé et vérifié · 🔨 en développement · ⬜ à dével
 ### B. Ce qui dépend de Rebecca
 - ⏸ Aller-retour sur petit trajet : la remise de 10 % disparaît à cause de l'arrondi aux 5 ₪ (45 + 45). Garder ou arrondir au plus proche ?
 - ⏸ Traduction automatique des fiches (service Google, ~0 ₪ au volume actuel) : oui / non.
-- 🟡 **Publier les règles v46** (suivi de colis par lien) avec la page « Tout copier ».
+- ✅ Règles **v46** publiées par Rebecca le 4 déc. à 11 h (contrôle public en ligne bon).
 - ✅ Règles **v45** publiées par Rebecca le 4 déc. (contrôle public en ligne : lectures publiques 200, privées 403, création anonyme 403). La récupération sera confirmée à la première utilisation.
 - 🟡 Catalogue : publier le Drainage (Slim & Lift) et la Boîte de rangement à maquillage (Epoxy) avec « Enregistrer ce qui manque » ; Coupe enfant → 60 ₪.
 - 🟡 Rouvrir l'Annuaire des professionnels (droits Pack Pro) ; Équipe › Jérémy : cases « Développement commercial ».

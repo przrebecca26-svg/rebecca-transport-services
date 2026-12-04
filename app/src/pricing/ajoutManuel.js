@@ -68,6 +68,7 @@ export function repartirPaiement(prix, recu, avecPourboire = true) {
 
 // Etat propose selon la date : passee = deja faite, future = a faire (aujourd'hui : au choix)
 export function etatPropose(date, aujourdhui, actuel) {
+  if (actuel === "devis") return "devis"; // 4 déc. 2026 : un devis en attente reste un devis, quelle que soit la date
   if (!DATE_OK.test(date || "")) return actuel;
   if (date < aujourdhui) return "faite";
   if (date > aujourdhui) return "afaire";
@@ -115,6 +116,7 @@ export function validerCourse(f, aujourdhui, { famille = false } = {}) {
   // 26 nov. 2026 : une course Famille peut être offerte (0 ₪, règles v39)
   if (prix == null || prix < 0 || prix > 20000 || (prix === 0 && !famille)) return famille ? "Indique le prix (0 = offert)." : "Indique le prix convenu, en shekels.";
   if (f.etat === "faite" && f.date > aujourdhui) return "Une course déjà faite ne peut pas être à une date future.";
+  if (f.etat === "devis" && f.date < aujourdhui) return "Un devis en attente doit être pour aujourd'hui ou plus tard.";
   if (f.etat === "afaire" && f.date < aujourdhui) return "Cette date est passée : choisis « Déjà faite ».";
   const recu = lireMontant(f.recu);
   if (String(f.recu || "").trim() && (recu == null || recu < 0 || recu > 100000)) return "Le montant reçu n'est pas valide.";
@@ -158,7 +160,7 @@ export function detailsCourse(f) {
 
 // Texte « Demande complete » affiche dans l'onglet Demandes
 function texteCourse(c, f, det, origine) {
-  const lignes = ["Course ajoutée à la main par Rebecca."];
+  const lignes = [f.etat === "devis" ? "DEVIS ENVOYÉ — en attente de la réponse du client (ajouté à la main par Rebecca)." : "Course ajoutée à la main par Rebecca."];
   if (origine) lignes.push("Origine du client : " + (LIBELLE_ORIGINE[origine] || origine));
   if (f.service === "aeroport") lignes.push(det.direction === "depuis" ? "Depuis l'aéroport" : "Vers l'aéroport");
   for (const { cle, label } of champsAdresses(f.service)) if (det[cle]) lignes.push(`${label} : ${det[cle].label}`);
@@ -191,7 +193,8 @@ export function construireDemande(c, f, origine, trajet = null) {
     minutesEstimees: trajet && typeof trajet.minutes === "number" ? trajet.minutes : null,
     details: det,
     message: texteCourse(c, f, det, origine),
-    statut: f.etat === "faite" ? "terminee" : "acceptee",
+    // 4 déc. 2026 : « Devis en attente » = demande « en attente » (règles v49), acceptée ensuite dans Demandes
+    statut: f.etat === "faite" ? "terminee" : f.etat === "devis" ? "en attente" : "acceptee",
     source: "manuel",
   };
   if (origine && LIBELLE_ORIGINE[origine]) d.origine = origine;
@@ -228,4 +231,31 @@ export function lienEmail(email, prenom, site = SITE) {
   if (!EMAIL_OK.test(e)) return null;
   const enc = encodeURIComponent;
   return `mailto:${e}?subject=${enc("Merci pour votre confiance - Rebecca Services")}&body=${enc(messageRemerciement(prenom, site))}`;
+}
+
+/* ---------- Devis en plusieurs étapes (4 déc. 2026, Rebecca : trajet Netanya → Ra'anana → Tel-Aviv → aéroport) ----------
+   Rebecca compose son devis ligne par ligne : trajets de sa grille (prix depuis Netanya), arrêts sur la route, trajet
+   à vide, ou une ligne libre. Chaque montant reste modifiable ; le total devient le prix convenu. */
+export function lignesRapidesDevis(t = TARIFS) {
+  const z = t.zones || {};
+  const villes = Object.entries(z).filter(([id, v]) => id !== "netanya" && v && v.grilleB).map(([id, v]) => ({ id, libelle: `Netanya → ${v.nom}`, montant: v.grilleB.simple || v.minimum }));
+  return [
+    ...villes,
+    { id: "arret", libelle: "Arrêt sur la route", montant: (t.arretsSupplementaires || {}).surLaRoute || 10 },
+    { id: "arretNetanya", libelle: "Arrêt dans Netanya", montant: (t.arretsSupplementaires || {}).netanya || 10 },
+  ];
+}
+export function totalLignesDevis(lignes = []) {
+  return Math.round((lignes || []).reduce((s, l) => s + (Number(String(l.montant).replace(",", ".")) || 0), 0) * 100) / 100;
+}
+export function texteDevis({ lignes = [], etapes = "", date = "", heure = "" }) {
+  const total = totalLignesDevis(lignes);
+  const fr = (d) => (d ? d.split("-").reverse().join("/") : "");
+  return [
+    `Devis${date ? ` pour le ${fr(date)}` : ""}${heure ? ` (prise en charge ${heure.replace(":", " h ")})` : ""}`,
+    ...(String(etapes || "").trim() ? ["", String(etapes).trim()] : []),
+    "",
+    ...lignes.filter((l) => String(l.libelle || "").trim()).map((l) => `• ${String(l.libelle).trim()} : ${Number(String(l.montant).replace(",", ".")) || 0} ₪`),
+    `Total : ${total} ₪ pour la voiture, bagages classiques inclus.`,
+  ].join("\n").slice(0, 3000);
 }

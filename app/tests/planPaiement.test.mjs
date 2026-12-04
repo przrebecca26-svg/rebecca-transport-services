@@ -105,3 +105,19 @@ test("titres de sections gardés et affichés ; parcours jamais public", () => {
   egal(pub.intitules, { produits: "Mes prestations" }); egal(intituleSection("produits", pub), "Mes prestations");
   egal("parcours" in pub, false);
 });
+section("Devis ajouté à la main, en plusieurs étapes (4 déc. 15 h 12)");
+import { GRILLE_26NOV } from "./ancienneGrille.mjs";
+import { construireDemande as demandeManuelle, validerCourse, etatPropose, lignesRapidesDevis, totalLignesDevis, texteDevis } from "../src/pricing/ajoutManuel.js";
+test("devis en attente : statut « en attente », reste un devis quelle que soit la date", () => {
+  const f = { service: "aeroport", date: "2026-12-05", heure: "17:40", adresses: {}, direction: "vers", prix: "380", etat: "devis", recu: "", moyen: "", notes: "" };
+  egal(validerCourse(f, "2026-12-04"), "");
+  egal(demandeManuelle({ prenom: "Cliente", nom: "", telephone: "0541234567" }, f, "").statut, "en attente");
+  egal(etatPropose("2026-12-06", "2026-12-04", "devis"), "devis");
+});
+test("lignes de la grille et total : 275 + 105 = 380", () => {
+  const r = lignesRapidesDevis(GRILLE_26NOV);
+  egal(r.find((x) => x.id === "herzliya_raanana").montant, 105); egal(r.find((x) => x.id === "ben_gurion").montant, 250);
+  const lignes = [{ libelle: "Tel-Aviv → aéroport (trajet à vide depuis Netanya compris)", montant: "275" }, { libelle: "Passage par Ra'anana", montant: "105" }];
+  egal(totalLignesDevis(lignes), 380);
+  vrai(texteDevis({ lignes, etapes: "17 h 40 : Ra'anana", date: "2026-12-05", heure: "17:40" }).includes("Total : 380 ₪"));
+});

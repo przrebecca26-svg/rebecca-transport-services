@@ -223,3 +223,11 @@
 .tdb-detail-boutons { display: flex; flex-wrap: wrap; gap: 6px; flex: none; }
 .ml-cliquable { display: flex; justify-content: space-between; gap: 10px; width: 100%; background: transparent; border: 0; padding: 0; color: inherit; font: inherit; text-align: left; cursor: pointer; }
 .ml-cliquable span::after { content: " ›"; opacity: 0.6; }
+
+/* 4 déc. 2026 : étapes du devis dans le planning — rouge = devis en attente, orange = confirmation en attente, vert = confirmée */
+.ag-devis { border-left-color: #e05a5a; }
+.ag-propose { border-left-color: #e0a100; }
+.tb-devis { background: #fde2e2; color: #9b1c1c; }
+.tb-propose { background: #fff1d6; color: #7a4e00; }
+.theme-sombre .tb-devis { background: rgba(224, 90, 90, 0.2); color: #ff9b9b; }
+.theme-sombre .tb-propose { background: rgba(224, 161, 0, 0.2); color: #ffc65c; }

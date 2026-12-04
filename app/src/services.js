@@ -195,6 +195,17 @@ export const PROMO_CHAMPS = [
   { name: "codePromo", label: "Votre code promo", type: "text", placeholder: "Entrez votre code", si: (v) => !!v.promoActif },
 ];
 
+// 4 déc. 2026 (Rebecca) : d'autres personnes à récupérer (ou à déposer) en route. L'appli range les adresses dans
+// le bon ordre, calcule les horaires et le prix complet (somme des tronçons, départ de Netanya). Aller simple seulement.
+const etapesChamps = (titre) => [
+  { name: "nbEtapes", label: titre, type: "select", defaut: "0", options: [0, 1, 2, 3].map((n) => ({ v: String(n), l: n === 0 ? "Aucune" : String(n) })), si: (v) => v.typeTrajet !== "ar", indice: "Le prix complet et l'ordre de passage se calculent tout seuls." },
+  ...[1, 2, 3].flatMap((n) => [
+    { name: "etape" + n, label: `Adresse ${n + 1}`, type: "adresse", required: true, si: (v) => v.typeTrajet !== "ar" && Number(v.nbEtapes) >= n },
+    { name: "etapeNom" + n, label: `Qui à l'adresse ${n + 1} ? (facultatif)`, type: "text", placeholder: "ex. ma fille et ma petite-fille", si: (v) => v.typeTrajet !== "ar" && Number(v.nbEtapes) >= n },
+  ]),
+];
+export const etapesDe = (v) => [1, 2, 3].slice(0, Math.max(0, Math.min(3, Number(v && v.nbEtapes) || 0))).map((n) => ({ adresse: v["etape" + n], nom: String(v["etapeNom" + n] || "").trim().slice(0, 80) })).filter((e) => e.adresse && String(e.adresse.label || "").trim());
+
 /* ---------- Un formulaire par service ---------- */
 
 export const FORMULAIRES = {
@@ -205,7 +216,7 @@ export const FORMULAIRES = {
     ...partageChamps("passager"),
     { name: "bagages", label: (v) => (v.typeTrajet === "ar" ? "Bagages en soute à l'aller (grandes valises)" : "Bagages en soute (grandes valises)"), type: "nombre", min: 0, max: 10, defaut: "0", get indice() { return TARIFS.bagages.supplementParSoute > 0 ? `Petit sac et valise cabine : gratuits. ${TARIFS.bagages.supplementParSoute} ₪ par bagage en soute.` : "Bagages inclus dans le prix (pour prévoir la place dans la voiture)."; } },
     ...retour,
-    { name: "arrets", label: "Arrêts supplémentaires", type: "nombre", min: 0, max: 5, defaut: "0", indice: "Le tarif des arrêts vous est communiqué avant validation." },
+    ...etapesChamps("Autres adresses en route (personnes à récupérer ou à déposer)"),
     urgence,
     ...passager,
     { name: "infos", label: "Informations complémentaires", type: "texte-long" },
@@ -226,6 +237,7 @@ export const FORMULAIRES = {
     ...partageChamps("passager"),
     { name: "valises", label: (v) => (v.typeTrajet === "ar" ? "Bagages en soute à l'aller (grandes valises)" : "Bagages en soute (grandes valises)"), type: "nombre", min: 0, max: 10, defaut: "0", get indice() { return TARIFS.bagages.supplementParSoute > 0 ? `Petit sac et valise cabine : gratuits. ${TARIFS.bagages.supplementParSoute} ₪ par bagage en soute.` : "Bagages inclus dans le prix (pour prévoir la place dans la voiture)."; } },
     ...retour,
+    ...etapesChamps("Autres personnes à récupérer (ou à déposer) en route"),
     urgence,
     ...passager,
     { name: "infos", label: "Informations complémentaires", type: "texte-long" },
@@ -463,6 +475,11 @@ export function versDemande(service, v, route, maintenantMs = Date.now()) {
   const d = { service, date: v.date, heure: v.heure };
   const trajet = trajetACalculer(service, v);
   if (route) d.aller = { km: route.km, minutes: route.minutes };
+  // 4 déc. 2026 : itinéraire calculé (plusieurs adresses ou hors Netanya) → prix = somme des tronçons
+  if (route && Array.isArray(route.troncons) && route.troncons.length) {
+    d.troncons = route.troncons;
+    if (route.approche) d.approche = route.approche;
+  }
 
   if (service === "transport" || service === "aeroport") {
     const [dep, arr] = service === "aeroport"

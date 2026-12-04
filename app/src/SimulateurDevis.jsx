@@ -1,3 +1,5 @@
+import ParcoursHoraires from "./components/ParcoursHoraires.jsx";
+import { calculerParcours, cleParcours } from "./parcours.js";
 import RentabiliteDetail from "./components/RentabiliteDetail.jsx";
 import EtudePrix from "./components/EtudePrix.jsx";
 import { useEffect, useMemo, useState } from "react";
@@ -66,7 +68,8 @@ function Formulaire({ service, retour, aller, course = null, onEnregistrer = nul
 
   // Distance reelle (meme calcul que le site)
   const t = trajetACalculer(service, v);
-  const cle = t ? `${t.depart.lat},${t.depart.lon}>${t.arrivee.lat},${t.arrivee.lon}` : "";
+  // 4 déc. 2026 : parcours à plusieurs adresses (et trajet à vide depuis Netanya) recalculé quand une adresse change
+  const cle = t ? cleParcours(service, v) : "";
   useEffect(() => {
     if (!cle) {
       setTrajet(null);
@@ -74,7 +77,7 @@ function Formulaire({ service, retour, aller, course = null, onEnregistrer = nul
     }
     const ctrl = new AbortController();
     setTrajet({ statut: "chargement" });
-    calculerTrajet(t.depart, t.arrivee, ctrl.signal)
+    calculerParcours(service, v, ctrl.signal)
       .then((r) => setTrajet({ statut: "ok", ...r }))
       .catch((e) => e.name !== "AbortError" && setTrajet({ statut: "erreur" }));
     return () => ctrl.abort();
@@ -178,6 +181,7 @@ function Formulaire({ service, retour, aller, course = null, onEnregistrer = nul
         )}
         {horsHoraires && <p className="tdb-note">⚠️ Exception à tes horaires activée pour ce devis. <button type="button" className="tb-bouton tb-clair" onClick={() => setHorsHoraires(false)}>Annuler l'exception</button></p>}
         <Devis resultat={resultat} trajet={trajet} pretPourCalcul={pret} manque={manque} quand={{ date: v.date, heure: v.heure }} />
+        {trajet && trajet.statut === "ok" && <ParcoursHoraires trajet={trajet} v={v} admin onHeure={(h) => changer("heure", h)} />}
       </div>
 
       {trajet && trajet.statut === "erreur" && (
@@ -231,7 +235,7 @@ function Formulaire({ service, retour, aller, course = null, onEnregistrer = nul
         const a = alerteMinimum(renta, minParHeure, resultat.total);
         return a ? <p className="tdb-note dr-alerte-min" role="alert">⚠️ Sous ton minimum de {a.min} ₪/h.{a.conseille ? ` Prix conseillé : ${a.conseille} ₪.` : ""} (Réglages → Mon minimum)</p> : null;
       })()}
-      {calcule && renta && <RentabiliteDetail d={{ ...versDemande(service, v, null), details: v }} aller={distanceOk ? { km: trajet.km, minutes: trajet.minutes } : null} prix={resultat.total} r={renta} />}
+      {calcule && renta && <RentabiliteDetail d={{ ...versDemande(service, v, null), details: v, ...(trajet && trajet.approche ? { approche: trajet.approche } : {}) }} aller={distanceOk ? { km: trajet.km, minutes: trajet.minutes } : null} prix={resultat.total} r={renta} />}
 
       {course && (
         <section className="tdb-bloc">
@@ -266,7 +270,7 @@ function Formulaire({ service, retour, aller, course = null, onEnregistrer = nul
             <button className="tdb-bouton" onClick={copier}>Copier le message</button>
             <input className="dr-tel" type="tel" inputMode="tel" placeholder="Téléphone du client (WhatsApp)" value={tel} onChange={(e) => setTel(e.target.value)} />
             <a className={"tdb-bouton dr-lien" + (tel.trim().length >= 9 ? "" : " inactif")} href={tel.trim().length >= 9 ? lienWhatsApp(tel, message) : undefined} target="_blank" rel="noopener noreferrer">Envoyer sur WhatsApp</a>
-            {calcule && !course && <button className="dr-secondaire" onClick={() => setAjout(true)}>Le client accepte : enregistrer la course</button>}
+            {calcule && !course && <button className="dr-secondaire" onClick={() => setAjout(true)}>Enregistrer : devis (rouge / orange) ou course confirmée</button>}
           </div>
           {copie && <p className="tdb-note" role="status">{copie}</p>}
         </section>

@@ -30,7 +30,8 @@ export function calculerRenta(d, aller, prix, domicile = null) {
   const t = trajetACalculer(d.service, v);
   const depart = t && (d.estRetour ? t.arrivee : t.depart);
   const approcheKm = ok(domicile) && ok(depart) ? kmEntre(domicile, depart) : 0;
-  const approche = approcheKm > 0.3 ? { km: approcheKm, minutes: Math.max(3, Math.round(approcheKm * MIN_PAR_KM)) } : null;
+  // 4 déc. 2026 : parcours à plusieurs adresses → trajet à vide réel (jusqu'à la 1re personne), déjà calculé
+  const approche = d.approche && d.approche.km > 0 ? d.approche : approcheKm > 0.3 ? { km: approcheKm, minutes: Math.max(3, Math.round(approcheKm * MIN_PAR_KM)) } : null;
   return analyserRentabilite({ service: d.service, date: d.date, heure: d.heure, aller, allerRetour: v.typeTrajet === "ar", attenteMinutes: Number(v.attenteMinutes) || 0, approche }, prix);
 }
 

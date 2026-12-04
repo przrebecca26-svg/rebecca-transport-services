@@ -39,6 +39,8 @@ import "./demandes.css";
 // suivi client mis a jour a chaque changement, supplement (retard, attente...), verification d'enchainement.
 // B7 : « + Ajouter une course » (course hors du site, faite ou a faire), origine du client, pourboire, remerciement.
 
+// 4 déc. 2026 (Rebecca) : étapes d'un devis — rouge = devis en attente, orange = confirmation en attente
+const etapeAffichee = (d) => (d && d.statut === "en attente" ? (d.etapeDevis === "propose" ? { label: "🟠 Confirmation en attente", classe: "propose" } : d.source === "manuel" || d.etapeDevis === "attente" ? { label: "🔴 Devis en attente", classe: "devis" } : null) : null);
 const STATUTS = {
   "en attente": { label: "En attente", classe: "attente" },
   acceptee: { label: "Acceptée", classe: "acceptee" },
@@ -480,7 +482,7 @@ function Detail({ d, toutes, marge, aller, onFermer }) {
     }
   };
 
-  const st = STATUTS[d.statut] || { label: d.statut, classe: "attente" };
+  const st = etapeAffichee(d) || STATUTS[d.statut] || { label: d.statut, classe: "attente" };
   const whatsapp = lienWhatsApp(d.telephone, messageClient(d));
   const appel = lienAppel(d.telephone);
   // Renvoyer le devis (16 nov. 2026) : quel que soit le statut, des qu'un prix existe
@@ -596,7 +598,9 @@ function Detail({ d, toutes, marge, aller, onFermer }) {
         <div className="tb-actions">
           {d.statut === "en attente" && (
             <>
-              <button className="tb-bouton" disabled={enCours || (verif && verif.etat === "calcul")} onClick={accepter}>Accepter</button>
+              {/* 4 déc. 2026 : rouge (devis en attente) → orange (devis proposé) → vert (confirmée) */}
+              {d.etapeDevis !== "propose" && <button className="tb-bouton tb-clair" disabled={enCours} onClick={() => executer({ etapeDevis: "propose" })}>🟠 Devis envoyé : confirmation en attente</button>}
+              <button className="tb-bouton" disabled={enCours || (verif && verif.etat === "calcul")} onClick={accepter}>🟢 Confirmée (accepter)</button>
               <button className="tb-bouton tb-danger" disabled={enCours} onClick={() => changerStatut("refusee")}>Refuser</button>
             </>
           )}
@@ -829,7 +833,7 @@ export default function Demandes({ aller, cible, membre = null }) {
       {visibles.length === 0 && <p className="admin-texte tb-pad">Aucune demande dans cette catégorie.</p>}
 
       {visibles.map((d) => {
-        const st = etatDansListe(d) || STATUTS[d.statut] || { label: d.statut, classe: "attente" };
+        const st = etatDansListe(d) || etapeAffichee(d) || STATUTS[d.statut] || { label: d.statut, classe: "attente" };
         const argent = mvts ? argentDansListe(d, mvts) : null;
         const enShekels = (n) => `${(Math.round(n * 100) / 100).toLocaleString("fr-FR")} ₪`;
         return (

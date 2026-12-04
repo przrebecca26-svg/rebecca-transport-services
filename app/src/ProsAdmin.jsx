@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { collection, doc, onSnapshot, query, setDoc, updateDoc, where } from "firebase/firestore";
-import { etatPlan, paiementsPourEcheance, messageRappel } from "./pricing/planPaiement.js";
+import { etatPlan, paiementsPourEcheance, messageRappel, repartirSelonPlan, paiementsARepartir, bilanFacilite } from "./pricing/planPaiement.js";
 import { contratPdfDepuisSections } from "./pricing/contratPro.js";
 import { partagerPdf } from "./pricing/pdfSimple.js";
 import { auth, db } from "./firebase.js";
@@ -248,7 +248,19 @@ function PlanPaiement({ d, ab, sauver }) {
   const [info, setInfo] = useState("");
   const [tout, setTout] = useState(false);
   const et = etatPlan(ab.plan, ab.paiements, auj);
+  const fac = bilanFacilite(ab.plan, ab.paiements, auj);
+  const aRepartir = paiementsARepartir(ab.plan, ab.paiements);
   const tel = d.whatsapp || d.telephone;
+  // 4 déc. 2026, 14 h 29 : un paiement déjà noté est réparti (création + abonnement) sans créer de 2e encaissement
+  const repartir = async () => {
+    let liste = [...ab.paiements];
+    for (const { x } of aRepartir) {
+      const mois = x.mois || String(x.date).slice(0, 7);
+      const r = repartirSelonPlan(ab.plan, x, liste.filter((y) => (y.echeance || y.mois || String(y.date).slice(0, 7)) === mois));
+      if (r && r.length) liste = liste.flatMap((y) => (y === x ? r : [y]));
+    }
+    await sauver({ ...d, abonnement: { ...ab, paiements: liste } }, "✓ Paiement réparti selon l'échéancier");
+  };
   const choisirPreuve = async (e) => {
     const f = e.target.files && e.target.files[0];
     e.target.value = "";
@@ -270,6 +282,13 @@ function PlanPaiement({ d, ab, sauver }) {
   return (
     <div className="pp-bloc" style={{ margin: "8px 0" }}>
       <b>📅 Échéancier</b>
+      {aRepartir.length > 0 && (
+        <div className="tb-note" style={{ border: "1px solid #e7a9b4", borderRadius: 10, padding: 8, margin: "6px 0" }}>
+          ⚠️ {aRepartir.length === 1 ? "Un paiement déjà noté n'est pas encore réparti" : `${aRepartir.length} paiements déjà notés ne sont pas encore répartis`} entre création et abonnement ({aRepartir.map(({ x }) => `${shek(x.montant)} le ${x.date.split("-").reverse().join("/")}`).join(", ")}).
+          <br /><button type="button" className="pp-bouton" style={{ marginTop: 6 }} onClick={repartir}>Répartir selon l'échéancier (sans nouvel encaissement)</button>
+        </div>
+      )}
+      {fac && <p className="tb-note"><b>Facilité de paiement :</b> {fac.reglees} mensualité(s) réglée(s) sur {fac.nb} · reste {shek(fac.reste)} sur les {fac.nb} premières · abonnement encaissé {shek(fac.abonnementEncaisse)} · ensuite {shek(fac.ensuite)} / mois</p>}
       <p className="tb-note">{et.creationTotale > 0 ? `Création : ${shek(et.creationRecue)} reçus sur ${shek(et.creationTotale)}${et.creationReste > 0 ? ` (reste ${shek(et.creationReste)})` : " ✓"} · ` : ""}Abonnement : {shek(ab.plan.mensuel)} / mois{et.finEngagement ? ` · engagée jusqu'au ${et.finEngagement.split("-").reverse().join("/")}, puis abonnement résiliable à tout moment` : " · résiliable à tout moment"}</p>
       {lignes.map((l) => {
         const [ic, lib] = STATUT[l.statut];
@@ -347,7 +366,7 @@ function Abonnement({ d, setD, sauver }) {
     try { setPreuve(await reduirePhoto(f, { cote: 1200, qualite: 0.75, maxOctets: 400000 })); setInfoP(""); } catch (x) { setInfoP((x && x.message) || "Photo impossible."); }
   };
   const noter = async () => {
-    let lignes = repartirPaiement(p, ab.mensuel);
+    let lignes = repartirPaiement(p, ab.mensuel, ab.plan);
     if (!lignes.length) return;
     if (preuve) {
       if (!d.id) return setInfoP("Enregistre d'abord le dossier, puis ajoute la preuve.");
@@ -400,7 +419,7 @@ function Abonnement({ d, setD, sauver }) {
       </div>
       {preuve && <p className="tb-note"><img src={preuve} alt="Preuve de paiement" style={{ width: 56, height: 56, objectFit: "cover", borderRadius: 8, verticalAlign: "middle" }} /> <button type="button" className="bouton-secondaire" onClick={() => setPreuve("")}>Retirer la photo</button></p>}
       {infoP && <p className="tb-note">⚠️ {infoP}</p>}
-      {p.objet === "les-deux" && <p className="tb-note">{ab.mensuel > 0 ? (Number(p.montant) > ab.mensuel ? `Sera noté : ${shek(ab.mensuel)} d'abonnement + ${shek(Math.round((Number(p.montant) - ab.mensuel) * 100) / 100)} de création.` : `Indique un montant supérieur à ${shek(ab.mensuel)} (l'abonnement du mois).`) : "Remplis d'abord « Montant par mois »."}</p>}
+      {p.objet === "les-deux" && <p className="tb-note">{ab.plan ? (Number(p.montant) > 0 ? `Sera réparti selon l'échéancier du mois : ${(repartirPaiement(p, ab.mensuel, ab.plan) || []).map((l) => `${shek(l.montant)} ${l.objet === "creation" ? "de création" : "d'abonnement"}`).join(" + ")}.` : "Indique le montant reçu.") : ab.mensuel > 0 ? (Number(p.montant) > ab.mensuel ? `Sera noté : ${shek(ab.mensuel)} d'abonnement + ${shek(Math.round((Number(p.montant) - ab.mensuel) * 100) / 100)} de création.` : "« Montant par mois » doit être l'abonnement seul (ex. 59), pas la mensualité totale. Mieux : valide d'abord le tarif dans « 💼 Forfait, tarif, contrat » : l'échéancier fera la répartition tout seul.") : "Remplis d'abord « Montant par mois » (l'abonnement seul)."}</p>}
       {creation > 0 && <p className="tb-note">🎨 Création du site : {shek(creation)} encaissé (compté à part des mois d'abonnement).</p>}
       {ab.paiements.map((x, i) => (
         <p key={i} className="tb-note">{x.date.split("-").reverse().join("/")} · {shek(x.montant)} · {x.moyen} · {x.objet === "creation" ? "🎨 création" : "abonnement"} {x.preuve && <button type="button" className="bouton-secondaire" onClick={() => voir(x.preuve)}>🧾 {vue && vue.cle === x.preuve ? "Masquer" : "Preuve"}</button>} <button type="button" className="bouton-secondaire" onClick={() => retirer(i)}>✕</button>

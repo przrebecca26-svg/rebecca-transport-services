@@ -56,3 +56,13 @@
 /* 4 déc. 2026 : code couleur à coller sous chaque couleur */
 .pg-couleur > span { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
 .pg-couleur input.pg-code-couleur { width: 100%; max-width: 110px; height: 32px; padding: 2px 8px; font: 14px ui-monospace, monospace; border: 1px solid #3a3034; border-radius: 8px; background: #141113; color: inherit; }
+
+/* 4 déc. 2026, 14 h 29 : titre de section personnalisable, lecture du contrat, parcours du client */
+.pg-section { flex-wrap: wrap; }
+.pg-intitule { flex: 1 1 100%; min-height: 36px; padding: 6px 10px; border-radius: 8px; border: 1px solid #3a3034; background: #141113; color: inherit; font-size: 14px; margin: 4px 0; }
+.pg-lecture-contrat { border: 1px solid #3a3034; border-radius: 10px; padding: 10px; margin: 8px 0; max-height: 60vh; overflow-y: auto; -webkit-overflow-scrolling: touch; font-size: 14px; }
+.pg-lecture-contrat b { display: block; margin-top: 8px; color: #e7a9b4; }
+.pg-parcours { list-style: none; padding: 0; margin: 6px 0; display: grid; gap: 4px; }
+.pg-parcours li { padding: 4px 6px; border-radius: 8px; font-size: 14px; }
+.pg-parcours li.fait { opacity: 0.8; }
+.pg-parcours li.prochaine { border: 1px solid #e7a9b4; }

@@ -13,9 +13,9 @@ test("la création ne compte pas comme des mois d'abonnement", () => {
   egal(e.payes, 1); egal(e.encaisse, 59); egal(e.retard, 0);
   egal(encaisseCreation(a), 122.5);
 });
-test("anciens paiements sans objet = abonnement ; montant trop petit pour « les deux » = abonnement", () => {
+test("anciens paiements sans objet = abonnement ; montant trop petit pour « les deux » sans échéancier = rien n'est noté", () => {
   egal(lireAbonnement({ paiements: [{ date: "2026-11-01", montant: 59 }] }).paiements[0].objet, "abonnement");
-  egal(repartirPaiement({ date: "2026-12-04", montant: 50, moyen: "Bit", objet: "les-deux" }, 59).map((x) => x.objet), ["abonnement"]);
+  egal(repartirPaiement({ date: "2026-12-04", montant: 50, moyen: "Bit", objet: "les-deux" }, 59), []);
   egal(repartirPaiement({ date: "2026-12-04", montant: 0, objet: "creation" }, 59), []);
 });
 test("la référence de la photo de preuve est gardée (facultative)", () => {

@@ -13,7 +13,7 @@
 //  - reglages/prosImg_<id>   : logo et photos publiques d'une fiche
 // Plus tard, avec les regles v37 : inscription en ligne (prosCandidatures), demandes et statistiques.
 
-import { lirePlan } from "./planPaiement.js";
+import { lirePlan, repartirSelonPlan } from "./planPaiement.js";
 import { NOMS_HE_DEFAUT } from "./prosTextes.js";
 import { MOTS_RS, categorieAnnuaireDepuisTexte, correspondDirect, correspond as correspondRecherche, prestationDeFiche, separerVille, trierAvecPriorite, villeCouverte } from "./recherche.js";
 
@@ -395,10 +395,17 @@ export function etatAbonnement(a, aujourdhui) {
 }
 
 // Un paiement reçu en une fois (ex. 181,50 = 122,50 de création + 59 d'abonnement) → deux lignes séparées
-export function repartirPaiement({ date, montant, moyen, objet }, mensuel) {
+export function repartirPaiement({ date, montant, moyen, objet }, mensuel, plan = null) {
   const m = Math.round((Number(montant) || 0) * 100) / 100;
   if (!(m > 0)) return [];
   if (objet === "creation") return [{ date, montant: m, moyen, objet: "creation" }];
+  // 4 déc. 2026, 14 h 29 : avec un échéancier, « les deux » suit le mois du paiement (ex. 181,50 = 59 + 122,50)
+  if (objet === "les-deux" && lirePlan(plan)) {
+    const r = repartirSelonPlan(plan, { date, montant: m, moyen });
+    if (r && r.length) return r;
+  }
+  // sans échéancier et sans abonnement plus petit que le montant, on ne devine pas : rien n'est noté (message à l'écran)
+  if (objet === "les-deux" && !(mensuel > 0 && m > mensuel)) return [];
   if (objet === "les-deux" && mensuel > 0 && m > mensuel) return [{ date, montant: Math.round(mensuel * 100) / 100, moyen, objet: "abonnement" }, { date, montant: Math.round((m - mensuel) * 100) / 100, moyen, objet: "creation" }];
   return [{ date, montant: m, moyen, objet: "abonnement" }];
 }

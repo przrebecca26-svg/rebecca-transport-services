@@ -357,6 +357,64 @@ export function abonnementDepuisContrat(contrat, abonnementActuel = {}) {
   return { ...a, mensuel: contrat.totalMensuel, debut: contrat.premierMoisPaye || contrat.debut || a.debut || "", actif: contrat.totalMensuel > 0 && !!(contrat.premierMoisPaye || contrat.debut), paiements: Array.isArray(a.paiements) ? a.paiements : [], plan: planDepuisContrat(contrat) };
 }
 
+// 4 déc. 2026, 14 h 29 (Rebecca) : une vitrine de prestataire (cils, coiffure, esthétique…) n'est pas une boutique.
+// Textes des boutons selon le métier ; on ne remplace QUE les textes encore laissés par défaut.
+export const TEXTES_METIER = {
+  boutique: { boutonWhatsApp: "Commander ou se renseigner sur WhatsApp", boutonInstagram: "Voir tout le catalogue sur Instagram" },
+  beaute: { boutonWhatsApp: "Prendre rendez-vous sur WhatsApp", boutonInstagram: "Découvrir mes réalisations" },
+  services: { boutonWhatsApp: "Demander un devis sur WhatsApp", boutonInstagram: "Découvrir mes réalisations" },
+};
+const TEXTES_PAR_DEFAUT = new Set(["", "Commander ou se renseigner sur WhatsApp", "Voir tout le catalogue sur Instagram", "Me contacter sur WhatsApp", "Voir mon Instagram", ...Object.values(TEXTES_METIER).flatMap((t) => Object.values(t))]);
+export function textesMetier(p) {
+  const m = metierDePage(p);
+  return TEXTES_METIER[m] || TEXTES_METIER.services;
+}
+// Applique les textes du métier sans toucher à un texte personnalisé ; renvoie { page, faits }
+export function adapterTextesMetier(page) {
+  const t = textesMetier(page);
+  const faits = [];
+  const p = { ...page };
+  for (const k of ["boutonWhatsApp", "boutonInstagram"]) if (TEXTES_PAR_DEFAUT.has(String(p[k] || "").trim()) && p[k] !== t[k]) { p[k] = t[k]; faits.push(k); }
+  return { page: p, faits };
+}
+// Annuaire → vitrine : on remplit les champs VIDES de la vitrine depuis la fiche (jamais d'écrasement, rien de privé)
+export const CHAMPS_DEPUIS_FICHE = [
+  ["nom", "Nom commercial"], ["specialite", "Spécialité"], ["presentation", "Présentation"], ["tarifsTexte", "Prestations et tarifs"],
+  ["horaires", "Horaires"], ["zone", "Ville et zone"], ["telephone", "Téléphone"], ["whatsapp", "WhatsApp"],
+  ["instagram", "Instagram"], ["facebook", "Facebook"], ["tiktok", "TikTok"], ["siteWeb", "Site web"], ["infos", "Langues et paiement"],
+];
+export function champsDepuisFiche(dossier = {}) {
+  const d = dossier || {};
+  const langues = (d.langues || []).length ? `Langues : ${d.langues.join(", ")}.` : "";
+  return {
+    nom: txt(d.nomCommercial, 80), specialite: txt(d.metier, 80), presentation: txt(d.description, 2000),
+    tarifsTexte: txt([d.prestations, d.tarifs].filter(Boolean).join("\n"), 1500), horaires: txt(d.horaires, 600),
+    zone: txt([d.villes, d.zone].filter(Boolean).join(" — "), 300), telephone: txt(d.telephone, 20), whatsapp: txt(d.whatsapp || d.telephone, 20),
+    instagram: txt(d.instagram, 120), facebook: txt(d.facebook, 200), tiktok: txt(d.tiktok, 120), siteWeb: txt(d.siteWeb, 200), infos: txt(langues, 1500),
+  };
+}
+export function completerPageDepuisFiche(page, dossier) {
+  const src = champsDepuisFiche(dossier);
+  const p = { ...page };
+  const faits = [];
+  for (const [k, l] of CHAMPS_DEPUIS_FICHE) if (!String(p[k] || "").trim() && String(src[k] || "").trim()) { p[k] = src[k]; faits.push(l); }
+  return { page: p, faits };
+}
+// Parcours du client (proposition → publication → abonnement) : les étapes manuelles gardées dans la page
+export const ETAPES_PARCOURS = [
+  { v: "proposition", l: "Proposition commerciale" },
+  { v: "tarif", l: "Tarif accepté" },
+  { v: "contrat", l: "Contrat signé" },
+  { v: "reglement", l: "Premier règlement" },
+  { v: "creation", l: "Création en cours" },
+  { v: "apercu", l: "Aperçu privé envoyé" },
+  { v: "modifs", l: "Modifications demandées" },
+  { v: "valide", l: "Validation du client" },
+  { v: "publiee", l: "Publication" },
+  { v: "abonnement", l: "Suivi de l'abonnement" },
+];
+export const ETAPES_MANUELLES = ["proposition", "contrat", "apercu", "modifs", "valide"];
+
 /* ---------- Une page ---------- */
 const nouvelId = () => `pg${Date.now().toString(36)}${Math.floor(Math.random() * 1e8).toString(36)}`.slice(0, 24);
 export function pageVide(dossier = {}, modeleId = "minimaliste") {
@@ -368,8 +426,8 @@ export function pageVide(dossier = {}, modeleId = "minimaliste") {
     logo: "", couverture: "", galerie: [], produits: [], tarifsTexte: txt(dossier.tarifs, 1500), horaires: txt(dossier.horaires, 600),
     adressePostale: "", zone: txt([dossier.villes, dossier.zone].filter(Boolean).join(" — "), 300),
     telephone: txt(dossier.telephone, 20), whatsapp: txt(dossier.whatsapp || dossier.telephone, 20),
-    messageWhatsApp: "", boutonWhatsApp: "Commander ou se renseigner sur WhatsApp",
-    instagram: txt(dossier.instagram, 120), boutonInstagram: "Voir tout le catalogue sur Instagram", facebook: txt(dossier.facebook, 200), tiktok: txt(dossier.tiktok, 120), siteWeb: txt(dossier.siteWeb, 200), autresLiens: [],
+    messageWhatsApp: "", boutonWhatsApp: textesMetier({ nom: dossier.nomCommercial, specialite: dossier.metier }).boutonWhatsApp,
+    instagram: txt(dossier.instagram, 120), boutonInstagram: textesMetier({ nom: dossier.nomCommercial, specialite: dossier.metier }).boutonInstagram, facebook: txt(dossier.facebook, 200), tiktok: txt(dossier.tiktok, 120), siteWeb: txt(dossier.siteWeb, 200), autresLiens: [],
     livraison: "", infos: "", lienRdv: "", avis: [], sections: [],
     lienCommande: "", boutonCommande: "Consulter le menu et commander", menuPdf: "", cacherout: "", carteEnLigne: true,
     he: { actif: false },
@@ -440,6 +498,9 @@ export function normaliserPage(p) {
     // Avis : seulement de VRAIS avis de clients du pro, recopies par Rebecca (jamais inventes)
     avis: (Array.isArray(v.avis) ? v.avis : []).filter((a) => a && txt(a.texte, 400)).slice(0, 12).map((a) => ({ nom: txt(a.nom, 40), texte: txt(a.texte, 400), note: Math.max(0, Math.min(5, Math.round(Number(a.note) || 0))) })),
     sections: (Array.isArray(v.sections) ? v.sections : []).filter((s) => s && SECTIONS.some((x) => x.id === s.id)).map((s) => ({ id: s.id, actif: s.actif !== false })),
+    // 4 déc. 2026 : titres de sections personnalisés (« Prestations », « Mes réalisations »…) et étapes du parcours client
+    intitules: Object.fromEntries(Object.entries(v.intitules && typeof v.intitules === "object" ? v.intitules : {}).filter(([k, x]) => SECTIONS.some((s) => s.id === k) && typeof x === "string" && x.trim()).map(([k, x]) => [k, txt(x, 40)])),
+    parcours: Object.fromEntries(Object.entries(v.parcours && typeof v.parcours === "object" ? v.parcours : {}).filter(([k, x]) => ETAPES_MANUELLES.includes(k) && /^\d{4}-\d{2}-\d{2}$/.test(x || "")).map(([k, x]) => [k, x])),
     he: { actif: false, ...(v.he && typeof v.he === "object" ? v.he : {}) }, // lot 4 (hebreu)
     seo: { titre: txt((v.seo || {}).titre, 70), description: txt((v.seo || {}).description, 170) },
     tarif: normaliserTarif(v.tarif),
@@ -553,7 +614,7 @@ export function pagePublique(page, dossier) {
   const formule = formulePage(p, dossier);
   const modules = (dossier && dossier.modules) || [];
   const photos = photosPermises(formule);
-  const { tarif, contrats, notePrivee, journal, apercu, photosInfo, creeLeMs, proId, demo, ...visible } = p; // eslint-disable-line no-unused-vars
+  const { tarif, contrats, notePrivee, journal, apercu, photosInfo, creeLeMs, proId, demo, parcours, ...visible } = p; // eslint-disable-line no-unused-vars
   return {
     ...visible,
     logo: photos ? p.logo : "", couverture: photos ? p.couverture : "", galerie: photos ? p.galerie : [], produits: p.produits.map((x) => ({ ...x, photo: photos ? x.photo : "" })),

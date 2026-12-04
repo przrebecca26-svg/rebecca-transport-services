@@ -278,3 +278,7 @@ html:has(.theme-sombre), body:has(.theme-sombre) { background: #080709; }
   .theme-sombre .ts-contenu .tb-filtres.tb-pad { padding: 10px 12px 2px; }
   .theme-sombre .ts-contenu .bouton-secondaire, .theme-sombre .ts-contenu .pp-bouton { min-height: 38px; padding: 6px 14px; font-size: 14px; }
 }
+
+/* 4 déc. 2026, 14 h 29 (capture de Rebecca : bouton rose avec seulement 💬) : le texte des liens-boutons roses reste
+   foncé dans l'admin sombre (avant, la couleur des liens de l'admin, rose, prenait le dessus : rose sur rose) */
+.theme-sombre a.pp-bouton, .theme-sombre .ts-contenu a.pp-bouton { color: #141214; }

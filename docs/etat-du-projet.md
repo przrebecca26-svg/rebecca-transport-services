@@ -1,4 +1,4 @@
-# État du projet Rebecca Services — mis à jour le 4 décembre 2026 (matin)
+# État du projet Rebecca Services — mis à jour le 4 décembre 2026 (10 h 30)
 
 Document de continuité : à lire en premier à chaque nouvelle conversation.
 Légende : Validé · À développer · En développement · Développé et testé · Sauvegardé sur GitHub · Déployé et vérifié.

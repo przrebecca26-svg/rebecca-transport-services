@@ -536,3 +536,17 @@ Construit sur l'existant (audit du 3 déc. ; formules longue distance côté cli
 5. **Documents** : `docs/guide-administrateur.md` (chaque rubrique, sauvegardes, règles, ce que voit Jérémy) et `docs/documentation-technique.md` (architecture, données, fonctions, sécurité, tests, déploiement, non-régression, sauvegardes, référencement).
 - **Tests** : 1 670 / 1 670.
 - **Mise en ligne** : PR #306 (7c3c46f), déploiement 6b12730c17651cb0b7d713e4 prêt ; vérifié sur le site : `/sitemap.xml` (XML, vitrine /p/mode-et-tendances26 ajoutée), `sitemap-base.xml`, robots.txt, vitrine en 200, nouveaux écrans servis (QR codes, récupération), pages publiques sans défaut sur ordinateur / tablette / Android. Page « Règles Firestore v45 » (Tout copier) remise à Rebecca.
+
+### 12 quindecies. 4 déc. 2026, 10 h 07 — décisions de Rebecca, liste finale, suggestions
+
+- **Décision** : la fiche « לוי הטכנאי » (réparation électroménager, Tel-Aviv) est un **vrai professionnel** (il a rempli en hébreu). Rien à supprimer.
+- **Demande validée (à développer)** : quand un pro remplit sa fiche en hébreu, on **garde l'hébreu** et on affiche une **traduction française en dessous** (annuaire et fiche). Les pros remplissent en général en français.
+- **Liste finale** : voir `docs/feuille-de-route-finale.md`, section « ★ LISTE FINALE » (Claude seul : traduction, allègement admin, contrôles complets, hébreu ; Rebecca : v45, gestes catalogue, ménage, essais réels, comptable).
+- **Suggestions proposées (non validées, n'entrent pas dans la liste sans accord)** :
+  1. Traduction automatique des fiches en hébreu (service Google, clé à créer ; gratuit jusqu'à un certain volume) au lieu d'une traduction écrite à la main.
+  2. Copie de la sauvegarde du dimanche envoyée hors de Firebase (Google Drive ou e-mail), en cas de problème avec le compte Firebase.
+  3. Lien de paiement de l'acompte (PayPal ou Bit) ajouté automatiquement au message d'acceptation.
+  4. Page de suivi de colis par lien, sans compte, pour les clients des tournées groupées.
+  5. Bilan du mois envoyé tout seul par e-mail le 1er (chiffre d'affaires, bénéfice, plafond de l'osek), avec le fichier « Tout pour le comptable ».
+  6. Demande d'avis Google automatique (message prêt) après chaque course terminée.
+  7. Alerte « acompte pas encore reçu » 24 h avant la fin du délai de 48 h.

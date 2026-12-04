@@ -468,3 +468,19 @@ Décisions de Rebecca (texte du 3 déc., 17 h 48), mises en œuvre sans toucher 
 - **Vérifié sans changement** : liens Terminal 1 / Terminal 3, Airport City non confondu avec l'aéroport, admin sur ordinateur avec menu latéral.
 - **Tests** : 1 649 / 1 649. **Mise en ligne** : PR #296 (2eae786), déploiement 6b1258e78d937b59c05dd3ce, contrôle refait sur le site en ligne (aucun défaut).
 - Limite : contrôle sur des navigateurs simulés ; un essai sur un vrai Android et une vraie tablette reste utile.
+
+### 12 decies. 4 déc. 2026, 8 h 15 – 8 h 40 — point 11 : parcours client et 17 sujets d'assistance (PR #298)
+
+**Règle de travail (Rebecca, 4 déc. 8 h 13)** : le suivi et le cahier des charges sont mis à jour au fur et à mesure, à chaque étape, pour toujours savoir où on en est si une conversation s'arrête.
+
+- **17 sujets d'assistance relus** contre les règles actuelles : cohérents (attente offerte 10 min, suppléments annoncés, restaurants 30/40 et 25/35 + 15 ₪ la commande en plus, +5 ₪ article très lourd, relevé arrêté samedi / payé dimanche, refus automatique à 5 min, Chabbat et fêtes, secours 100 / 101 / 102). **Corrigé** : la réponse « paiement » oubliait le **virement** (accepté dans le compte client et les formulaires).
+- **Parcours client complet testé sur l'émulateur (iPhone 390 px)** :
+  1. création du compte (e-mail, mot de passe, identité, moyens de paiement, consentement) → écran « Vérifiez votre e-mail » → adresse confirmée → « Bonjour Sarah » ✅ ;
+  2. demande de livraison : nom et téléphone préremplis depuis le compte, adresses avec suggestions, estimation 25 ₪, envoi « Votre demande est enregistrée » ✅ ;
+  3. Mon compte › Historique : la demande apparaît « En attente de confirmation », avec Refaire / Modifier / Annuler / Favori ✅ ;
+  4. Rebecca : la demande apparaît dans Demandes et missions (compteur du menu) ; « Accepter » → « Acceptée » ✅ ; côté cliente : « Acceptée : acompte à régler » (règle d'acompte validée le 4 nov. : 20 %, minimum 10 ₪) ✅ ;
+  5. Assistance « Où en est mon chauffeur ? » : prestation, date, statut affichés ; « Non, parler à Rebecca » → message envoyé, lien de suivi donné ✅ ;
+  6. Rebecca : Assistance clients « À traiter », réponse envoyée ✅ (sur l'émulateur l'e-mail ne part pas, le site le signale : normal) ; la cliente voit la réponse de Rebecca dans sa conversation ✅.
+  Aucune erreur de page.
+- **Question pour Rebecca (rien changé)** : la tuile « Ramassage scolaire » affiche « dès 35 ₪ / trajet » (prix occasionnel). Le trajet régulier est à 25 ₪ (1 enfant). Garder « dès 35 ₪ » ou afficher « dès 25 ₪ » ?
+- **Tests** : 1 649 / 1 649 ; compilation OK.

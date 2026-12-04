@@ -87,6 +87,7 @@ await import("./controlesComplets.test.mjs");
 await import("./hebreu.test.mjs");
 await import("./logoDigital.test.mjs");
 await import("./contratPro.test.mjs");
+await import("./paiementsCreation.test.mjs");
 const r = bilan();
 console.log(`Tests reussis : ${r.ok} / ${r.ok + r.echecs.length}`);
 r.echecs.forEach((e) => console.log("ECHEC  " + e));

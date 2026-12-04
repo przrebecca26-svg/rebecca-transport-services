@@ -18,3 +18,7 @@ test("anciens paiements sans objet = abonnement ; montant trop petit pour « les
   egal(repartirPaiement({ date: "2026-12-04", montant: 50, moyen: "Bit", objet: "les-deux" }, 59).map((x) => x.objet), ["abonnement"]);
   egal(repartirPaiement({ date: "2026-12-04", montant: 0, objet: "creation" }, 59), []);
 });
+test("la référence de la photo de preuve est gardée (facultative)", () => {
+  const ab = lireAbonnement({ paiements: [{ date: "2026-12-04", montant: 59, preuve: "mabc123" }, { date: "2026-12-04", montant: 59, preuve: "<script>" }] });
+  egal(ab.paiements[0].preuve, "mabc123"); egal("preuve" in ab.paiements[1], false);
+});

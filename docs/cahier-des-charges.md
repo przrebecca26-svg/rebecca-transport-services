@@ -668,3 +668,10 @@ Tests 1767/1767.
 - **Clé Google de traduction** : Rebecca demande de l'aide pas à pas → étapes écrites dans la feuille de route ; elle envoie la clé, Claude la pose dans Netlify.
 - ⏸ **Drainage (Slim & Lift)** : Rebecca demande pourquoi il a été ajouté et si son appareil a l'embout. Origine : le mot « drainage » du texte de présentation et du kit, puis sa validation du 3 déc. 17 h 48 (250 ₪ / 60 min). Claude ne peut pas connaître l'appareil (embout à aspiration « vacuum » en général) → question posée : garder ou retirer partout.
 - **Feuille de route à cocher au propre** : https://claude.ai/artifact/XbKo9oUSFVaVqRknboV4ci (l'ancienne renvoie vers elle).
+
+### 12 septvicies. 4 déc. 2026, 18 h 25 → 18 h 35 — supports commerciaux, Drainage (PR #354, #355, déployées 6b12ea2b / 6b12eaab et vérifiées en ligne)
+
+- **Drainage : décision de Rebecca (18 h 28)** = **gardé** (son appareil a la ventouse). Photo par défaut `slim/drainage.jpg` (la ventouse sur la cuisse, déjà utilisée par le site, agrandie) ; une photo ajoutée par Rebecca dans le catalogue passe devant (PR #355).
+- **Mes supports commerciaux** : le bouton « 📥 Importer » est toujours visible (avant, seulement après le choix des fichiers) (PR #354).
+- Rebecca a archivé par erreur 2 textes de « Argumentaire » (« Pourquoi travailler avec moi (restaurants) », « Pourquoi rejoindre l'annuaire ») : à remettre par elle (Documents et archives › Archivés › Lire / modifier › « Sortir des archives »).
+- **Import des 2 documents internes** (argumentaires par métier, plan terrain) : **abandonné** (Rebecca ne comprend pas la manipulation ; les 26 textes du site suffisent).

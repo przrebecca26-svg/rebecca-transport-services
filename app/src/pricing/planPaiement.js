@@ -7,7 +7,7 @@ import { moisApres } from "./contratPro.js";
 
 const DATE_OK = /^\d{4}-\d{2}-\d{2}$/;
 const arrondi = (n) => Math.round((Number(n) || 0) * 100) / 100;
-const shek = (n) => `${arrondi(n).toLocaleString("fr-FR")} ₪`;
+const shek = (n) => { const v = Math.round((Number(n) || 0) * 100) / 100; return `${v.toLocaleString("fr-FR", { minimumFractionDigits: Number.isInteger(v) ? 0 : 2, maximumFractionDigits: 2 })} ₪`; } // 122,50 ₪ (centimes toujours à 2 chiffres)
 const fr = (d) => (d ? d.split("-").reverse().join("/") : "");
 
 // Plan gardé dans le dossier (abonnement.plan) au moment où le client accepte le tarif

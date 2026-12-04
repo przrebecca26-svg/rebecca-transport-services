@@ -31,7 +31,7 @@ test("en retard, puis relance du robot", () => {
   egal(et.lignes[0].statut, "en_retard");
   const r = echeancesARelancer([{ id: "p1", nomCommercial: "Lola", abonnement: ab }], "2027-01-02");
   egal(r.map((x) => [x.date, x.montant, x.statut]), [["2026-12-04", 181.5, "en_retard"], ["2027-01-04", 181.5, "bientot"]]);
-  vrai(messageEcheances(r).corps.includes("Lola : 181,5 ₪"));
+  vrai(messageEcheances(r).corps.includes("Lola : 181,50 ₪"));
   egal(echeancesARelancer([{ id: "p2", demo: true, abonnement: ab }], "2027-01-02"), []);
 });
 test("paiement noté avant (sans échéance) : compte pour son mois", () => {
@@ -41,7 +41,7 @@ test("paiement noté avant (sans échéance) : compte pour son mois", () => {
 test("message de rappel avec le détail", () => {
   const e = etatPlan(ab.plan, [], "2027-01-02").lignes[1];
   const m = messageRappel({ prenom: "Lola Mabron", nomCommercial: "Lola Beauté", e, liensPaiement: { bit: "054" } });
-  vrai(m.includes("Bonjour Lola") && m.includes("181,5 ₪") && m.includes("versement 2/4 de la création : 122,5 ₪") && m.includes("abonnement du mois : 59 ₪") && m.includes("Bit : 054"), m);
+  vrai(m.includes("Bonjour Lola") && m.includes("181,50 ₪") && m.includes("versement 2/4 de la création : 122,50 ₪") && m.includes("abonnement du mois : 59 ₪") && m.includes("Bit : 054"), m);
 });
 test("contrat à signer : sections figées, PDF signé", () => {
   const c = contratASigner({ k, client: { nomCommercial: "Lola Beauté", prenom: "Lola" }, grille: g, formule: "Vitrine", proId: "p1", date: "2026-12-04" });

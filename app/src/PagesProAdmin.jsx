@@ -12,9 +12,11 @@ import {
   adapterTextesMetier, completerPageDepuisFiche, ETAPES_PARCOURS, ETAPES_MANUELLES, nomSection, intituleSection,
 } from "./pricing/pagesPro.js";
 import { lirePlan } from "./pricing/planPaiement.js";
-import { query as requeteFs, where as ouFs } from "firebase/firestore";
+import { query as requeteFs, where as ouFs, getDocs as lireDocs, updateDoc as majDoc } from "firebase/firestore";
 import { fraisCreationMenu, moisMenuLancement, offreLancementMenu, prixMenuLancement, prixMenuMensuel } from "./menusRestosBase.js";
 import { useVitrineRestos } from "./vitrineRestosBase.js";
+import PlanPaiement from "./components/PlanPaiementPro.jsx";
+import { lireAbonnement } from "./pricing/pros.js";
 import { CATEGORIES_DEFAUT, FORMULES_PRO, dossierVide, etatAbonnement, libelleFormule, normaliserDossier, nouvelIdPro, ajouterJournal } from "./pricing/pros.js";
 import { aujourdhuiIsrael, enregistrerDossiers, modifierDossier, useCategoriesPros, useDossiersPros } from "./prosBase.js";
 import {
@@ -38,7 +40,8 @@ import { db } from "./firebase.js";
 
 const fmt = (ms) => (ms ? new Date(ms).toLocaleString("fr-FR", { timeZone: "Asia/Jerusalem", day: "2-digit", month: "2-digit", year: "2-digit", hour: "2-digit", minute: "2-digit" }) : "");
 const COULEUR_STATUT = { attente_elements: "#d9a441", en_creation: "#b9aeb0", brouillon: "#b9aeb0", attente_validation: "#d9a441", publiee: "#5cb85c", suspendue: "#e05a5a", archivee: "#777" };
-const shekels = (n) => `${Math.round(Number(n) || 0).toLocaleString("fr-FR")} ₪`;
+// 4 déc. 2026 : au centime (122,50 et non 123)
+const shekels = (n) => { const v = Math.round((Number(n) || 0) * 100) / 100; return `${v.toLocaleString("fr-FR", { minimumFractionDigits: Number.isInteger(v) ? 0 : 2, maximumFractionDigits: 2 })} ₪`; } // 122,50 ₪ (centimes toujours à 2 chiffres)
 const telecharger = (blob, nom) => {
   const u = URL.createObjectURL(blob);
   const a = document.createElement("a");
@@ -728,6 +731,13 @@ function Forfait({ page, setPage, dossier, grille, majDossier }) {
         suivi={ab.actif ? `Abonnement suivi : ${shekels(dossier.abonnement.mensuel)}/mois · ${ab.payes} mois payés · ${ab.retard > 0 ? `${ab.retard} mois en retard` : "à jour"}${ab.prochaine ? ` · prochaine échéance ${ab.prochaine.split("-").reverse().join("/")}` : ""}` : ""}
         sansPlan={!lirePlan((dossier.abonnement || {}).plan)}
         appliquerAbonnement={(k) => majDossier({ abonnement: abonnementDepuisContrat(k, dossier.abonnement) }, `Abonnement : ${shekels(k.totalMensuel)}/mois à partir du ${k.premierMoisPaye || k.debut || "?"}`)} />
+      {/* 4 déc. 2026, 14 h 36 (Rebecca) : le paiement du jour se note ici, juste après l'accord sur le tarif */}
+      {!page.demo && lirePlan((dossier.abonnement || {}).plan) && (
+        <div className="pp-bloc">
+          <h4 style={{ marginTop: 0 }}>Paiements de {dossier.nomCommercial}</h4>
+          <PlanPaiement d={dossier} ab={lireAbonnement(dossier.abonnement)} sauver={(suite, msg) => majDossier({ abonnement: suite.abonnement }, msg)} />
+        </div>
+      )}
     </>
   );
 }
@@ -795,6 +805,17 @@ function TarifClient({ page, setPage, grille, formule, modules, suivi = "", appl
         <div className="pg-total">
           <p>Création : <b>{shekels(c.totalCreation)}</b>{c.remiseCreation > 0 && <small> (grille {shekels(c.grilleCreation)})</small>}</p>
           <p>Abonnement : <b>{shekels(c.totalMensuel)} / mois</b>{c.remiseMensuel > 0 && <small> (grille {shekels(c.grilleMensuel)})</small>}</p>
+          {/* 4 déc. 2026, 14 h 36 : mensualités réelles = part de la création + abonnement, et ce qui est dû aujourd'hui */}
+          {(() => {
+            const ech = echeancierCreation(c.creationOfferte ? 0 : c.totalCreation, t.versements || 1, t.premierVersement || t.debutAbonnement || "");
+            if (!ech.length) return null;
+            const memeDebut = (t.premierVersement || t.debutAbonnement || "").slice(0, 7) === (c.premierMoisPaye || t.debutAbonnement || "").slice(0, 7);
+            if (ech.length === 1) return <p>À payer au départ : <b>{shekels(ech[0].montant + (memeDebut ? c.totalMensuel : 0))}</b>{memeDebut && c.totalMensuel ? ` (création ${shekels(ech[0].montant)} + 1er mois ${shekels(c.totalMensuel)})` : ""}</p>;
+            return <>
+              <p>Mensualités : <b>{ech.length} × {shekels(ech[0].montant + c.totalMensuel)}</b> (création {shekels(ech[0].montant)} + abonnement {shekels(c.totalMensuel)}), puis <b>{shekels(c.totalMensuel)} / mois</b></p>
+              <p>À payer {ech[0].date === aujourdhuiIsrael() ? "aujourd'hui" : ech[0].date ? `le ${ech[0].date.split("-").reverse().join("/")}` : "au départ"} : <b>{shekels(ech[0].montant + (memeDebut ? c.totalMensuel : 0))}</b></p>
+            </>;
+          })()}
           {c.moisOfferts > 0 && <p>🎁 {c.moisOfferts} mois offerts{c.premierMoisPaye ? ` : premier mois payé le ${c.premierMoisPaye.split("-").reverse().join("/")}` : ""}</p>}
         </div>
         <Proposition page={page} c={c} formule={nomFormule || libelleFormule(formule)} formuleId={formule} modules={modules} contact={contact} />
@@ -840,6 +861,9 @@ function ContratBoutons({ k, client, grille, formule, liensPaiement }) {
     if (!client.proId) return setInfo("Dossier du pro introuvable.");
     const c = codeSignature();
     try {
+      // un seul contrat en attente par pro : l'ancien (montants ou texte d'avant) est retiré, jamais un contrat signé
+      const anciens = await lireDocs(requeteFs(collection(db, "contratsProsSignes"), ouFs("proId", "==", client.proId))).catch(() => null);
+      if (anciens) await Promise.all(anciens.docs.filter((x) => x.data().statut === "a_signer").map((x) => majDoc(x.ref, { statut: "annule" }).catch(() => {})));
       await ecrireDoc(docRef(db, "contratsProsSignes", c), { ...contratASigner({ k, client, grille, formule, proId: client.proId, date }), creeLe: horodatage() });
       setCode(c);
       setInfo("✍️ Contrat prêt à signer : envoie-lui le lien.");

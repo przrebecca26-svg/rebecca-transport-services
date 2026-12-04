@@ -528,7 +528,13 @@ function Editeur({ pageInitiale, pages, dossiers, categories, grille, onRetour, 
           <h4>Couleurs du professionnel</h4>
           <div className="pg-couleurs">
             {Object.keys(LIBELLES_COULEURS).map((k) => (
-              <label key={k} className="pg-couleur"><input type="color" value={page.couleurs[k]} onChange={(e) => setPage((p) => ({ ...p, couleurs: { ...p.couleurs, [k]: e.target.value } }))} /><span>{LIBELLES_COULEURS[k]}</span></label>
+              <div key={k} className="pg-couleur">
+                <input type="color" value={page.couleurs[k]} aria-label={LIBELLES_COULEURS[k]} onChange={(e) => setPage((p) => ({ ...p, couleurs: { ...p.couleurs, [k]: e.target.value } }))} />
+                <span>{LIBELLES_COULEURS[k]}
+                  {/* 4 déc. 2026 : code couleur à coller (ex. #E7B9B1), le sélecteur de l'iPhone n'a pas de case pour ça */}
+                  <CodeCouleur valeur={page.couleurs[k]} onChange={(v) => setPage((p) => ({ ...p, couleurs: { ...p.couleurs, [k]: v } }))} />
+                </span>
+              </div>
             ))}
           </div>
           <h4>Polices</h4>
@@ -596,6 +602,22 @@ function Avis({ avis, onChange }) {
       ))}
       {avis.length < 12 && <button type="button" className="bouton-secondaire" onClick={() => onChange([...avis, { nom: "", texte: "", note: 5 }])}>+ Ajouter un avis</button>}
     </div>
+  );
+}
+
+// Code couleur à taper ou coller (#E7B9B1, E7B9B1 ou #EBB) : appliqué dès qu'il est complet
+function CodeCouleur({ valeur, onChange }) {
+  const [t, setT] = useState(String(valeur || "").toUpperCase());
+  useEffect(() => { setT(String(valeur || "").toUpperCase()); }, [valeur]);
+  const lire = (x) => {
+    let v = String(x || "").trim().replace(/^#?/, "#").toUpperCase();
+    if (/^#[0-9A-F]{3}$/.test(v)) v = "#" + v.slice(1).split("").map((c) => c + c).join("");
+    return /^#[0-9A-F]{6}$/.test(v) ? v.toLowerCase() : "";
+  };
+  return (
+    <input className="pg-code-couleur" value={t} maxLength={8} inputMode="text" autoCapitalize="characters" spellCheck={false} placeholder="#E7B9B1"
+      onChange={(e) => { setT(e.target.value); const v = lire(e.target.value); if (v) onChange(v); }}
+      onBlur={() => setT(String(valeur || "").toUpperCase())} />
   );
 }
 

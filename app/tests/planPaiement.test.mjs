@@ -50,3 +50,15 @@ test("contrat à signer : sections figées, PDF signé", () => {
   vrai(contratPdfDepuisSections({ ...c, sections: JSON.parse(c.sections), signataire: "Lola", signature: sig, signeLe: "2026-12-04T12:00:00Z" }).length > 1500);
   vrai(messageSignature({ client: { prenom: "Lola" }, code: "ABC" }).includes("https://rebeccaservices.com/#/signer/ABC"));
 });
+section("Galerie triée par type (4 déc. 2026)");
+import { groupesGalerie, normaliserPage } from "../src/pricing/pagesPro.js";
+test("groupes dans l'ordre fixe, type inconnu = réalisation", () => {
+  const g = groupesGalerie([{ photo: "a", type: "pub" }, { photo: "b" }, { photo: "c", type: "avantapres" }, { photo: "d", type: "zzz" }, { photo: "e", type: "promo" }]);
+  egal(g.map((x) => [x.v, x.items.map((y) => y.i)]), [["prestation", [1, 3]], ["avantapres", [2]], ["promo", [4]], ["pub", [0]]]);
+  vrai(g.find((x) => x.v === "promo").affiche);
+});
+test("le type des photos est gardé à l'enregistrement", () => {
+  const ph = "ph" + "a".repeat(20);
+  const p = normaliserPage({ galerie: [{ photo: ph, legende: "Après", type: "avantapres" }, { photo: ph + "b", type: "<x>" }] });
+  egal((p.galerie || []).map((x) => x.type), p.galerie.length ? ["avantapres", "prestation"].slice(0, p.galerie.length) : []);
+});

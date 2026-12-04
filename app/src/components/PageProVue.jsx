@@ -1,8 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import "../pages-pro.css";
 import {
-  lienPolices, lienReseauPage, lienWhatsAppPage, messageParDefaut, messageProduit, nomSection, intituleSection, nomInsecable, police,
-} from "../pricing/pagesPro.js";
+  lienPolices, lienReseauPage, lienWhatsAppPage, messageParDefaut, messageProduit, nomSection, intituleSection, nomInsecable, police,, groupesGalerie } from "../pricing/pagesPro.js";
 import { useMenuFicheResto, usePhoto } from "../pagesProBase.js";
 import { Panier } from "./RestosVitrine.jsx";
 import { lireCarte } from "../pricing/carteResto.js";
@@ -145,16 +144,35 @@ export default function PageProVue({ page, largeur = 0, apercu = false }) {
       </div>
     ) : null,
     presentation: p.presentation ? <>{paragraphes(p.presentation)}</> : null,
-    galerie: (p.galerie || []).length ? (
-      <div className="pv-galerie">
-        {p.galerie.map((g, i) => (
-          <figure key={g.photo} className={`pv-g-item pv-g-${i % 5}`}>
-            <button type="button" onClick={() => setZoom(i)} aria-label={g.legende || "Agrandir la photo"}><Img id={g.photo} alt={g.legende || ""} /></button>
-            {g.legende && d.galerie === "polaroid" && <figcaption>{g.legende}</figcaption>}
-          </figure>
-        ))}
-      </div>
-    ) : null,
+    galerie: (p.galerie || []).length ? (() => {
+      // 4 déc. 2026 : photos triées par type (réalisations, avant / après, promotions, tarifs, actualités)
+      const groupes = groupesGalerie(p.galerie);
+      const titres = groupes.length > 1 || (groupes[0] && groupes[0].v !== "prestation");
+      return groupes.map((gr) => (
+        <div key={gr.v} className={`pv-g-groupe pv-g-groupe-${gr.v}`}>
+          {titres && <h3 className="pv-g-titre">{gr.titre}</h3>}
+          {gr.affiche ? (
+            <div className="pv-affiches">
+              {gr.items.map(({ g, i }) => (
+                <figure key={g.photo} className="pv-affiche">
+                  <button type="button" onClick={() => setZoom(i)} aria-label={g.legende || "Agrandir"}><Img id={g.photo} alt={g.legende || gr.titre} /></button>
+                  {g.legende && <figcaption>{g.legende}</figcaption>}
+                </figure>
+              ))}
+            </div>
+          ) : (
+            <div className="pv-galerie">
+              {gr.items.map(({ g, i }, n) => (
+                <figure key={g.photo} className={`pv-g-item pv-g-${n % 5}`}>
+                  <button type="button" onClick={() => setZoom(i)} aria-label={g.legende || "Agrandir la photo"}><Img id={g.photo} alt={g.legende || ""} /></button>
+                  {g.legende && (d.galerie === "polaroid" || gr.v === "avantapres") && <figcaption>{g.legende}</figcaption>}
+                </figure>
+              ))}
+            </div>
+          )}
+        </div>
+      ));
+    })() : null,
     produits: (p.produits || []).length ? (
       <div className="pv-produits">
         {p.produits.map((x, i) => (

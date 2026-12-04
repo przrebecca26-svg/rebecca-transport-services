@@ -219,3 +219,14 @@
 .pv-mobile .pv-menu { flex-direction: row; align-items: center; justify-content: space-between; }
 .pv-flottant { background: var(--pv-accent) !important; color: var(--pv-fond) !important; }
 .pv-mobile.pv-entete-plein .pv-entete { min-height: 68vh; }
+
+/* 4 déc. 2026 : galerie triée par type (réalisations, avant / après, promotions, tarifs, actualités) */
+.pv-g-groupe + .pv-g-groupe { margin-top: 22px; }
+.pv-g-titre { font-size: 1.05em; margin: 0 0 10px; opacity: 0.9; }
+.pv-affiches { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 12px; align-items: start; }
+.pv-mobile .pv-affiches { grid-template-columns: 1fr; }
+.pv-affiche { margin: 0; border-radius: 12px; overflow: hidden; }
+.pv-affiche button { padding: 0; border: 0; background: none; cursor: zoom-in; display: block; width: 100%; }
+.pv-affiche img { width: 100%; height: auto; display: block; object-fit: contain; }
+.pv-affiche figcaption { font-size: 13px; padding: 6px 2px 0; opacity: 0.85; }
+.pv-g-groupe-avantapres figcaption { font-size: 13px; text-align: center; padding-top: 4px; }

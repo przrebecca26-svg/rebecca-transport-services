@@ -4,7 +4,7 @@ import QRCode from "qrcode";
 import "./pages-pro-admin.css";
 import PageProVue from "./components/PageProVue.jsx";
 import {
-  DISPOSITIONS, LIBELLES_COULEURS, MAX_GALERIE, MAX_PRODUITS, MODELES, POLICES, SECTIONS, STATUTS_PAGE, STATUTS_PREPARATION,
+  DISPOSITIONS, LIBELLES_COULEURS, MAX_GALERIE, TYPES_PHOTO, MAX_PRODUITS, MODELES, POLICES, SECTIONS, STATUTS_PAGE, STATUTS_PREPARATION,
   abonnementDepuisContrat, adresseDepuisNom, adresseUnique, ajouterJournalPage, calculTarif, EXTRAS_DEFAUT, changerModele, compteurEspace, contratDepuisTarif,
   contratEnVigueur, dupliquerPage, enLigne, enMo, erreursPage, libelleStatutPage, lienApercu, lienPage, lienWhatsAppPage, modele, modifsNonPubliees,
   nombrePhotos, normaliserPage, pagePublique, pageVide, poidsPhotos, restaurerVersion, sectionsDePage, sectionsPermises,
@@ -316,6 +316,7 @@ const ONGLETS = [["contenu", "Contenu"], ["photos", "Photos"], ["produits", "Pro
 function Editeur({ pageInitiale, pages, dossiers, categories, grille, onRetour, univers = "pros", ongletDepart = "contenu" }) {
   const [page, setPageBrut] = useState(pageInitiale);
   const [onglet, setOnglet] = useState(ongletDepart);
+  const [typeAjout, setTypeAjout] = useState("prestation"); // 4 déc. 2026 : type des photos ajoutées à la galerie
   const [etat, setEtat] = useState("ok");
   const [info, setInfo] = useState("");
   const [voir, setVoir] = useState(false);
@@ -460,12 +461,17 @@ function Editeur({ pageInitiale, pages, dossiers, categories, grille, onRetour, 
           <h4>Photo de couverture</h4>
           <div className="pg-ligne">{page.couverture && <Vignette id={page.couverture} taille={110} />}<BoutonPhoto label={page.couverture ? "Remplacer" : "Ajouter la couverture"} onFichiers={(f) => envoyer(f.slice(0, 1), "photo", (p, ids) => ({ ...p, couverture: ids[0] }))} />{page.couverture && <button type="button" className="bouton-secondaire" onClick={() => { setPage((p) => ({ ...p, couverture: "" })); setTimeout(menage, 1500); }}>Retirer</button>}</div>
           <h4>Galerie ({page.galerie.length} / {MAX_GALERIE})</h4>
-          <BoutonPhoto label="+ Ajouter des photos" multiple disabled={page.galerie.length >= MAX_GALERIE} onFichiers={(f) => envoyer(f.slice(0, MAX_GALERIE - page.galerie.length), "photo", (p, ids) => ({ ...p, galerie: [...p.galerie, ...ids.map((photo) => ({ photo, legende: "" }))].slice(0, MAX_GALERIE) }))} />
+          <p className="tb-note">Choisis d'abord le type des photos que tu ajoutes : sur la page, elles sont rangées toutes seules par rubrique (réalisations, avant / après, promotions, tarifs, actualités). Les affiches ne sont jamais recadrées.</p>
+          <div className="pg-ligne">
+            <select value={typeAjout} onChange={(e) => setTypeAjout(e.target.value)} aria-label="Type des photos ajoutées">{TYPES_PHOTO.map((t) => <option key={t.v} value={t.v}>{t.l}</option>)}</select>
+            <BoutonPhoto label="+ Ajouter des photos" multiple disabled={page.galerie.length >= MAX_GALERIE} onFichiers={(f) => envoyer(f.slice(0, MAX_GALERIE - page.galerie.length), "photo", (p, ids) => ({ ...p, galerie: [...p.galerie, ...ids.map((photo) => ({ photo, legende: "", type: typeAjout }))].slice(0, MAX_GALERIE) }))} />
+          </div>
           {page.galerie.map((g, i) => (
             <div key={g.photo} className="pg-item">
               <Vignette id={g.photo} />
               <div className="pg-item-int">
-                <input value={g.legende} maxLength={120} placeholder="Légende (facultatif)" onChange={(e) => setPage((p) => ({ ...p, galerie: p.galerie.map((x, j) => (j === i ? { ...x, legende: e.target.value } : x)) }))} />
+                <select value={g.type || "prestation"} aria-label="Type de la photo" onChange={(e) => setPage((p) => ({ ...p, galerie: p.galerie.map((x, j) => (j === i ? { ...x, type: e.target.value } : x)) }))}>{TYPES_PHOTO.map((t) => <option key={t.v} value={t.v}>{t.l}</option>)}</select>
+                <input value={g.legende} maxLength={120} placeholder={g.type === "avantapres" ? "Légende : ex. « Avant » ou « Après — pose gel »" : "Légende (facultatif)"} onChange={(e) => setPage((p) => ({ ...p, galerie: p.galerie.map((x, j) => (j === i ? { ...x, legende: e.target.value } : x)) }))} />
                 <div className="tb-actions">
                   <button type="button" className="bouton-secondaire" disabled={i === 0} onClick={() => setPage((p) => { const l = [...p.galerie]; [l[i - 1], l[i]] = [l[i], l[i - 1]]; return { ...p, galerie: l }; })}>↑</button>
                   <button type="button" className="bouton-secondaire" disabled={i === page.galerie.length - 1} onClick={() => setPage((p) => { const l = [...p.galerie]; [l[i + 1], l[i]] = [l[i], l[i + 1]]; return { ...p, galerie: l }; })}>↓</button>

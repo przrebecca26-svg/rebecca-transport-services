@@ -1,3 +1,4 @@
+import ParcoursCourse from "./components/ParcoursCourse.jsx";
 import { FiltrePersonne, Pastille, useEquipeContexte } from "./equipeContexte.jsx";
 import InfoVol from "./components/InfoVol.jsx";
 import FinCourseAgenda from "./FinCourseAgenda.jsx";
@@ -445,6 +446,7 @@ function Evenement({ d, aujourdhui, admin = false, journee = null, avecMoi = [] 
             {whatsapp && <a className="tb-bouton" href={whatsapp} target="_blank" rel="noopener noreferrer">WhatsApp</a>}
             {appel && <a className="tb-bouton tb-clair" href={appel}>Appeler</a>}
           </div>
+          {admin && <ParcoursCourse d={d} />}
           {admin && <EtapesEtModifier d={d} />}
           <p className="tb-note">Pour accepter, refuser ou changer le prix : onglet Demandes.</p>
           {admin && d.statut === "acceptee" && <PartagerPosition d={d} />}

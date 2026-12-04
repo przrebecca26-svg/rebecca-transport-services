@@ -7,12 +7,12 @@ import SupportsCommerciaux from "./SupportsCommerciaux.jsx";
 import { useContratsRestos } from "./contratsRestosBase.js";
 import { aujourdhuiIsrael, enregistrerDossiers, useCategoriesPros, useDossiersPros, useVueCommerciale } from "./prosBase.js";
 import { lireCommercial } from "./pricing/espaceEquipe.js";
-import { FORMULES_PRO, INTERETS_PRO, libelleFormule, libellesInterets, nomCategorie } from "./pricing/pros.js";
+import { FORMULES_PRO, INTERETS_PRO, libelleFormule, libellesInterets, nomCategorie, traductionDe } from "./pricing/pros.js";
 import { lienWhatsApp } from "./pricing/navigation.js";
 import {
   STATUTS_PROSPECT, SOURCES_PROSPECT, TYPES_ECHANGE, LIENS_PROSPECTION, doublonsProspect, filtrerParAuteur, ajouterEchange, conversionPossible, dossierDepuisProspect, erreursProspect,
   filtrerProspects, inscritsGratuits, libelleEchange, libelleSource, libelleStatutProspect, lireProspects, messageInscrit, messageRelance,
-  normaliserProspect, nouvelIdProspect, etapesProspect, contratRestoDuProspect, lienContratProspect, prochaineRelance, prospectDepuisInscrit, prospectVide, rdvAVenir, relancesAFaire, relancesPrevues, statsProspection,
+  normaliserProspect, nouvelIdProspect, etapesProspect, MESSAGES_PRESENTATION, messagePresentation, lienConversation, prospectApresEnvoi, prospectConnu, contratRestoDuProspect, lienContratProspect, prochaineRelance, prospectDepuisInscrit, prospectVide, rdvAVenir, relancesAFaire, relancesPrevues, statsProspection,
 } from "./pricing/prospection.js";
 
 const fr = (d) => (d ? d.split("-").reverse().join("/") : "");
@@ -117,6 +117,12 @@ function FicheProspect({ initial, categories, dossiers, onFermer, auj, moi, tous
           <a className="bouton-secondaire" href={`tel:${tel}`}>📞 Appeler</a>
         </div>
       )}
+      {(p.instagram || p.facebook) && (
+        <div className="tb-actions">
+          {p.instagram && <a className="bouton-secondaire" href={lienConversation("instagram", p)} target="_blank" rel="noopener noreferrer">📸 Instagram</a>}
+          {p.facebook && <a className="bouton-secondaire" href={lienConversation("facebook", p)} target="_blank" rel="noopener noreferrer">📘 Facebook</a>}
+        </div>
+      )}
       <div className="tb-actions"><button type="button" className="bouton-secondaire" onClick={() => setSupports(true)}>🗂 Supports commerciaux (catalogues, grilles, visuels)</button></div>
       {tel && <div className="tb-actions">{(() => { const k = lienContratProspect(p); return <a className="bouton-secondaire" href={lienWhatsApp(tel, `Bonjour ${p.contact || ""}, voici ${k.l} :\n${k.lien}`)} target="_blank" rel="noopener noreferrer">📄 Contrat</a>; })()}{LIENS_PROSPECTION.slice(0, 2).map((x) => <a key={x.v} className="bouton-secondaire" href={lienWhatsApp(tel, `Bonjour ${p.contact || ""}, voici le lien : ${x.l}\n${x.lien}`)} target="_blank" rel="noopener noreferrer">🔗 {x.v === "pros" ? "Lien inscription pros" : "Lien restaurants"}</a>)}</div>}
 
@@ -124,6 +130,8 @@ function FicheProspect({ initial, categories, dossiers, onFermer, auj, moi, tous
       <Champ label="Commerce ou activité" erreur={e.nom}><input value={p.nom} onChange={(x) => maj("nom", x.target.value)} /></Champ>
       <Champ label="Personne à contacter"><input value={p.contact} onChange={(x) => maj("contact", x.target.value)} /></Champ>
       <Champ label="Téléphone (WhatsApp)" erreur={e.telephone}><input inputMode="tel" value={p.telephone} onChange={(x) => maj("telephone", x.target.value)} /></Champ>
+      <Champ label="📸 Instagram"><input value={p.instagram} onChange={(x) => maj("instagram", x.target.value)} placeholder="@compte" autoCapitalize="none" /></Champ>
+      <Champ label="📘 Facebook"><input value={p.facebook} onChange={(x) => maj("facebook", x.target.value)} placeholder="nom de la page" autoCapitalize="none" /></Champ>
       <Champ label="E-mail"><input type="email" value={p.email} onChange={(x) => maj("email", x.target.value)} /></Champ>
       <Champ label="Ville"><input value={p.ville} onChange={(x) => maj("ville", x.target.value)} /></Champ>
       <Champ label="Activité">
@@ -229,7 +237,7 @@ function InscritsGratuits({ dossiers, prospects, categories, onOuvrir, moi = { i
       {!l.length && <p className="tb-note">Aucun professionnel inscrit gratuitement pour l'instant.</p>}
       {l.map(({ dossier: d, prospect }) => (
         <div key={d.id} style={{ borderTop: "1px solid rgba(0,0,0,.08)", padding: "8px 0" }}>
-          <b>{d.nomCommercial}</b> <small>· {nomCategorie(categories, d.categorie)}{d.metier ? ` · ${d.metier}` : ""} · {Array.isArray(d.villes) ? d.villes.join(", ") : d.villes}</small>
+          <b><bdi>{d.nomCommercial}</bdi></b>{traductionDe(d).nomCommercial ? <small> ({traductionDe(d).nomCommercial})</small> : null} <small>· {nomCategorie(categories, d.categorie)}{d.metier ? ` · ${traductionDe(d).metier || d.metier}` : ""} · {Array.isArray(d.villes) ? d.villes.join(", ") : d.villes}</small>
           <br />
           <small>{libellesInterets(d.interets).length ? `💡 ${libellesInterets(d.interets).join(", ")}` : "Aucun centre d'intérêt indiqué"}</small>
           <div className="tb-actions">
@@ -240,6 +248,99 @@ function InscritsGratuits({ dossiers, prospects, categories, onOuvrir, moi = { i
           </div>
         </div>
       ))}
+    </div>
+  );
+}
+
+/* ---------- Nouveau contact : envoi rapide (4 déc. 2026) ---------- */
+// Rebecca : « je rentre un nom avec un numéro de téléphone et j'ai le choix de lui envoyer des messages ou de la
+// documentation pour lui présenter le site, en privé par WhatsApp, Facebook ou Instagram ».
+const formVide = { prenom: "", entreprise: "", telephone: "", instagram: "", facebook: "", ville: "", source: "terrain" };
+function EnvoiRapide({ prospects, dossiers, onOuvrir, moi, ecriture = true, admin = true }) {
+  const [f, setF] = useState(formVide);
+  const [modele, setModele] = useState("site");
+  const [texte, setTexte] = useState(() => messagePresentation("site"));
+  const [modifie, setModifie] = useState(false);
+  const [docs, setDocs] = useState(false);
+  const [info, setInfo] = useState("");
+  const [dernier, setDernier] = useState(null);
+  const auj = aujourdhuiIsrael();
+  useEffect(() => { if (!modifie) setTexte(messagePresentation(modele, { prenom: f.prenom, entreprise: f.entreprise })); }, [modele, f.prenom, f.entreprise, modifie]);
+  const maj = (k, v) => setF({ ...f, [k]: v });
+  const connu = prospectConnu(prospects, f);
+  const doublons = doublonsProspect({ ...prospectVide(), nom: f.entreprise, contact: f.prenom, telephone: f.telephone, ville: f.ville }, prospects.filter((x) => !connu || x.id !== connu.id), dossiers || []);
+  const noter = async (canal, avant = "") => {
+    if (!ecriture) return setInfo(avant + "Message ouvert. (Tu n'as pas le droit d'enregistrer dans la Prospection : pense à prévenir Rebecca.)");
+    const p = prospectApresEnvoi(connu, { ...f, par: moi.id, parNom: moi.nom }, canal, modele, auj);
+    try { await enregistrerProspect(p); setDernier(p); setInfo(`${avant}✓ ${connu ? "Ajouté à sa fiche" : "Nouveau prospect enregistré"} : relance prévue à J+3, puis J+10.`); } catch (x) { setInfo("Message ouvert, mais l'enregistrement dans le suivi a échoué. Vérifie la connexion."); }
+    return undefined;
+  };
+  const envoyer = (canal) => {
+    const lien = lienConversation(canal, f, texte);
+    if (!lien) return setInfo(canal === "whatsapp" ? "Indique d'abord le numéro de téléphone." : `Indique d'abord son compte ${canal === "instagram" ? "Instagram" : "Facebook"}.`);
+    if (!f.prenom.trim() && !f.entreprise.trim()) return setInfo("Indique au moins un prénom ou un nom de commerce.");
+    // Instagram et Facebook ne permettent pas de préremplir le message : il est copié, il suffit de le coller
+    if (canal !== "whatsapp" && navigator.clipboard) navigator.clipboard.writeText(texte).catch(() => {});
+    window.open(lien, "_blank", "noopener,noreferrer");
+    noter(canal, canal !== "whatsapp" ? "📋 Message copié : dans la conversation, appuie longuement puis « Coller ». " : "");
+    return undefined;
+  };
+  const partagerTexte = async () => {
+    try { if (navigator.share) { await navigator.share({ text: texte }); noter("whatsapp"); return; } } catch (x) { return; }
+    if (navigator.clipboard) await navigator.clipboard.writeText(texte).catch(() => {});
+    setInfo("📋 Message copié.");
+  };
+  if (docs) return (
+    <div>
+      <button type="button" className="tdb-retour" onClick={() => setDocs(false)}>← Retour au message pour {f.prenom || f.entreprise || "ce contact"}</button>
+      <p className="tb-note">Choisis les documents puis « 💬 WhatsApp » ou « Partager » : l'iPhone te propose WhatsApp, Instagram, Messenger…</p>
+      <SupportsCommerciaux lecture={!admin} filtreProspect={{ prenom: f.prenom, nom: f.entreprise, activite: modele === "restos" ? "restos" : "" }} />
+    </div>
+  );
+  return (
+    <div className="pp-bloc">
+      <h3>📨 Nouveau contact</h3>
+      <p className="tb-note">Tape ses coordonnées, choisis le message, puis envoie-le en privé. Il est noté tout seul dans le Suivi, avec les relances.</p>
+      <div className="tb-actions">
+        <Champ label="Prénom"><input value={f.prenom} onChange={(x) => maj("prenom", x.target.value)} /></Champ>
+        <Champ label="Commerce (facultatif)"><input value={f.entreprise} onChange={(x) => maj("entreprise", x.target.value)} /></Champ>
+      </div>
+      <Champ label="📱 Téléphone (WhatsApp)"><input inputMode="tel" value={f.telephone} onChange={(x) => maj("telephone", x.target.value)} placeholder="05…" /></Champ>
+      <div className="tb-actions">
+        <Champ label="📸 Instagram"><input value={f.instagram} onChange={(x) => maj("instagram", x.target.value)} placeholder="@compte" autoCapitalize="none" /></Champ>
+        <Champ label="📘 Facebook"><input value={f.facebook} onChange={(x) => maj("facebook", x.target.value)} placeholder="nom de la page" autoCapitalize="none" /></Champ>
+      </div>
+      <div className="tb-actions">
+        <Champ label="Ville (facultatif)"><input value={f.ville} onChange={(x) => maj("ville", x.target.value)} /></Champ>
+        <Champ label="Origine">
+          <select value={f.source} onChange={(x) => maj("source", x.target.value)}>{SOURCES_PROSPECT.filter((s) => s.v !== "inscrit").map((s) => <option key={s.v} value={s.v}>{s.l}</option>)}</select>
+        </Champ>
+      </div>
+      {connu && <p className="sc-alerte" role="status">ℹ️ Déjà dans ton suivi : <b>{connu.nom || connu.contact}</b> ({libelleStatutProspect(connu.statut)}, par {connu.parNom || "Rebecca"}). L'envoi sera ajouté à sa fiche. <button type="button" className="lien" onClick={() => onOuvrir(connu)}>Ouvrir</button></p>}
+      {!connu && doublons.length > 0 && <p className="sc-alerte" role="alert">⚠️ Déjà connu : {doublons.map((x) => `${x.nom} (${x.type === "pro" ? "dans l'annuaire" : `prospect de ${x.par}`})`).join(", ")}.</p>}
+
+      <h4>Message</h4>
+      <Champ label="Modèle">
+        <select value={modele} onChange={(x) => { setModele(x.target.value); setModifie(false); }}>{MESSAGES_PRESENTATION.map((m) => <option key={m.v} value={m.v}>{m.l}</option>)}</select>
+      </Champ>
+      <Champ label="Texte (tu peux le modifier)"><textarea rows={7} value={texte} onChange={(x) => { setTexte(x.target.value); setModifie(true); }} /></Champ>
+      {modifie && <button type="button" className="lien" onClick={() => setModifie(false)}>↺ Revenir au modèle</button>}
+
+      <h4>Envoyer en privé</h4>
+      <div className="tb-actions">
+        <button type="button" className="pp-bouton" onClick={() => envoyer("whatsapp")}>💬 WhatsApp</button>
+        <button type="button" className="bouton-secondaire" onClick={() => envoyer("instagram")}>📸 Instagram</button>
+        <button type="button" className="bouton-secondaire" onClick={() => envoyer("facebook")}>📘 Facebook</button>
+        <button type="button" className="bouton-secondaire" onClick={partagerTexte}>📤 Autre</button>
+      </div>
+      <div className="tb-actions"><button type="button" className="bouton-secondaire" onClick={() => setDocs(true)}>🗂 Envoyer des documents (catalogues, grilles, visuels)</button></div>
+      {info && <p className="tb-note" role="status">{info}</p>}
+      {dernier && (
+        <div className="tb-actions">
+          <button type="button" className="bouton-secondaire" onClick={() => onOuvrir(dernier)}>Voir sa fiche de suivi</button>
+          <button type="button" className="bouton-secondaire" onClick={() => { setF(formVide); setDernier(null); setInfo(""); setModifie(false); }}>+ Contact suivant</button>
+        </div>
+      )}
     </div>
   );
 }
@@ -274,11 +375,12 @@ export default function ProspectionAdmin({ membre = null }) {
         <p className="tb-note">{admin ? "🎯 Toi, et les membres de l'équipe à qui tu as donné ce droit (Équipe › fiche du membre)." : "🎯 Prospection partagée avec Rebecca : vous voyez les mêmes prospects, pour ne jamais démarcher deux fois la même personne."}</p>
         {erreur && <p className="tb-note" role="alert">Lecture impossible : vérifie que les règles Firebase v43 sont bien publiées.</p>}
         <div className="ts-onglets">
-          {[["suivi", "Suivi"], ["inscrits", "🆓 Inscrits gratuits"], ["stats", "📊 Statistiques"]].map(([v, l]) => (
+          {[["suivi", "Suivi"], ["envoi", "📨 Nouveau contact"], ["inscrits", "🆓 Inscrits gratuits"], ["stats", "📊 Statistiques"]].map(([v, l]) => (
             <button key={v} type="button" className={vue === v ? "pp-bouton" : "bouton-secondaire"} onClick={() => setVue(v)}>{l}</button>
           ))}
         </div>
       </div>
+      {vue === "envoi" && <EnvoiRapide prospects={prospects} dossiers={dossiers || []} onOuvrir={setOuvert} moi={moi} ecriture={!!droits.prospectionEcriture} admin={admin} />}
       {vue === "stats" && <Statistiques prospects={prospects} auj={auj} />}
       {vue === "inscrits" && <InscritsGratuits dossiers={dossiers || []} prospects={prospects} categories={categories} onOuvrir={setOuvert} moi={moi} ecriture={!!droits.prospectionEcriture} />}
       {vue === "suivi" && (

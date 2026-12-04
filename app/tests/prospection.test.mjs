@@ -143,3 +143,39 @@ test("parcours d'un restaurant : contrat signé en ligne reconnu par le téléph
   egal(Q.contratRestoDuProspect({ ...p, activite: "beaute" }, contrats), null);
   vrai(Q.lienContratProspect(p).lien.endsWith("#/restaurant-partenaire"));
 });
+
+section("Nouveau contact : envoi rapide (4 déc. 2026)");
+test("comptes réseaux nettoyés", () => {
+  egal(Q.compteReseau("@nails.lola"), "nails.lola");
+  egal(Q.compteReseau("https://www.instagram.com/nails.lola/?hl=fr"), "nails.lola");
+  egal(Q.compteReseau("pas un compte !"), "");
+});
+test("liens de conversation privée", () => {
+  vrai(Q.lienConversation("whatsapp", { telephone: "054-123 4567" }, "Bonjour").startsWith("https://wa.me/972541234567?text=Bonjour"));
+  egal(Q.lienConversation("instagram", { instagram: "@lola" }), "https://ig.me/m/lola");
+  egal(Q.lienConversation("facebook", { facebook: "facebook.com/MaPage" }), "https://m.me/MaPage");
+  egal(Q.lienConversation("whatsapp", { telephone: "" }, "x"), "");
+});
+test("messages sans prix, avec lien et prénom", () => {
+  for (const m of Q.MESSAGES_PRESENTATION) {
+    const t = Q.messagePresentation(m.v, { prenom: "Lola", entreprise: "Lashes" });
+    vrai(!/₪|\d+\s?shekel/i.test(t), m.v + " : prix interdit");
+    vrai(t.includes("Bonjour Lola"), m.v);
+    if (m.v !== "libre") vrai(t.includes("https://rebeccaservices.com"), m.v + " : lien");
+  }
+  vrai(Q.messagePresentation("site").startsWith("Bonjour, c'est Rebecca"));
+});
+test("prospect créé après l'envoi : contacté, relances, échange noté", () => {
+  const p = Q.prospectApresEnvoi(null, { prenom: "Lola", telephone: "0541234567", instagram: "@lola", source: "whatsapp", par: "rebecca", parNom: "Rebecca" }, "instagram", "pros", "2026-12-04");
+  egal(p.statut, "contacte"); egal(p.premierContact, "2026-12-04"); egal(p.instagram, "lola"); egal(p.contact, "Lola");
+  egal(p.echanges[0].type, "instagram");
+  vrai(Q.relancesPrevues(p).length === 2);
+});
+test("prospect déjà connu retrouvé (numéro au format international, compte)", () => {
+  const l = [Q.normaliserProspect({ id: "q1", nom: "X", telephone: "054 123 4567" }), Q.normaliserProspect({ id: "q2", nom: "Y", instagram: "Lola" })];
+  egal(Q.prospectConnu(l, { telephone: "+972541234567" }).id, "q1");
+  egal(Q.prospectConnu(l, { instagram: "@lola" }).id, "q2");
+  egal(Q.prospectConnu(l, { telephone: "0500000000" }), null);
+  const suite = Q.prospectApresEnvoi(l[0], { prenom: "Z", telephone: "0541234567" }, "whatsapp", "site", "2026-12-04");
+  egal(suite.id, "q1"); egal(suite.nom, "X");
+});

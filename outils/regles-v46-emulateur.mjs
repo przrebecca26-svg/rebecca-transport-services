@@ -1,0 +1,22 @@
+// Test des règles v46 (suivi de colis par lien) — depuis app/ : node ../outils/regles-v46-emulateur.mjs
+import { initializeTestEnvironment, assertFails, assertSucceeds } from "@firebase/rules-unit-testing";
+import { readFileSync } from "fs";
+import { doc, setDoc, getDoc, getDocs, collection, serverTimestamp } from "firebase/firestore";
+const env = await initializeTestEnvironment({ projectId: "demo-v46", firestore: { rules: readFileSync("../firestore.rules", "utf8"), host: "127.0.0.1", port: 8089 } });
+await env.clearFirestore();
+const admin = env.authenticatedContext("adm", { email: "przrebecca26@gmail.com", email_verified: true }).firestore();
+const anonyme = env.unauthenticatedContext().firestore();
+const client = env.authenticatedContext("c1", { email: "x@y.com", email_verified: true }).firestore();
+const code = "AbCdEfGhJkLmNpQrStUv";
+const fiche = () => ({ prenom: "Naomie", secteur: "Tel-Aviv", date: "2026-12-10", etape: 1, texte: "Départ confirmé", majLe: serverTimestamp() });
+let ok = 0, ko = 0; const t = async (n, p) => { try { await p; ok++; } catch (e) { ko++; console.log("✗", n, String(e.message).slice(0, 120)); } };
+await t("Rebecca écrit la fiche", assertSucceeds(setDoc(doc(admin, "suiviColis", code), fiche())));
+await t("le client lit avec le lien (sans compte)", assertSucceeds(getDoc(doc(anonyme, "suiviColis", code))));
+await t("personne ne liste les suivis", assertFails(getDocs(collection(anonyme, "suiviColis"))));
+await t("un client connecté ne liste pas non plus", assertFails(getDocs(collection(client, "suiviColis"))));
+await t("un inconnu ne peut pas écrire", assertFails(setDoc(doc(anonyme, "suiviColis", code), fiche())));
+await t("un client ne peut pas écrire", assertFails(setDoc(doc(client, "suiviColis", "ZZZZZZZZZZZZZZZZZZZZ"), fiche())));
+await t("champ en trop refusé (adresse)", assertFails(setDoc(doc(admin, "suiviColis", code), { ...fiche(), adresse: "rue X" })));
+await t("étape hors limites refusée", assertFails(setDoc(doc(admin, "suiviColis", code), { ...fiche(), etape: 9 })));
+await t("positions (v28) inchangées : lecture par lien", assertSucceeds(getDoc(doc(anonyme, "positions", "abcdefgh"))));
+console.log(`v46 : ${ok} réussis, ${ko} échoués`); process.exit(0);

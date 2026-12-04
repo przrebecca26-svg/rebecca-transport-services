@@ -252,3 +252,28 @@ export function messageSemaine(aujourdhui, { demandes = [], mouvements = [], dep
     lien: "/admin#/admin",
   };
 }
+
+
+/* ---------- 4 déc. 2026 (suggestion 7 validée) : alerte 24 h avant la fin du délai d'acompte ----------
+   Quand Rebecca envoie la demande d'acompte, la course garde l'heure d'envoi, le délai (48 h par défaut) et le montant.
+   Vérification toutes les heures : si la fin du délai arrive dans 24 h (dans l'heure qui vient de passer) et que
+   l'acompte n'est pas encore encaissé → une notification, une seule fois (fenêtre d'une heure, sans mémoire à tenir). */
+import { encaisseDe } from "./finCourse.js";
+export function acomptesBientotEchus(demandes = [], mouvements = [], maintenantMs, fenetreMs = 3600000) {
+  return demandes
+    .filter((d) => d && d.statut === "acceptee" && Number(d.acompteDemandeLeMs) > 0 && Number(d.acompteMontant) > 0)
+    .map((d) => {
+      const delaiH = Number(d.acompteDelaiH) > 0 ? Number(d.acompteDelaiH) : 48;
+      const fin = Number(d.acompteDemandeLeMs) + delaiH * 3600000;
+      return { d, fin, alerte: fin - 24 * 3600000, delaiH };
+    })
+    // délai de 24 h ou moins : l'alerte tomberait avant la demande elle-même → pas d'alerte
+    .filter((x) => x.delaiH > 24 && x.alerte <= maintenantMs && x.alerte > maintenantMs - fenetreMs)
+    .filter((x) => encaisseDe(mouvements, x.d.id) < Number(x.d.acompteMontant));
+}
+export function messageAcomptesEchus(liste) {
+  return liste.map(({ d, fin }) => {
+    const h = new Date(fin).toLocaleString("fr-FR", { timeZone: "Asia/Jerusalem", weekday: "long", hour: "2-digit", minute: "2-digit" });
+    return { titre: "⏰ Acompte pas encore reçu", corps: `${court(d.nom, 30)} · ${euros(d.acompteMontant)}${d.date ? ` · course du ${jj(d.date)}` : ""} : le délai finit ${h}. Une relance ?`, tag: `acompte-${d.id}`, lien: "/admin#/admin" };
+  });
+}

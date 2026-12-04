@@ -205,14 +205,48 @@ export function texteClient(info) {
   return `📦 Votre colis est prévu dans la prochaine tournée groupée vers ${info.secteur} (date à confirmer par Rebecca).`;
 }
 // Messages WhatsApp prêts (jamais envoyés tout seuls)
-export function messageClient(sorte, d, t) {
+export function messageClient(sorte, d, t, lienSuivi = "") {
   const prenom = String((d && d.nom) || "").split(" ")[0];
   const date = t.date ? t.date.split("-").reverse().join("/") : "";
   const debut = `Bonjour${prenom ? " " + prenom : ""},`;
-  if (sorte === "inscrit") return `${debut} votre envoi vers ${t.secteur} partira dans ma prochaine tournée groupée${date ? ` (prévue le ${date})` : ""}. Je vous confirme le départ dès que la tournée est complète. Rebecca`;
-  if (sorte === "depart") return `${debut} c'est confirmé : votre envoi part dans la tournée groupée vers ${t.secteur} le ${date}. Je vous préviens à la livraison. Rebecca`;
+  const suivi = lienSuivi ? `\nSuivre votre colis à tout moment : ${lienSuivi}\n` : " ";
+  if (sorte === "inscrit") return `${debut} votre envoi vers ${t.secteur} partira dans ma prochaine tournée groupée${date ? ` (prévue le ${date})` : ""}. Je vous confirme le départ dès que la tournée est complète.${suivi}Rebecca`;
+  if (sorte === "depart") return `${debut} c'est confirmé : votre envoi part dans la tournée groupée vers ${t.secteur} le ${date}. Je vous préviens à la livraison.${suivi}Rebecca`;
   if (sorte === "livre") return `${debut} votre envoi a bien été livré aujourd'hui. Merci pour votre confiance ! Rebecca`;
   if (sorte === "non_livre") return `${debut} je suis passée aujourd'hui mais la livraison n'a pas pu se faire. Pouvez-vous me dire quand repasser ? Rebecca`;
   return "";
 }
 export const idTournee = (maintenantMs = Date.now()) => "t" + maintenantMs.toString(36);
+
+
+/* ---------- Suivi de colis par lien, sans compte (4 déc. 2026, suggestion 4 validée) ----------
+   Chaque colis d'une tournée reçoit un code secret (20 caractères) gardé sur la demande ; la page publique
+   #/colis/CODE lit seulement suiviColis/CODE : prénom, secteur, date, étape. Rien d'autre (ni adresse, ni prix). */
+const ALPHA = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789";
+export function codeSuivi(alea = Math.random) {
+  let c = "";
+  for (let i = 0; i < 20; i++) c += ALPHA[Math.floor(alea() * ALPHA.length) % ALPHA.length];
+  return c;
+}
+export const lireLienColis = (hash) => (/^#\/colis\/([A-Za-z0-9]{20})$/.exec(String(hash || "")) || [])[1] || "";
+export const lienSuiviColis = (code, origine = "https://rebeccaservices.com") => (code ? `${origine}/#/colis/${code}` : "");
+// Étapes affichées au client (frise)
+export const ETAPES_SUIVI = ["Prévu", "Départ confirmé", "En route", "Livré"];
+export function etapeSuivi(info) {
+  if (!info) return -1;
+  if (info.etat === "livre") return 3;
+  if (info.statut === "en_cours") return 2;
+  if (info.statut === "validee") return 1;
+  return 0;
+}
+// Document public : le strict nécessaire
+export function ficheSuiviPublique(info, d) {
+  if (!info) return null;
+  return {
+    prenom: String((d && d.nom) || "").trim().split(/\s+/)[0].slice(0, 40),
+    secteur: String(info.secteur || "").slice(0, 60),
+    date: /^\d{4}-\d{2}-\d{2}$/.test(info.date || "") ? info.date : "",
+    etape: etapeSuivi(info),
+    texte: texteClient(info).slice(0, 200),
+  };
+}

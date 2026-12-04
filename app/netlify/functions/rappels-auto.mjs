@@ -6,6 +6,7 @@
 // Aucun secret n'est ecrit dans le code. Le compte robot ne peut que lire les demandes et noter « e-mail parti ».
 import { cleClient } from "../../src/pricing/clients.js";
 import { documentRest, rappelsDuSoir } from "../../src/pricing/rappelsAuto.js";
+import { avisDuSoir, definirLienAvisGoogle, messageAvis } from "../../src/pricing/finCourse.js";
 
 export const config = { schedule: "0 17 * * *" }; // 17h UTC = 19h l'hiver en Israel (20h l'ete)
 
@@ -45,6 +46,20 @@ export default async function rappelsAuto() {
     return (await r.json()).map((x) => documentRest(x.document)).filter(Boolean);
   };
 
+  // adresse de la cliente : sur la demande, sinon son compte, sinon sa fiche du répertoire
+  const emailDe = async (d) => {
+    let email = EMAIL_OK.test(String(d.email || "").trim()) ? String(d.email).trim() : "";
+    if (!email && d.uid) {
+      const c = await lire(`clients/${d.uid}`);
+      if (c && EMAIL_OK.test(String(c.email || "").trim())) email = String(c.email).trim();
+    }
+    if (!email) {
+      const cle = cleClient(d);
+      const f = cle ? await lire(`clientsAdmin/${cle}`) : null;
+      if (f && EMAIL_OK.test(String(f.email || "").trim())) email = String(f.email).trim();
+    }
+    return email;
+  };
   const reglage = await lire("reglages/rappelsAuto");
   if (!reglage || reglage.actif !== true) return new Response("désactivé");
   const emails = await lire("reglages/emails");
@@ -57,16 +72,7 @@ export default async function rappelsAuto() {
   const aEnvoyer = rappelsDuSoir(demandes, mouvements, jour);
 
   for (const { demande: d, sujet, texte } of aEnvoyer) {
-    let email = EMAIL_OK.test(String(d.email || "").trim()) ? String(d.email).trim() : "";
-    if (!email && d.uid) {
-      const c = await lire(`clients/${d.uid}`);
-      if (c && EMAIL_OK.test(String(c.email || "").trim())) email = String(c.email).trim();
-    }
-    if (!email) {
-      const cle = cleClient(d);
-      const f = cle ? await lire(`clientsAdmin/${cle}`) : null;
-      if (f && EMAIL_OK.test(String(f.email || "").trim())) email = String(f.email).trim();
-    }
+    const email = await emailDe(d);
     if (!email) {
       journal.sansEmail++;
       continue;
@@ -94,7 +100,29 @@ export default async function rappelsAuto() {
     });
   }
 
-  const detail = `${journal.envoyes} e-mail(s) envoyé(s), ${journal.sansEmail} sans adresse, ${journal.erreurs} erreur(s)`;
+  // 4 déc. 2026 (suggestion 6) : demande d'avis par e-mail, le soir même de chaque course terminée (réglable :
+  // reglages/rappelsAuto.avisAuto = false pour arrêter). Le message renvoie vers #/avis (avis Google si le lien est réglé).
+  if (reglage.avisAuto !== false) {
+    const paiement = await lire("reglages/paiement");
+    definirLienAvisGoogle(paiement && paiement.avisGoogle);
+    const terminees = await requete("demandes", { fieldFilter: { field: { fieldPath: "statut" }, op: "EQUAL", value: { stringValue: "terminee" } } }).catch(() => []);
+    for (const d of avisDuSoir(terminees, jour)) {
+      if (d.rappelMailAutoLe === jour) continue; // déjà un e-mail automatique aujourd'hui pour cette course
+      const email = await emailDe(d);
+      if (!email) { journal.sansEmail++; continue; }
+      const texte = messageAvis(d);
+      const r = await fetch("https://api.emailjs.com/api/v1.0/email/send", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ service_id: EMAILJS.service, template_id: modele, user_id: EMAILJS.cle, accessToken: process.env.EMAILJS_PRIVEE,
+          template_params: { to_email: email, to_name: String(d.nom || "").slice(0, 100), sujet: "Merci ! Votre avis compte - Rebecca Services", message: texte.slice(0, 3000), message_html: enHtml(texte) } }),
+      });
+      if (!r.ok) { journal.erreurs++; continue; }
+      journal.avis = (journal.avis || 0) + 1;
+      await fetch(`${BASE}/demandes/${d.id}?updateMask.fieldPaths=rappelMailAutoLe`, { method: "PATCH", headers: entetes, body: JSON.stringify({ fields: { rappelMailAutoLe: { stringValue: jour } } }) });
+    }
+  }
+
+  const detail = `${journal.envoyes} e-mail(s) envoyé(s), ${journal.avis || 0} demande(s) d'avis, ${journal.sansEmail} sans adresse, ${journal.erreurs} erreur(s)`;
   await fetch(`${BASE}/reglages/rappelsAuto?updateMask.fieldPaths=dernierPassage&updateMask.fieldPaths=detail`, {
     method: "PATCH",
     headers: entetes,

@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Timestamp, collection, doc, getDoc, getDocs, query, serverTimestamp, setDoc, where } from "firebase/firestore";
 import { fichesDisparues, ficheAEcrire, lireSauvegarde } from "../pricing/sauvegarde.js";
-import { db } from "../firebase.js";
+import { auth, db } from "../firebase.js";
 
 // SAUVEGARDES AUTOMATIQUES (18 nov. 2026) : copie complete faite par le robot chaque dimanche vers 21h,
 // les 8 dernieres semaines. Un appui = le fichier complet (.json) se telecharge.
@@ -45,6 +45,7 @@ export default function SauvegardesAuto() {
         </button>
       ))}
       {info && <p className="tb-note">{info}</p>}
+      <CopiesExternes />
       <Recuperer />
     </div>
   );
@@ -95,6 +96,40 @@ function Recuperer() {
           <button type="button" className="tb-bouton tb-clair" onClick={() => window.confirm(`Recréer ${l.length} fiche(s) dans « ${nom} » ?`) && recreer(nom)}>Recréer</button>
         </p>
       ))}
+    </details>
+  );
+}
+
+// 4 déc. 2026 (suggestion 2) : copies rangées HORS de Firebase (Netlify), au cas où le compte Firebase aurait un souci.
+function CopiesExternes() {
+  const [dates, setDates] = useState(null);
+  const [info, setInfo] = useState("");
+  const appel = async (q = "") => {
+    const u = auth.currentUser;
+    if (!u) throw new Error("Connecte-toi d'abord.");
+    const r = await fetch(`/api/sauvegarde-externe${q}`, { headers: { Authorization: `Bearer ${await u.getIdToken()}` } });
+    if (!r.ok) throw new Error(r.status === 403 ? "Accès refusé." : "Copie indisponible.");
+    return r;
+  };
+  const ouvrir = async () => {
+    setInfo("Chargement…");
+    try { setDates((await (await appel()).json()).dates || []); setInfo(""); } catch (e) { setInfo(e.message); }
+  };
+  const telecharger = async (date) => {
+    setInfo("Préparation…");
+    try {
+      const url = URL.createObjectURL(await (await appel(`?date=${date}`)).blob());
+      const a = document.createElement("a"); a.href = url; a.download = `sauvegarde-hors-firebase-${date}.json`; document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 10000); setInfo("✓ Téléchargée.");
+    } catch (e) { setInfo(e.message); }
+  };
+  return (
+    <details style={{ marginTop: 12 }} onToggle={(e) => e.currentTarget.open && dates === null && ouvrir()}>
+      <summary>☁️ Copies hors Firebase</summary>
+      <p className="tb-note">La même sauvegarde du dimanche, rangée aussi en dehors de Firebase (chez Netlify). À utiliser si un jour Firebase ne répond plus.</p>
+      {dates && !dates.length && <p className="tb-note">Pas encore de copie : la première sera faite dimanche soir.</p>}
+      {(dates || []).map((d) => <button key={d} type="button" className="tb-bouton tb-clair" onClick={() => telecharger(d)}>⬇️ {dateFr(d)}</button>)}
+      {info && <p className="tb-note" role="status">{info}</p>}
     </details>
   );
 }

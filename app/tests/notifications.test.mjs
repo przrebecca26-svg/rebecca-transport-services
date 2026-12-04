@@ -157,3 +157,24 @@ test("message aux parents avec l'heure d'arrivée prévue", () => {
   vrai(m.includes("J'ai bien récupéré Joy et Liel à 12h45") && m.includes("Arrivée prévue (Maison) vers 13h05"), m);
   vrai(!messageEnfant("depose", ["Joy"], "13:05", "Maison", "13:30").includes("Arrivée prévue"));
 });
+
+section("Alerte acompte 24 h avant la fin du délai (4 déc. 2026)");
+{
+  const P = await import("../src/pricing/planningNotif.js");
+  const t0 = Date.parse("2026-12-04T10:00:00Z");
+  const d = { id: "c1", nom: "Naomie", statut: "acceptee", date: "2026-12-08", acompteDemandeLeMs: t0, acompteDelaiH: 48, acompteMontant: 30 };
+  test("alerte dans l'heure où il reste 24 h", () => {
+    egal(P.acomptesBientotEchus([d], [], t0 + 24 * 3600000 + 10 * 60000).length, 1);
+    egal(P.acomptesBientotEchus([d], [], t0 + 23 * 3600000).length, 0, "trop tôt");
+    egal(P.acomptesBientotEchus([d], [], t0 + 25.5 * 3600000).length, 0, "déjà signalée");
+  });
+  test("pas d'alerte si l'acompte est encaissé ou la course n'est plus acceptée", () => {
+    egal(P.acomptesBientotEchus([d], [{ resId: "c1", kind: "paiement", montant: 30 }], t0 + 24.2 * 3600000).length, 0);
+    egal(P.acomptesBientotEchus([{ ...d, statut: "annulee" }], [], t0 + 24.2 * 3600000).length, 0);
+  });
+  test("délai de 24 h ou moins : pas d'alerte ; message lisible", () => {
+    egal(P.acomptesBientotEchus([{ ...d, acompteDelaiH: 12 }], [], t0 + 1000).length, 0);
+    const [m] = P.messageAcomptesEchus(P.acomptesBientotEchus([d], [], t0 + 24.2 * 3600000));
+    vrai(m.corps.includes("Naomie") && m.corps.includes("30 ₪") && m.tag === "acompte-c1", m.corps);
+  });
+}

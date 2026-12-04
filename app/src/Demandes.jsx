@@ -608,7 +608,7 @@ function Detail({ d, toutes, marge, aller, onFermer }) {
           )}
         </div>
         <Verification verif={verif} d={d} enCours={enCours} onForcer={forcer} onFermer={() => setVerif(null)} />
-        {!resto && <p className="tb-note">Après avoir accepté ou refusé, utilisez le bouton WhatsApp : le message est prêt.{d.uid ? " L'historique du client se met à jour tout seul." : ""}</p>}
+        {!resto && <p className="tb-note">Après avoir accepté ou refusé, utilisez le bouton WhatsApp : le message est prêt. Quand un acompte est demandé, utilise plutôt « 💬 Confirmation + acompte » dans Paiements : un seul message avec le lien de paiement.{d.uid ? " L'historique du client se met à jour tout seul." : ""}</p>}
         {d.statut === "acceptee" && !resto && <p className="tb-note">Pour annuler (client absent, annulation tardive : l'acompte est conservé), utilisez le bloc « Paiements » plus bas.</p>}
       </div>
 

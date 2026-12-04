@@ -47,7 +47,7 @@ export default function DetailCourses({ demandes = [], mouvements = [], aller = 
   const triees = [...demandes].sort((a, b) => String(b.date).localeCompare(String(a.date)));
   return (
     <div className="tdb-detail">
-      {triees.length === 0 && <p className="tdb-note">{vide}</p>}
+      {triees.length === 0 && vide && <p className="tdb-note">{vide}</p>}
       {triees.map((d) => {
         const prix = typeof d.prixFinal === "number" ? d.prixFinal : d.prixEstime;
         const recu = encaisseBrut(mouvements, d.id);

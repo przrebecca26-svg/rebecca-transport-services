@@ -74,7 +74,8 @@ export default function MonMoisVue({ donnees, aller }) {
         <ul className="pm-resume">
           {GROUPES.filter((g) => r.gagne[g.id] || g.id === "ramassage" || g.id === "coursier").map((g) => (
             <Ligne key={g.id} nom={g.l} valeur={shekels(r.gagne[g.id])} ouvert={ouvert === g.id} basculer={bascule(g.id)}>
-              <DetailCourses demandes={courses(r.idsParGroupe[g.id] || [])} mouvements={donnees.mouvements} aller={aller} peutSupprimer vide="Rien d'encaissé ce mois-ci." />
+              {g.id === "autre" && (r.ventesEpoxy || []).map((v) => <p key={v.id} className="tb-note">🎁 Epoxy · {v.date.split("-").reverse().join("/")} · {v.libelle} · {shekels(v.montant)}{v.sansPrix ? " (sans prix noté)" : ""}</p>)}
+              <DetailCourses demandes={courses(r.idsParGroupe[g.id] || [])} mouvements={donnees.mouvements} aller={aller} peutSupprimer vide={g.id === "autre" && (r.ventesEpoxy || []).length ? "" : "Rien d'encaissé ce mois-ci."} />
             </Ligne>
           ))}
           <Ligne nom="Wolt" valeur={shekels(r.wolt)} ouvert={ouvert === "wolt"} basculer={bascule("wolt")}>

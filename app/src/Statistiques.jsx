@@ -5,7 +5,7 @@ import { refDemandes, trierDemandes } from "./accesDemandes.js";
 import { useEquipeContexte } from "./equipeContexte.jsx";
 import { ADMIN_ID } from "./pricing/equipe.js";
 import { vehiculesEffectifs } from "./pricing/quiFait.js";
-import { COMPARAISONS, TYPES_PERIODE, comparer, csvCourses, csvDepenses, csvEncaissements, csvWolt, csvComptable, nomRapport, periode } from "./pricing/statistiques.js";
+import { COMPARAISONS, TYPES_PERIODE, comparer, csvCourses, csvDepenses, csvEncaissements, csvWolt, csvComptable, csvEpoxy, nomRapport, periode } from "./pricing/statistiques.js";
 import RentabiliteAvancee from "./RentabiliteAvancee.jsx";
 import "./finances.css";
 import "./paiements.css";
@@ -36,10 +36,12 @@ function useDonnees(membre) {
       lire("mouvements"),
       lire("depenses", moi ? query(collection(db, "depenses"), where("operateur", "==", moi)) : null),
       lire("autresRevenus", moi ? query(collection(db, "autresRevenus"), where("operateur", "==", moi)) : null),
+      ...(moi ? [] : [lire("commandes")]), // 4 déc. 2026 : ventes Epoxy (Rebecca seule)
     ];
+    if (moi) setD((x) => ({ ...x, commandes: [] }));
     return () => arrets.forEach((a) => a());
   }, [membre]);
-  const pret = ["demandes", "mouvements", "depenses", "autresRevenus"].every((n) => Array.isArray(d[n]));
+  const pret = ["demandes", "mouvements", "depenses", "autresRevenus", "commandes"].every((n) => Array.isArray(d[n]));
   return { d, pret, erreur };
 }
 
@@ -163,6 +165,7 @@ export function Rapports({ membre = null }) {
           <button className="tb-bouton tb-clair" onClick={() => telecharger(nomRapport("encaissements", p), csvEncaissements(p, opts))}>Encaissements</button>
           <button className="tb-bouton tb-clair" onClick={() => telecharger(nomRapport("depenses", p), csvDepenses(p, opts))}>Dépenses</button>
           <button className="tb-bouton tb-clair" onClick={() => telecharger(nomRapport("wolt", p), csvWolt(p, opts))}>Wolt</button>
+          {(d.commandes || []).length > 0 && <button className="tb-bouton tb-clair" onClick={() => telecharger(nomRapport("epoxy", p), csvEpoxy(p, opts))}>Epoxy</button>}
         </div>
         <button className="tb-bouton" style={{ marginTop: 8 }} onClick={() => telecharger(nomRapport("comptable", p), csvComptable(p, opts))}>📦 Tout pour le comptable (un seul fichier)</button>
       </div>

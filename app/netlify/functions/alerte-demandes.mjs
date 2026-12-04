@@ -14,6 +14,8 @@ import { SOURCES_SITE, maintenantIsrael, messageMatin, messageSite, messageSoir,
 import { adresseRecherche } from "../../src/pricing/vols.js";
 import { ligneMatinProspection, lireProspects } from "../../src/pricing/prospection.js";
 import { envoyerNotification } from "../outils/webPush.mjs";
+import { echeancesARelancer, messageEcheances } from "../../src/pricing/planPaiement.js";
+import { lireDossiers } from "../../src/pricing/pros.js";
 import { avecLocalisation, estDehors, lireStyles, styliser } from "../../src/pricing/sonsNotif.js";
 
 // 19 nov. 2026, 16h26 : toutes les 5 minutes (au lieu de 2) pour économiser les crédits Netlify
@@ -267,6 +269,17 @@ export default async function alerteDemandes() {
         const du = new Date(t48).toISOString().slice(0, 10);
         const mv = await requete(entetes, entreDates("date", du, "9999-12-31", "mouvements"));
         if (mv) messages.push(...messageAcomptesEchus(acomptesBientotEchus(dems, mv, maintenant)));
+      }
+    }
+
+    // 5 ter. (4 déc. 2026) Paiements des vitrines (création en plusieurs fois + abonnement) : 48 h avant ou en retard,
+    // une fois par jour à partir de 9 h. Rebecca envoie le rappel avec le bouton 💬 du dossier (WhatsApp).
+    if (reglage.notifEcheances !== false && min >= 9 * 60 && min < 21 * 60 && reglage.echeancesFait !== aujourdhui) {
+      const json = await lireJson(entetes, "admin/prosDossiers");
+      if (json) {
+        const m = messageEcheances(echeancesARelancer(lireDossiers(json), aujourdhui));
+        if (m) messages.push(m);
+        await noter(entetes, { echeancesFait: aujourdhui });
       }
     }
 

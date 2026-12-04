@@ -4,7 +4,7 @@ import QRCode from "qrcode";
 import "./pages-pro-admin.css";
 import PageProVue from "./components/PageProVue.jsx";
 import {
-  DISPOSITIONS, LIBELLES_COULEURS, MAX_GALERIE, MAX_PRODUITS, MODELES, POLICES, SECTIONS, STATUTS_PAGE, STATUTS_PREPARATION,
+  DISPOSITIONS, LIBELLES_COULEURS, MAX_GALERIE, TYPES_PHOTO, MAX_PRODUITS, MODELES, POLICES, SECTIONS, STATUTS_PAGE, STATUTS_PREPARATION,
   abonnementDepuisContrat, adresseDepuisNom, adresseUnique, ajouterJournalPage, calculTarif, EXTRAS_DEFAUT, changerModele, compteurEspace, contratDepuisTarif,
   contratEnVigueur, dupliquerPage, enLigne, enMo, erreursPage, libelleStatutPage, lienApercu, lienPage, lienWhatsAppPage, modele, modifsNonPubliees,
   nombrePhotos, normaliserPage, pagePublique, pageVide, poidsPhotos, restaurerVersion, sectionsDePage, sectionsPermises,
@@ -21,7 +21,7 @@ import {
 import { SITE_OFFICIEL } from "./site.js";
 import { DUREES_CALCUL, coutSurDuree, messageProposition, propositionDepuisCalcul, propositionPdf } from "./pricing/propositionCommerciale.js";
 import { partagerPdf } from "./pricing/pdfSimple.js";
-import { contratProPdf, echeancierCreation, messageContrat, numeroContrat } from "./pricing/contratPro.js";
+import { codeSignature, contratASigner, contratProPdf, echeancierCreation, messageContrat, messageSignature, numeroContrat } from "./pricing/contratPro.js";
 import { lienWhatsApp } from "./pricing/navigation.js";
 import { addDoc, collection, doc as docRef, onSnapshot as ecouter, setDoc as ecrireDoc, serverTimestamp as horodatage } from "firebase/firestore";
 import { MAX_MES_MODELES, ajouterMonModele, appliquerMonModele, commeModeleSite, lireMesModeles, modeleDepuisPage } from "./pricing/mesModeles.js";
@@ -139,9 +139,9 @@ function NouvellePageResto({ fiches, pages, onCree, onAnnuler }) {
 }
 
 /* ---------- Creation d'une page ---------- */
-function NouvellePage({ dossiers, categories, pages, onCree, onAnnuler }) {
+function NouvellePage({ dossiers, categories, pages, onCree, onAnnuler, proDepart = "" }) {
   const [etape, setEtape] = useState(1);
-  const [proId, setProId] = useState("");
+  const [proId, setProId] = useState(proDepart);
   const [nouveau, setNouveau] = useState(false);
   const [f, setF] = useState({ nomCommercial: "", categorie: "", villes: "", whatsapp: "", formule: "vitrine", instagram: "" });
   const [demo, setDemo] = useState(false);
@@ -313,9 +313,10 @@ function Apercu({ page, dossier, onFermer }) {
 /* ---------- Editeur ---------- */
 const ONGLETS = [["contenu", "Contenu"], ["photos", "Photos"], ["produits", "Produits"], ["style", "Style"], ["sections", "Sections"], ["forfait", "Forfait et tarif"], ["publier", "Publier"]];
 
-function Editeur({ pageInitiale, pages, dossiers, categories, grille, onRetour, univers = "pros" }) {
+function Editeur({ pageInitiale, pages, dossiers, categories, grille, onRetour, univers = "pros", ongletDepart = "contenu" }) {
   const [page, setPageBrut] = useState(pageInitiale);
-  const [onglet, setOnglet] = useState("contenu");
+  const [onglet, setOnglet] = useState(ongletDepart);
+  const [typeAjout, setTypeAjout] = useState("prestation"); // 4 déc. 2026 : type des photos ajoutées à la galerie
   const [etat, setEtat] = useState("ok");
   const [info, setInfo] = useState("");
   const [voir, setVoir] = useState(false);
@@ -460,12 +461,17 @@ function Editeur({ pageInitiale, pages, dossiers, categories, grille, onRetour, 
           <h4>Photo de couverture</h4>
           <div className="pg-ligne">{page.couverture && <Vignette id={page.couverture} taille={110} />}<BoutonPhoto label={page.couverture ? "Remplacer" : "Ajouter la couverture"} onFichiers={(f) => envoyer(f.slice(0, 1), "photo", (p, ids) => ({ ...p, couverture: ids[0] }))} />{page.couverture && <button type="button" className="bouton-secondaire" onClick={() => { setPage((p) => ({ ...p, couverture: "" })); setTimeout(menage, 1500); }}>Retirer</button>}</div>
           <h4>Galerie ({page.galerie.length} / {MAX_GALERIE})</h4>
-          <BoutonPhoto label="+ Ajouter des photos" multiple disabled={page.galerie.length >= MAX_GALERIE} onFichiers={(f) => envoyer(f.slice(0, MAX_GALERIE - page.galerie.length), "photo", (p, ids) => ({ ...p, galerie: [...p.galerie, ...ids.map((photo) => ({ photo, legende: "" }))].slice(0, MAX_GALERIE) }))} />
+          <p className="tb-note">Choisis d'abord le type des photos que tu ajoutes : sur la page, elles sont rangées toutes seules par rubrique (réalisations, avant / après, promotions, tarifs, actualités). Les affiches ne sont jamais recadrées.</p>
+          <div className="pg-ligne">
+            <select value={typeAjout} onChange={(e) => setTypeAjout(e.target.value)} aria-label="Type des photos ajoutées">{TYPES_PHOTO.map((t) => <option key={t.v} value={t.v}>{t.l}</option>)}</select>
+            <BoutonPhoto label="+ Ajouter des photos" multiple disabled={page.galerie.length >= MAX_GALERIE} onFichiers={(f) => envoyer(f.slice(0, MAX_GALERIE - page.galerie.length), "photo", (p, ids) => ({ ...p, galerie: [...p.galerie, ...ids.map((photo) => ({ photo, legende: "", type: typeAjout }))].slice(0, MAX_GALERIE) }))} />
+          </div>
           {page.galerie.map((g, i) => (
             <div key={g.photo} className="pg-item">
               <Vignette id={g.photo} />
               <div className="pg-item-int">
-                <input value={g.legende} maxLength={120} placeholder="Légende (facultatif)" onChange={(e) => setPage((p) => ({ ...p, galerie: p.galerie.map((x, j) => (j === i ? { ...x, legende: e.target.value } : x)) }))} />
+                <select value={g.type || "prestation"} aria-label="Type de la photo" onChange={(e) => setPage((p) => ({ ...p, galerie: p.galerie.map((x, j) => (j === i ? { ...x, type: e.target.value } : x)) }))}>{TYPES_PHOTO.map((t) => <option key={t.v} value={t.v}>{t.l}</option>)}</select>
+                <input value={g.legende} maxLength={120} placeholder={g.type === "avantapres" ? "Légende : ex. « Avant » ou « Après — pose gel »" : "Légende (facultatif)"} onChange={(e) => setPage((p) => ({ ...p, galerie: p.galerie.map((x, j) => (j === i ? { ...x, legende: e.target.value } : x)) }))} />
                 <div className="tb-actions">
                   <button type="button" className="bouton-secondaire" disabled={i === 0} onClick={() => setPage((p) => { const l = [...p.galerie]; [l[i - 1], l[i]] = [l[i], l[i - 1]]; return { ...p, galerie: l }; })}>↑</button>
                   <button type="button" className="bouton-secondaire" disabled={i === page.galerie.length - 1} onClick={() => setPage((p) => { const l = [...p.galerie]; [l[i + 1], l[i]] = [l[i], l[i + 1]]; return { ...p, galerie: l }; })}>↓</button>
@@ -615,7 +621,7 @@ function Forfait({ page, setPage, dossier, grille, majDossier }) {
       </div>
       <TarifClient page={page} setPage={setPage} grille={grille} formule={dossier.formule} modules={dossier.modules}
         contact={{ prenom: dossier.prenom, telephone: dossier.whatsapp || dossier.telephone, proId: dossier.id }}
-        client={{ nomCommercial: dossier.nomCommercial, nom: [dossier.prenom, dossier.nom].filter(Boolean).join(" "), prenom: dossier.prenom, telephone: dossier.whatsapp || dossier.telephone, email: dossier.email, osek: dossier.osek }}
+        client={{ proId: dossier.id, nomCommercial: dossier.nomCommercial, nom: [dossier.prenom, dossier.nom].filter(Boolean).join(" "), prenom: dossier.prenom, telephone: dossier.whatsapp || dossier.telephone, email: dossier.email, osek: dossier.osek }}
         suivi={ab.actif ? `Abonnement suivi : ${shekels(dossier.abonnement.mensuel)}/mois · ${ab.payes} mois payés · ${ab.retard > 0 ? `${ab.retard} mois en retard` : "à jour"}${ab.prochaine ? ` · prochaine échéance ${ab.prochaine.split("-").reverse().join("/")}` : ""}` : ""}
         appliquerAbonnement={(k) => majDossier({ abonnement: abonnementDepuisContrat(k, dossier.abonnement) }, `Abonnement : ${shekels(k.totalMensuel)}/mois à partir du ${k.premierMoisPaye || k.debut || "?"}`)} />
     </>
@@ -720,8 +726,23 @@ function ContratBoutons({ k, client, grille, formule, liensPaiement }) {
     setInfo(r === "annule" ? "" : "📄 Contrat prêt : envoie-le sur WhatsApp, puis le message ci-dessous.");
   };
   const message = messageContrat({ k, client, formule, liensPaiement });
+  // 4 déc. 2026, 13 h 53 : contrat à signer en ligne (#/signer/CODE), montants et dates déjà remplis
+  const [code, setCode] = useState("");
+  const aSigner = async () => {
+    if (!client.proId) return setInfo("Dossier du pro introuvable.");
+    const c = codeSignature();
+    try {
+      await ecrireDoc(docRef(db, "contratsProsSignes", c), { ...contratASigner({ k, client, grille, formule, proId: client.proId, date }), creeLe: horodatage() });
+      setCode(c);
+      setInfo("✍️ Contrat prêt à signer : envoie-lui le lien.");
+    } catch (x) { setInfo("Création impossible : as-tu publié les règles Firebase v47 ?"); }
+  };
+  const msgSig = code ? messageSignature({ client, code }) : "";
   return (
     <div className="tb-actions" style={{ marginTop: 6 }}>
+      {!code && <button type="button" className="pp-bouton" style={{ marginTop: 0 }} onClick={aSigner}>✍️ Préparer le contrat à signer</button>}
+      {code && (client.telephone ? <a className="pp-bouton" style={{ marginTop: 0 }} href={lienWhatsApp(client.telephone, msgSig)} target="_blank" rel="noopener noreferrer">💬 Envoyer le contrat à signer</a>
+        : <button type="button" className="bouton-secondaire" onClick={() => { try { navigator.clipboard.writeText(msgSig); setInfo("Message copié."); } catch (x) { setInfo("Copie impossible."); } }}>📋 Copier le lien de signature</button>)}
       <button type="button" className="bouton-secondaire" onClick={pdf}>📄 Contrat en PDF</button>
       {client.telephone ? <a className="bouton-secondaire" href={lienWhatsApp(client.telephone, message)} target="_blank" rel="noopener noreferrer">💬 Message + premier versement</a>
         : <button type="button" className="bouton-secondaire" onClick={() => { try { navigator.clipboard.writeText(message); setInfo("Message copié."); } catch (x) { setInfo("Copie impossible."); } }}>📋 Copier le message</button>}
@@ -954,14 +975,23 @@ export default function PagesProAdmin({ univers = "pros" }) {
     logosCopies.current = true;
     copierLogosVersAnnuaire(pages, dossiers).catch(() => {});
   }, [pages, dossiers, restos]);
+  // 4 déc. 2026 : arrivée depuis la fiche d'un pro (« 💼 Forfait, tarif, contrat et création de sa vitrine »)
+  useEffect(() => {
+    if (restos || !pages || !dossiers) return;
+    let id = "";
+    try { id = sessionStorage.getItem("rs-ouvrir-pro") || ""; sessionStorage.removeItem("rs-ouvrir-pro"); } catch { /* indisponible */ }
+    if (!id) return;
+    const p = pages.find((x) => x.proId === id && x.statut !== "archivee" && !x.demo);
+    setVue(p ? { nom: "editeur", id: p.id, onglet: "forfait" } : { nom: "nouvelle", proId: id });
+  }, [pages, dossiers, restos]);
   if (!pages || !dossiers) return <p className="tb-note">Chargement…</p>;
   const dossierDe = (p) => dossiers.find((d) => d.id === p.proId);
   if (vue.nom === "nouvelle" && restos) return <NouvellePageResto fiches={fiches} pages={pages} onCree={(id) => setVue({ nom: "attente", id })} onAnnuler={() => setVue({ nom: "liste" })} />;
-  if (vue.nom === "nouvelle") return <NouvellePage dossiers={dossiers} categories={categories} pages={pages} onCree={(id) => setVue({ nom: "attente", id })} onAnnuler={() => setVue({ nom: "liste" })} />;
+  if (vue.nom === "nouvelle") return <NouvellePage dossiers={dossiers} categories={categories} pages={pages} proDepart={vue.proId || ""} onCree={(id) => setVue({ nom: "attente", id, onglet: "forfait" })} onAnnuler={() => setVue({ nom: "liste" })} />;
   if (vue.nom === "attente" || vue.nom === "editeur") {
     const p = pages.find((x) => x.id === vue.id);
     if (!p) return <p className="tb-note">Ouverture de la page…</p>;
-    return <Editeur key={p.id} univers={univers} pageInitiale={p} pages={pages} dossiers={dossiers} categories={categories} grille={grille} onRetour={() => setVue({ nom: "liste" })} />;
+    return <Editeur key={p.id} univers={univers} pageInitiale={p} pages={pages} dossiers={dossiers} categories={categories} grille={grille} ongletDepart={vue.onglet || "contenu"} onRetour={() => setVue({ nom: "liste" })} />;
   }
   const filtrees = pages.filter((p) => (filtre === "toutes" ? p.statut !== "archivee" : filtre === "demo" ? p.demo : filtre === "preparation" ? STATUTS_PREPARATION.includes(p.statut) : p.statut === filtre));
   const dupliquer = async (p) => {

@@ -1,3 +1,4 @@
+import { planDepuisContrat } from "./planPaiement.js";
 import { echeancierCreation } from "./contratPro.js";
 // GENERATEUR DE PAGES PROFESSIONNELLES - lot 1 (27 nov. 2026) - Rebecca Services
 // Logique pure (sans Firebase), testee dans tests/pagesPro.test.mjs. Cahier des charges : section 9.
@@ -21,6 +22,20 @@ const COULEUR_OK = /^#[0-9a-fA-F]{6}$/;
 const couleur = (c, defaut) => (COULEUR_OK.test(String(c || "")) ? String(c).toLowerCase() : defaut);
 export const ID_PHOTO_OK = /^[A-Za-z0-9]{12,40}$/;
 export const MAX_GALERIE = 20;
+// 4 déc. 2026 (Rebecca, 13 h 58) : chaque photo de la galerie a un type, pour un tri propre sur la page :
+// prestations, avant / après, promotions, tarifs, publicités. Les affiches (promo, tarifs, pub) ne sont jamais recadrées.
+export const TYPES_PHOTO = [
+  { v: "prestation", l: "Prestation / réalisation", titre: "Nos réalisations" },
+  { v: "avantapres", l: "Avant / Après", titre: "Avant / Après" },
+  { v: "promo", l: "Promotion", titre: "Promotions", affiche: true },
+  { v: "tarifs", l: "Tarifs", titre: "Tarifs", affiche: true },
+  { v: "pub", l: "Publicité / actualité", titre: "Actualités", affiche: true },
+];
+const TYPE_OK = new Set(TYPES_PHOTO.map((t) => t.v));
+// Groupes affichés, dans l'ordre fixe ci-dessus ; i = place de la photo dans la galerie (pour l'agrandissement)
+export function groupesGalerie(galerie = []) {
+  return TYPES_PHOTO.map((t) => ({ ...t, items: (galerie || []).map((g, i) => ({ g, i })).filter(({ g }) => (TYPE_OK.has(g.type) ? g.type : "prestation") === t.v) })).filter((x) => x.items.length);
+}
 export const MAX_PRODUITS = 30;
 export const MAX_VERSIONS = 5;
 const DATE_OK = /^\d{4}-\d{2}-\d{2}$/;
@@ -339,7 +354,7 @@ export const contratEnVigueur = (page) => (Array.isArray(page.contrats) && page.
 // Abonnement du dossier pro (pricing/pros.js lireAbonnement) a partir du contrat : premier mois paye = debut + mois offerts
 export function abonnementDepuisContrat(contrat, abonnementActuel = {}) {
   const a = abonnementActuel && typeof abonnementActuel === "object" ? abonnementActuel : {};
-  return { ...a, mensuel: contrat.totalMensuel, debut: contrat.premierMoisPaye || contrat.debut || a.debut || "", actif: contrat.totalMensuel > 0 && !!(contrat.premierMoisPaye || contrat.debut), paiements: Array.isArray(a.paiements) ? a.paiements : [] };
+  return { ...a, mensuel: contrat.totalMensuel, debut: contrat.premierMoisPaye || contrat.debut || a.debut || "", actif: contrat.totalMensuel > 0 && !!(contrat.premierMoisPaye || contrat.debut), paiements: Array.isArray(a.paiements) ? a.paiements : [], plan: planDepuisContrat(contrat) };
 }
 
 /* ---------- Une page ---------- */
@@ -395,7 +410,7 @@ export function normaliserPage(p) {
     presentation: txt(v.presentation, 2000),
     logo: photoOk(v.logo),
     couverture: photoOk(v.couverture),
-    galerie: (Array.isArray(v.galerie) ? v.galerie : []).filter((g) => g && photoOk(g.photo)).slice(0, MAX_GALERIE).map((g) => ({ photo: g.photo, legende: txt(g.legende, 120) })),
+    galerie: (Array.isArray(v.galerie) ? v.galerie : []).filter((g) => g && photoOk(g.photo)).slice(0, MAX_GALERIE).map((g) => ({ photo: g.photo, legende: txt(g.legende, 120), type: TYPE_OK.has(g.type) ? g.type : "prestation" })),
     produits: (Array.isArray(v.produits) ? v.produits : []).filter((x) => x && (txt(x.nom, 80) || photoOk(x.photo))).slice(0, MAX_PRODUITS)
       .map((x) => ({ nom: txt(x.nom, 80), prix: txt(x.prix, 40), description: txt(x.description, 400), photo: photoOk(x.photo), ...(x.disponible === false ? { disponible: false } : {}) })),
     tarifsTexte: txt(v.tarifsTexte, 1500),

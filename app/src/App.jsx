@@ -1,6 +1,7 @@
 import { lazy, Suspense, useEffect, useState } from "react";
 import VoirPosition from "./components/VoirPosition.jsx";
 import SuiviColis from "./components/SuiviColis.jsx";
+import SignerContratPro, { lireLienSignature } from "./components/SignerContratPro.jsx";
 import { lireLienColis } from "./pricing/tourneesGroupees.js";
 import { lireLienPosition } from "./pricing/positionDirect.js";
 import ServiceForm from "./components/ServiceForm.jsx";
@@ -501,6 +502,7 @@ export default function App() {
   // 19 nov. 2026 (V2) : suivi GPS en direct de la voiture (#/position/ID)
   const [lienPositionVu, setLienPositionVu] = useState(() => lireLienPosition(window.location.hash));
   const [lienColis, setLienColis] = useState(() => lireLienColis(window.location.hash)); // 4 déc. 2026 : suivi de colis
+  const [lienSigner, setLienSigner] = useState(() => lireLienSignature(window.location.hash)); // 4 déc. 2026 : contrat Digital à signer
   const [lienResto, setLienResto] = useState(() => lireLienResto(window.location.hash));
   const [lienAssistance, setLienAssistance] = useState(() => lireLienAssistance(window.location.hash));
   const [lienAvis, setLienAvis] = useState(() => window.location.hash === "#/avis");
@@ -525,6 +527,7 @@ export default function App() {
       setLienCadeau(window.location.hash === "#/cadeau" ? "offrir" : lireLienCarte(window.location.hash));
       setLienPositionVu(lireLienPosition(window.location.hash));
       setLienColis(lireLienColis(window.location.hash));
+      setLienSigner(lireLienSignature(window.location.hash));
       setLienResto(lireLienResto(window.location.hash));
       setLienInscriptionResto(window.location.hash === "#/restaurant-partenaire");
       setLienVitrine(window.location.hash === "#/restaurants");
@@ -675,6 +678,14 @@ export default function App() {
           <Suspense fallback={chargement}>
             <EspaceResto cle={lienResto} onAccueil={() => { window.location.hash = ""; setLienResto(""); aller({ nom: "accueil" }); }} />
           </Suspense>
+        </main>
+      </div>
+    );
+  if (lienSigner)
+    return (
+      <div className="appli theme-site">
+        <main>
+          <SignerContratPro code={lienSigner} onAccueil={() => { setLienSigner(""); quitterLien(); }} />
         </main>
       </div>
     );

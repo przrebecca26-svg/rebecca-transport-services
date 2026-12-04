@@ -1,5 +1,8 @@
 import { useEffect, useMemo, useState } from "react";
-import { doc, setDoc } from "firebase/firestore";
+import { collection, doc, onSnapshot, query, setDoc, updateDoc, where } from "firebase/firestore";
+import { etatPlan, paiementsPourEcheance, messageRappel } from "./pricing/planPaiement.js";
+import { contratPdfDepuisSections } from "./pricing/contratPro.js";
+import { partagerPdf } from "./pricing/pdfSimple.js";
 import { auth, db } from "./firebase.js";
 import { droitsEspacePro, memesDroits } from "./pricing/pros.js";
 import { ecrireDroitsPage } from "./pagesProBase.js";
@@ -25,6 +28,8 @@ import { PARAMS_DEFAUT, bilanLivraisonPartenaire, eligibilitePro } from "./prici
 import { bilanTrajet } from "./pricing/finCourse.js";
 import { enregistrerParamsLivraisonPartenaire, useParamsLivraisonPartenaire, enregistrerPreuvePaiement, lirePreuvePaiement, supprimerPreuvePaiement } from "./prosBase.js";
 import ProsAnnuaire from "./components/ProsAnnuaire.jsx";
+import { useGrilleDigitalPro } from "./components/DigitalPro.jsx";
+import { prixDeDepart } from "./pricing/pagesPro.js";
 import RecuperationDossier from "./components/RecuperationDossier.jsx";
 import { usePagesAdmin } from "./pagesProBase.js";
 import ProInscription from "./components/ProInscription.jsx";
@@ -226,7 +231,109 @@ function EspaceProAdmin({ d, set, sauver, comptes, rdvs }) {
 }
 
 // Abonnement mensuel : montant du devis accepté (recopié par Rebecca), paiements à part des livraisons
-function Abonnement({ d, setD }) {
+// 4 déc. 2026 (Rebecca, 13 h 53) : la vitrine se crée depuis la fiche → Pages des pros, onglet « Forfait et tarif »
+const ouvrirVitrine = (id) => {
+  try { sessionStorage.setItem("rs-ouvrir-pro", id); } catch { /* stockage indisponible */ }
+  window.dispatchEvent(new CustomEvent("rs-aller", { detail: "pages-pros" }));
+};
+const MOYENS_PLAN = ["Bit", "PayBox", "Revolut", "Espèces", "Virement", "PayPal"];
+// Échéancier du tarif accepté : un mois par ligne (création + abonnement), reçu / en attente, preuve, rappel WhatsApp
+function PlanPaiement({ d, ab, sauver }) {
+  const auj = new Date().toLocaleDateString("sv-SE", { timeZone: "Asia/Jerusalem" });
+  const [liens, setLiens] = useState({});
+  useEffect(() => onSnapshot(doc(db, "reglages", "paiement"), (x) => setLiens(x.exists() ? x.data() : {}), () => {}), []);
+  const [moyen, setMoyen] = useState("Bit");
+  const [ouvert, setOuvert] = useState("");
+  const [preuve, setPreuve] = useState("");
+  const [info, setInfo] = useState("");
+  const [tout, setTout] = useState(false);
+  const et = etatPlan(ab.plan, ab.paiements, auj);
+  const tel = d.whatsapp || d.telephone;
+  const choisirPreuve = async (e) => {
+    const f = e.target.files && e.target.files[0];
+    e.target.value = "";
+    if (!f) return;
+    try { setPreuve(await reduirePhoto(f, { cote: 1200, qualite: 0.75, maxOctets: 400000 })); } catch (x) { setInfo((x && x.message) || "Photo impossible."); }
+  };
+  const recu = async (l) => {
+    let cle = "";
+    if (preuve) {
+      cle = Date.now().toString(36);
+      try { await enregistrerPreuvePaiement(d.id, cle, preuve); } catch { return setInfo("Preuve non enregistrée (connexion ?). Réessaie."); }
+    }
+    const lignes = paiementsPourEcheance(l, { date: auj, moyen, preuve: cle });
+    await sauver({ ...d, abonnement: { ...ab, paiements: [...lignes, ...ab.paiements] } }, `✓ Paiement du ${l.date.split("-").reverse().join("/")} noté`);
+    setOuvert(""); setPreuve(""); setInfo("");
+  };
+  const STATUT = { recu: ["✅", "Reçu"], en_retard: ["🔴", "En retard"], bientot: ["🟠", "Dans 48 h"], a_venir: ["⚪", "En attente"] };
+  const lignes = tout ? et.lignes : et.lignes.filter((l, i) => l.statut !== "a_venir" || i === et.lignes.findIndex((x) => x.statut === "a_venir") || l.date.slice(0, 7) <= auj.slice(0, 7));
+  return (
+    <div className="pp-bloc" style={{ margin: "8px 0" }}>
+      <b>📅 Échéancier</b>
+      <p className="tb-note">{et.creationTotale > 0 ? `Création : ${shek(et.creationRecue)} reçus sur ${shek(et.creationTotale)}${et.creationReste > 0 ? ` (reste ${shek(et.creationReste)})` : " ✓"} · ` : ""}Abonnement : {shek(ab.plan.mensuel)} / mois{et.finEngagement ? ` · engagée jusqu'au ${et.finEngagement.split("-").reverse().join("/")}, puis abonnement résiliable à tout moment` : " · résiliable à tout moment"}</p>
+      {lignes.map((l) => {
+        const [ic, lib] = STATUT[l.statut];
+        const enRetard = l.statut === "en_retard";
+        return (
+          <div key={l.cle} className="tb-note" style={{ borderTop: "1px solid #3a3034", padding: "6px 0" }}>
+            {ic} <b>{l.date.split("-").reverse().join("/")}</b> · <b>{shek(l.total)}</b>{l.creation > 0 && l.abonnement > 0 ? ` (création ${shek(l.creation)}${l.nbVersements > 1 ? ` ${l.rangCreation}/${l.nbVersements}` : ""} + abonnement ${shek(l.abonnement)})` : l.creation > 0 ? " (création)" : " (abonnement)"} · {lib}{l.recu > 0 && l.statut !== "recu" ? ` · déjà reçu ${shek(l.recu)}` : ""}{l.paiements.length ? ` · ${[...new Set(l.paiements.map((x) => x.moyen))].join(", ")}` : ""}
+            {l.statut !== "recu" && (
+              <div className="tb-actions" style={{ marginTop: 4 }}>
+                {ouvert !== l.cle ? <button type="button" className="bouton-secondaire" onClick={() => { setOuvert(l.cle); setPreuve(""); }}>✓ Reçu</button> : (
+                  <>
+                    <select value={moyen} onChange={(e) => setMoyen(e.target.value)}>{MOYENS_PLAN.map((m) => <option key={m}>{m}</option>)}</select>
+                    <label className="bouton-secondaire" style={{ cursor: "pointer" }}>🧾 {preuve ? "Preuve ✓" : "Preuve (facultatif)"}<input type="file" accept="image/*" onChange={choisirPreuve} style={{ display: "none" }} /></label>
+                    <button type="button" className="pp-bouton" style={{ marginTop: 0 }} onClick={() => recu(l)}>Confirmer {shek(l.reste)}</button>
+                    <button type="button" className="bouton-secondaire" onClick={() => setOuvert("")}>Annuler</button>
+                  </>
+                )}
+                {tel && (l.statut === "bientot" || enRetard || l === et.prochaine) && <a className="bouton-secondaire" href={lienWhatsApp(tel, messageRappel({ prenom: d.prenom, nomCommercial: d.nomCommercial, e: l, liensPaiement: liens, enRetard }))} target="_blank" rel="noopener noreferrer">💬 Rappel</a>}
+              </div>
+            )}
+          </div>
+        );
+      })}
+      <button type="button" className="bouton-secondaire" onClick={() => setTout(!tout)}>{tout ? "Masquer les mois suivants" : "Voir tous les mois"}</button>
+      {info && <p className="tb-note">⚠️ {info}</p>}
+      <p className="tb-note">« Confirmer » enregistre tout de suite (création et abonnement notés à part). Tu reçois une alerte 48 h avant chaque échéance.</p>
+    </div>
+  );
+}
+// Contrats envoyés à signer (#/signer/CODE) : statut et PDF signé
+function ContratsSignes({ d }) {
+  const [liste, setListe] = useState([]);
+  useEffect(() => (d.id ? onSnapshot(query(collection(db, "contratsProsSignes"), where("proId", "==", d.id)), (s) => setListe(s.docs.map((x) => ({ code: x.id, ...x.data() })).sort((a, b) => (b.contratLeMs || 0) - (a.contratLeMs || 0))), () => setListe([])) : undefined), [d.id]);
+  if (!liste.length) return null;
+  const pdf = (c) => {
+    let sections = [];
+    try { sections = JSON.parse(c.sections || "[]"); } catch { /* illisible */ }
+    const signeLe = c.signeLe && c.signeLe.toDate ? c.signeLe.toDate().toISOString() : "";
+    partagerPdf(contratPdfDepuisSections({ ...c, sections, signeLe }), `Contrat-${c.numero}${c.statut === "signe" ? "-signe" : ""}.pdf`, "Contrat Rebecca Services").catch(() => {});
+  };
+  return (
+    <div className="pp-bloc" style={{ margin: "8px 0" }}>
+      <b>✍️ Contrats</b>
+      {liste.map((c) => (
+        <p key={c.code} className="tb-note">
+          n° {c.numero} · {c.statut === "signe" ? `✅ Signé${c.signataire ? ` par ${c.signataire}` : ""}${c.signeLe && c.signeLe.toDate ? ` le ${c.signeLe.toDate().toLocaleDateString("fr-FR")}` : ""}` : c.statut === "annule" ? "Remplacé" : "⏳ En attente de signature"}{" "}
+          <button type="button" className="bouton-secondaire" onClick={() => pdf(c)}>📄 PDF{c.statut === "signe" ? " signé" : ""}</button>
+          {c.statut === "a_signer" && <button type="button" className="bouton-secondaire" onClick={() => updateDoc(doc(db, "contratsProsSignes", c.code), { statut: "annule" }).catch(() => {})}>Retirer</button>}
+        </p>
+      ))}
+    </div>
+  );
+}
+
+// Prix de la grille Digital pour la formule choisie (4 déc. 2026) : rien n'est modifié ici
+function PrixGrille({ formule }) {
+  const grille = useGrilleDigitalPro();
+  if (!grille || !formule || formule === "referencement") return null;
+  const p = prixDeDepart(grille, formule, []);
+  if (!p.creation && !p.mensuel) return null;
+  return <p className="tb-note">💰 Ta grille : création <b>{shek(p.creation)}</b> + abonnement <b>{shek(p.mensuel)} / mois</b>. Remise, logo, offert et paiement en plusieurs fois : bouton « 💼 Forfait, tarif, contrat » plus bas.</p>;
+}
+
+function Abonnement({ d, setD, sauver }) {
   const ab = lireAbonnement(d.abonnement);
   const [p, setP] = useState({ date: new Date().toLocaleDateString("sv-SE", { timeZone: "Asia/Jerusalem" }), montant: "", moyen: "Bit", objet: "abonnement" });
   const creation = encaisseCreation(d.abonnement);
@@ -265,6 +372,13 @@ function Abonnement({ d, setD }) {
   const maj = (x) => setD({ ...d, abonnement: { ...ab, ...x } });
   return (
     <>
+      <h4>Vitrine, paiements et contrat</h4>
+      {d.formule && d.formule !== "referencement" && (
+        <button type="button" className="pp-bouton" style={{ marginTop: 0 }} onClick={async () => { if (Object.keys(erreursDossier(d)).length) return; await sauver(d, "✓ Enregistré"); ouvrirVitrine(d.id); }}>💼 Forfait, tarif, contrat et création de sa vitrine</button>
+      )}
+      {(!d.formule || d.formule === "referencement") && <p className="tb-note">Formule gratuite. Si elle prend une Vitrine, Business ou Pack Pro : change « Formule » plus haut, enregistre, puis le bouton de création de sa vitrine apparaît ici.</p>}
+      {ab.plan ? <PlanPaiement d={d} ab={ab} sauver={sauver} /> : d.formule && d.formule !== "referencement" ? <p className="tb-note">L'échéancier apparaît ici dès que tu touches « ✓ Le client accepte ce tarif » dans Forfait et tarif (formule, paiement en plusieurs fois, date du premier versement).</p> : null}
+      <ContratsSignes d={d} />
       <h4>Abonnement mensuel</h4>
       <label className="case"><input type="checkbox" checked={ab.actif} onChange={() => maj({ actif: !ab.actif })} /><span>Abonnement en cours</span></label>
       <div className="tb-actions">
@@ -453,8 +567,9 @@ function FicheDossier({ initial, categories, dossiers, stats, onFermer, donnees 
         <select value={d.formule} onChange={(e) => set("formule", e.target.value)}>
           {FORMULES_PRO.map((f) => <option key={f.v} value={f.v}>{f.l}</option>)}
         </select>
-        <span className="aide">{FORMULES_PRO.find((f) => f.v === d.formule).detail}. Le devis et les paiements se font dans Projets Digital.</span>
+        <span className="aide">{FORMULES_PRO.find((f) => f.v === d.formule).detail}.</span>
       </label>
+      <PrixGrille formule={d.formule} />
       {formuleAvecPage(d.formule) && champ("Lien de sa page (https://…)", "siteDigital", { aide: "affiché sur sa fiche" })}
       <label className="champ">
         <span>Son projet Digital (devis, création, échéances)</span>
@@ -463,7 +578,7 @@ function FicheDossier({ initial, categories, dossiers, stats, onFermer, donnees 
           {(donnees.projets || []).map((p) => <option key={p.id} value={p.id}>{p.nom || p.entreprise || p.id} {p.formule ? `· ${p.formule}` : ""}</option>)}
         </select>
       </label>
-      <Abonnement d={d} setD={setD} />
+      <Abonnement d={d} setD={setD} sauver={sauver} />
       <EspaceProAdmin d={d} set={set} sauver={sauver} comptes={donnees.comptes} rdvs={donnees.rdvs} />
       <Livraisons d={d} demandes={donnees.demandes || []} mouvements={donnees.mouvements || []} />
 

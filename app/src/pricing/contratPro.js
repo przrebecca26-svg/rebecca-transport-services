@@ -5,6 +5,7 @@
 // (conditionsCommerciales.js › conditionsPros, engagement de la grille Digital).
 import { A4, couper, fabriquerPdfPages } from "./pdfSimple.js";
 import { conditionsPros } from "./conditionsCommerciales.js";
+import { SIG_H, SIG_L, decoderSignature } from "./contratResto.js";
 
 const NOIR = "#141214";
 const ROSE = "#e7a9b4";
@@ -24,13 +25,14 @@ export function moisApres(date, n) {
 // Création en n versements mensuels égaux (le dernier absorbe les arrondis), à partir du premier versement
 export function echeancierCreation(total, n = 1, debut = "") {
   const nb = Math.max(1, Math.min(12, Math.round(Number(n) || 1)));
-  const t = Math.max(0, Math.round(Number(total) || 0));
+  // 4 déc. 2026, 13 h 42 : 490 en 4 fois = 4 × 122,50 (premier versement reçu : 181,50 = 122,50 + 59) ; au centime, le dernier absorbe l'arrondi
+  const t = Math.max(0, Math.round((Number(total) || 0) * 100));
   if (!t) return [];
   const part = Math.floor(t / nb);
   return Array.from({ length: nb }, (_, i) => ({
     rang: i + 1,
     date: DATE_OK.test(debut) ? moisApres(debut, i) : "",
-    montant: i === nb - 1 ? t - part * (nb - 1) : part,
+    montant: (i === nb - 1 ? t - part * (nb - 1) : part) / 100,
   }));
 }
 export const numeroContrat = (k, nom = "") => `RS-D-${new Date(k.leMs || Date.now()).toISOString().slice(0, 10).replace(/-/g, "")}-${String(nom || "PRO").normalize("NFD").replace(/[^A-Za-z]/g, "").slice(0, 4).toUpperCase() || "PRO"}`;
@@ -60,7 +62,15 @@ export function texteContrat({ k, client = {}, grille = {}, formule = "" }) {
       ? [...ech.map((e) => `Versement ${e.rang} : ${shek(e.montant)}${e.date ? ` — le ${fr(e.date)}` : e.rang === 1 ? " — à l'accord" : ""}`), "La création commence à réception du premier versement."]
       : ["Création offerte : rien à payer pour la création."] },
     { titre: "Engagement et fonctionnement", lignes: [
-      sansEngagement ? "Abonnement sans engagement : le client peut l'arrêter quand il veut, par simple message, une petite modification par mois incluse." : `Engagement de ${engagement} mois pour l'abonnement, une petite modification par mois incluse.`,
+      // 4 déc. 2026, 13 h 55 (Rebecca) : création en plusieurs fois = engagement jusqu'au dernier versement encaissé ;
+      // création payée comptant = seul l'abonnement continue, résiliable à tout moment.
+      ...(ech.length > 1
+        ? [`Création payée en ${ech.length} fois : le client s'engage jusqu'au dernier versement${ech[ech.length - 1].date ? ` (le ${fr(ech[ech.length - 1].date)})` : ""}, abonnement compris. Tous les versements de la création restent dus, même si l'abonnement est arrêté avant.`,
+           "Après le dernier versement, seul l'abonnement continue : le client peut l'arrêter à tout moment, par simple message."]
+        : sansEngagement || ech.length === 1
+          ? ["Création payée en une fois : seul l'abonnement continue ensuite, et le client peut l'arrêter à tout moment, par simple message."]
+          : [`Engagement de ${engagement} mois pour l'abonnement.`]),
+      "Une petite modification par mois est incluse dans l'abonnement.",
       "Si l'abonnement s'arrête, la vitrine n'apparaît plus sur le site.",
       "Rebecca Services prépare la page et envoie un lien d'aperçu ; elle est mise en ligne avec l'accord du client.",
       "Paiements par Bit, PayBox, Revolut, PayPal, virement ou espèces.",
@@ -73,6 +83,10 @@ export function texteContrat({ k, client = {}, grille = {}, formule = "" }) {
 }
 
 export function contratProPdf({ k, client = {}, grille = {}, formule = "", date = "" }) {
+  return contratPdfDepuisSections({ numero: numeroContrat(k, client.nomCommercial), nomCommercial: client.nomCommercial || "", formule, date, sections: texteContrat({ k, client, grille, formule }) });
+}
+// 4 déc. 2026 : même PDF, à partir des sections gardées avec le contrat envoyé à signer, et avec la signature au doigt
+export function contratPdfDepuisSections({ numero = "", nomCommercial = "", formule = "", date = "", sections = [], signataire = "", signature = "", signeLe = "" }) {
   const L = A4.largeur, H = A4.hauteur, m = 50;
   const pages = [[]];
   let el = pages[0];
@@ -81,26 +95,64 @@ export function contratProPdf({ k, client = {}, grille = {}, formule = "", date 
   const place = (h) => { if (y + h > H - 70) nouvellePage(); };
   el.push({ t: "rect", x: 0, y: 0, w: L, h: 110, fond: NOIR });
   el.push({ t: "texte", x: m, y: 52, texte: "Rebecca Services", taille: 24, gras: true, couleur: CREME });
-  el.push({ t: "texte", x: m, y: 78, texte: `Contrat Digital & Applications · n° ${numeroContrat(k, client.nomCommercial)}`, taille: 10, couleur: ROSE });
+  el.push({ t: "texte", x: m, y: 78, texte: `Contrat Digital & Applications · n° ${numero}`, taille: 10, couleur: ROSE });
   el.push({ t: "trait", x1: 0, y1: 110, x2: L, y2: 110, couleur: OR, epaisseur: 3 });
   y = 145;
   el.push({ t: "texte", x: m, y, texte: `Formule ${formule}${date ? ` · le ${fr(date)}` : ""}`, taille: 14, gras: true, couleur: NOIR });
   y += 26;
-  for (const sct of texteContrat({ k, client, grille, formule })) {
+  for (const sct of sections) {
     place(40);
     el.push({ t: "texte", x: m, y, texte: sct.titre, taille: 12, gras: true, couleur: OR });
     y += 18;
     for (const ligne of sct.lignes) for (const t of couper(ligne, 10.5, L - 2 * m)) { place(15); el.push({ t: "texte", x: m, y, texte: t, taille: 10.5, couleur: NOIR }); y += 15; }
     y += 10;
   }
-  place(90);
+  const traits = decoderSignature(signature);
+  place(traits.length ? 170 : 90);
   el.push({ t: "texte", x: m, y, texte: "Pour Rebecca Services", taille: 10, gras: true, couleur: GRIS });
-  el.push({ t: "texte", x: L / 2 + 10, y, texte: "Le client (« Bon pour accord »)", taille: 10, gras: true, couleur: GRIS });
-  y += 50;
-  el.push({ t: "trait", x1: m, y1: y, x2: L / 2 - 20, y2: y, couleur: "#cdbcb7" });
-  el.push({ t: "trait", x1: L / 2 + 10, y1: y, x2: L - m, y2: y, couleur: "#cdbcb7" });
+  el.push({ t: "texte", x: L / 2 + 10, y, texte: traits.length ? `Le client : ${signataire}` : "Le client (« Bon pour accord »)", taille: 10, gras: true, couleur: GRIS });
+  el.push({ t: "texte", x: m, y: y + 18, texte: "Rebecca Perez", taille: 11, couleur: NOIR });
+  if (traits.length) {
+    const bx = L / 2 + 10, by = y + 8, bw = L / 2 - 10 - m, bh = bw * (SIG_H / SIG_L);
+    el.push({ t: "rect", x: bx, y: by, w: bw, h: bh, bord: "#e3d6d2" });
+    for (const t of traits) for (let i = 1; i < t.length; i++) el.push({ t: "trait", x1: bx + (t[i - 1][0] / SIG_L) * bw, y1: by + (t[i - 1][1] / SIG_H) * bh, x2: bx + (t[i][0] / SIG_L) * bw, y2: by + (t[i][1] / SIG_H) * bh, couleur: NOIR, epaisseur: 1.2 });
+    const quand = signeLe ? new Date(signeLe).toLocaleString("fr-FR", { timeZone: "Asia/Jerusalem", dateStyle: "long", timeStyle: "short" }) : "";
+    el.push({ t: "texte", x: bx, y: by + bh + 14, texte: `Signé électroniquement${quand ? ` le ${quand}` : ""}`, taille: 9, couleur: GRIS });
+    y = by + bh + 30;
+  } else {
+    y += 50;
+    el.push({ t: "trait", x1: m, y1: y, x2: L / 2 - 20, y2: y, couleur: "#cdbcb7" });
+    el.push({ t: "trait", x1: L / 2 + 10, y1: y, x2: L - m, y2: y, couleur: "#cdbcb7" });
+  }
   pages.forEach((p, i) => p.push({ t: "texte", x: L / 2, y: H - 30, texte: `rebeccaservices.com · page ${i + 1} / ${pages.length}`, taille: 9, couleur: OR, align: "centre" }));
-  return fabriquerPdfPages({ fond: CREME, pages, titre: `Contrat Rebecca Services ${client.nomCommercial || ""}` });
+  return fabriquerPdfPages({ fond: CREME, pages, titre: `Contrat Rebecca Services ${nomCommercial}` });
+}
+
+// Contrat envoyé à signer (contratsProsSignes/{code}) : tout ce qu'il faut pour l'afficher et le PDF, sans calcul
+export const codeSignature = () => Array.from(crypto.getRandomValues(new Uint8Array(24)), (o) => "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789"[o % 56]).join("");
+export function contratASigner({ k, client = {}, grille = {}, formule = "", proId = "", date = "" }) {
+  return {
+    statut: "a_signer",
+    proId: String(proId || "").slice(0, 40),
+    numero: numeroContrat(k, client.nomCommercial),
+    nomCommercial: String(client.nomCommercial || "").slice(0, 80),
+    formule: String(formule || "").slice(0, 60),
+    date: DATE_OK.test(date) ? date : "",
+    contratLeMs: Number(k.leMs) || 0,
+    sections: JSON.stringify(texteContrat({ k, client, grille, formule })).slice(0, 30000),
+  };
+}
+export const lienSignature = (code) => `https://rebeccaservices.com/#/signer/${code}`;
+export function messageSignature({ client = {}, code }) {
+  const prenom = String(client.prenom || client.nom || "").trim().split(/\s+/)[0];
+  return [
+    `Bonjour${prenom ? ` ${prenom}` : ""} 🌸`,
+    "Voici ton contrat Rebecca Services, avec les montants et les dates déjà remplis.",
+    "Il te suffit de l'ouvrir, de le lire et de signer avec le doigt dans la case prévue :",
+    lienSignature(code),
+    "",
+    "Tu pourras ensuite télécharger ton contrat signé. Merci !",
+  ].join("\n");
 }
 
 // Message WhatsApp qui accompagne le contrat : récapitulatif + premier versement

@@ -324,6 +324,12 @@ export default function Admin() {
     window.scrollTo(0, 0);
   };
   const cibleDe = (o) => (cible.onglet === o ? cible.id : null);
+  // 4 déc. 2026 : une rubrique peut en ouvrir une autre (fiche d'un pro → Pages des pros)
+  useEffect(() => {
+    const f = (e) => { if (e && typeof e.detail === "string") aller(e.detail); };
+    window.addEventListener("rs-aller", f);
+    return () => window.removeEventListener("rs-aller", f);
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   const connecter = async () => {
     setErreur("");

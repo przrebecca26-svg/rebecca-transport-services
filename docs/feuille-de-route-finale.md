@@ -13,7 +13,7 @@ Légende : ✅ déployé et vérifié · 🔨 en développement · ⬜ à dével
 4. ⬜ **16. Version hébraïque complète** (en dernier) : interface client, annuaire, formulaires, assistance, messages ; relecture par une personne qui lit l'hébreu recommandée.
 
 ### B. Ce qui dépend de Rebecca
-- 🟡 Publier les **règles v45** (page « Tout copier »).
+- ✅ Règles **v45** publiées par Rebecca le 4 déc. (contrôle public en ligne : lectures publiques 200, privées 403, création anonyme 403). La récupération sera confirmée à la première utilisation.
 - 🟡 Catalogue : publier le Drainage (Slim & Lift) et la Boîte de rangement à maquillage (Epoxy) avec « Enregistrer ce qui manque » ; Coupe enfant → 60 ₪.
 - 🟡 Rouvrir l'Annuaire des professionnels (droits Pack Pro) ; Équipe › Jérémy : cases « Développement commercial ».
 - 🟡 Commandes Epoxy déjà remises : « 📦 Livrée ».
@@ -24,7 +24,7 @@ Légende : ✅ déployé et vérifié · 🔨 en développement · ⬜ à dével
 ### C. Suggestions proposées le 4 déc. (à valider par Rebecca avant d'entrer dans la liste)
 Voir `docs/cahier-des-charges.md` § 12 quindecies.
 
-> **Mise à jour du 4 déc., 14 h 30 (PR #306)** — **point 15 terminé** : audit de sécurité, sauvegardes complétées + récupération des fiches disparues (règles **v45 à publier**), plan du site automatique, QR codes, guide administrateur et documentation technique. **Reste** : 16. Version hébraïque (en dernier).
+> **Mise à jour du 4 déc., 14 h 30 (PR #306)** — **point 15 terminé** : audit de sécurité, sauvegardes complétées + récupération des fiches disparues (règles **v45 publiées le 4 déc.**), plan du site automatique, QR codes, guide administrateur et documentation technique. **Reste** : 16. Version hébraïque (en dernier).
 
 > **Mise à jour du 4 déc., 12 h 30 (PR #304)** — **point 14 terminé** : rubrique « Tournées groupées » (regroupement par secteur, rentabilité de la tournée entière, validation manuelle, livré / non livré / à repasser / Express, bilan, suivi client, messages WhatsApp), sans nouvelles règles Firebase. **Suite** : 15. Fin du projet · 16. Hébreu (en dernier).
 

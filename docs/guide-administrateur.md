@@ -77,7 +77,7 @@ Le menu ☰ est rangé en 8 parties. Un **chiffre rose** à côté d'une rubriqu
 ## Règles de sécurité Firebase
 
 - Toute nouvelle version arrive sur une page « Tout copier » : Console Firebase › Firestore Database › onglet **Règles** → tout effacer → coller → **Publier**, puis écrire « publié ».
-- Versions : v44 publiée le 4 déc. ; v45 (récupération des fiches) à publier après la mise en ligne du point 15.
+- Versions : v44 publiée le 4 déc. ; v45 (récupération des fiches) publiée le 4 déc.
 
 ## Ce que Jérémy voit
 

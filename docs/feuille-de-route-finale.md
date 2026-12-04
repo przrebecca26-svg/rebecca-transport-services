@@ -10,14 +10,16 @@ Légende : ✅ déployé et vérifié · 🔨 en développement · ⬜ à dével
 1. ✅ (4 déc., § 12 sexdecies) **Traduction française sous les fiches remplies en hébreu** (demande de Rebecca du 4 déc. 10 h 07, validée) : le texte hébreu reste, la traduction française s'affiche en dessous dans l'annuaire et sur la fiche ; champ « Traduction française » dans le dossier du pro ; première traduction : « לוי הטכנאי ».
 2. ✅ (4 déc., § 12 sexdecies) **Alléger les titres et boutons** des rubriques admin pas encore reprises (Demandes, Finances, Calendrier, Réglages…), sur iPhone.
 3. ✅ (§ 12 octodecies, PR #312) **Contrôles complets restants** (essais sur émulateur, corrections si besoin) : transport (aller simple, aller-retour, aéroport avec et sans vol, scolaire, urgent, programmé, acomptes, annulations, plafond Netanya, suppléments) ; vitrines Vitrine / Business / Pack Pro (galeries, quotas, rubriques vides, agendas) ; restaurants (7 modèles, commandes, formules A et B) ; annuaire (filtres ville / métier / spécialité, compteurs).
-4. ⬜ **16. Version hébraïque complète** (en dernier) : interface client, annuaire, formulaires, assistance, messages ; relecture par une personne qui lit l'hébreu recommandée.
+4. 🟡 (§ 12 novodecies, PR #314 : développée, cachée, aperçu possible) **16. Version hébraïque complète** (en dernier) : interface client, annuaire, formulaires, assistance, messages ; relecture par une personne qui lit l'hébreu recommandée.
 
 1 bis. ✅ (4 déc., demande de 10 h 29) **Prospection › « 📨 Nouveau contact »** : message ou documents à un nouveau contact par WhatsApp, Instagram ou Facebook, noté dans le suivi.
 5. ✅ (§ 12 septdecies, PR #311) **Suggestions validées le 4 déc.** : copie de sauvegarde hors Firebase · lien de paiement de l'acompte · suivi de colis par lien · bilan mensuel par e-mail · demande d'avis Google · alerte acompte 24 h. (Traduction automatique : en attente du choix de Rebecca.)
 
 ### B. Ce qui dépend de Rebecca
-- ⏸ Aller-retour sur petit trajet : la remise de 10 % disparaît à cause de l'arrondi aux 5 ₪ (45 + 45). Garder ou arrondir au plus proche ?
-- ⏸ Traduction automatique des fiches (service Google, ~0 ₪ au volume actuel) : oui / non.
+- ✅ Aller-retour sur petit trajet : on garde l'arrondi (décision du 4 déc., 11 h 14).
+- ✅ Traduction automatique validée (11 h 09) ; 🟡 clé Google `GOOGLE_TRADUCTION_CLE` à poser dans Netlify.
+- 🟡 Hébreu : faire relire par une personne qui lit l'hébreu (aperçu `/?he=apercu`), puis activer dans Pages du site.
+- ✅ Plafond osek 100 000 ₪ par an, validé dans Réglages.
 - ✅ Règles **v46** publiées par Rebecca le 4 déc. à 11 h (contrôle public en ligne bon).
 - ✅ Règles **v45** publiées par Rebecca le 4 déc. (contrôle public en ligne : lectures publiques 200, privées 403, création anonyme 403). La récupération sera confirmée à la première utilisation.
 - 🟡 Catalogue : publier le Drainage (Slim & Lift) et la Boîte de rangement à maquillage (Epoxy) avec « Enregistrer ce qui manque » ; Coupe enfant → 60 ₪.

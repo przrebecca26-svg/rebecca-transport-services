@@ -41,12 +41,14 @@ export const TYPES_ECHANGE = [
   { v: "whatsapp", l: "💬 WhatsApp" },
   { v: "visite", l: "🚶 Visite" },
   { v: "email", l: "✉️ E-mail" },
+  { v: "instagram", l: "📸 Instagram" },
+  { v: "facebook", l: "📘 Facebook" },
   { v: "relance", l: "🔔 Relance" },
   { v: "note", l: "📝 Note" },
 ];
 export const libelleEchange = (v) => (TYPES_ECHANGE.find((t) => t.v === v) || TYPES_ECHANGE[5]).l;
 // Ce qui compte comme un premier contact (une note n'en est pas un)
-const CONTACTS = ["appel", "whatsapp", "visite", "email", "relance"];
+const CONTACTS = ["appel", "whatsapp", "visite", "email", "instagram", "facebook", "relance"];
 
 // Relances : J+3 puis J+10 apres le premier contact (decision du cahier des charges, 3 dec. 2026)
 export const DELAIS_RELANCE = [3, 10];
@@ -95,6 +97,9 @@ export function normaliserProspect(p) {
     par: txt(v.par, 128) || "rebecca",
     parNom: txt(v.parNom, 60) || "Rebecca",
     modifiePar: txt(v.modifiePar, 60),
+    // 4 déc. 2026 (Rebecca) : comptes Instagram / Facebook pour écrire en message privé
+    instagram: compteReseau(v.instagram),
+    facebook: compteReseau(v.facebook),
   };
 }
 
@@ -355,3 +360,68 @@ export function etapesProspect(p, { contrat = null, fiche = null } = {}) {
 export const lienContratProspect = (p) => (p.activite === "restaurants"
   ? { l: "le contrat partenaire restaurant, à remplir et signer en ligne", lien: "https://rebeccaservices.com/#/restaurant-partenaire" }
   : { l: "les formules et les conditions des professionnels partenaires (inscription en ligne)", lien: "https://rebeccaservices.com/#/pro" });
+
+
+/* ---------- Envoi rapide à un nouveau contact (4 déc. 2026, demande de Rebecca) ----------
+   Elle tape un nom et un numéro (ou un compte Instagram / Facebook), choisit un message de présentation (sans prix :
+   on renvoie toujours vers le site), puis l'envoie par WhatsApp, Instagram ou Facebook. Le contact est enregistré
+   tout seul dans la Prospection (relances J+3 / J+10), sans doublon. */
+// « @compte », « compte » ou adresse complète instagram.com / facebook.com → « compte » ; "" si rien d'utilisable
+export function compteReseau(v) {
+  const c = String(v || "").trim().replace(/^(https?:\/\/)?(www\.|m\.)?(instagram|facebook)\.com\//i, "").replace(/^@/, "").replace(/[/?#].*$/, "");
+  return /^[A-Za-z0-9._-]{2,60}$/.test(c) ? c : "";
+}
+export const MESSAGES_PRESENTATION = [
+  { v: "site", l: "Présenter le site (particuliers)", lien: "https://rebeccaservices.com",
+    texte: "Bonjour {prenom}, c'est Rebecca de Rebecca Services, à Netanya. Je vous présente mon site : transport et livraison, ramassage scolaire, beauté et bien-être, créations Epoxy et applications. Tout est expliqué, et vous pouvez demander un devis en quelques secondes : {lien}\nN'hésitez pas si vous avez une question !" },
+  { v: "transport", l: "Transport et livraison", lien: "https://rebeccaservices.com/#/rs/transport",
+    texte: "Bonjour {prenom}, c'est Rebecca de Rebecca Services. Je propose le transport de personnes, l'aéroport, les courses et la livraison de colis à Netanya et dans tout Israël. Le prix s'affiche directement sur le site, avec un devis immédiat : {lien}\nÀ votre disposition !" },
+  { v: "pros", l: "Professionnel : annuaire gratuit", lien: "https://rebeccaservices.com/#/pro",
+    texte: "Bonjour {prenom}, c'est Rebecca de Rebecca Services. J'ai créé un annuaire des professionnels francophones en Israël{entreprise}. L'inscription est gratuite et vous rend visible auprès de nos clients. Il suffit de remplir la fiche ici : {lien}\nJe peux aussi vous présenter nos formules Vitrine, Business et Pack Pro si vous voulez aller plus loin." },
+  { v: "restos", l: "Restaurant : partenaire livraison", lien: "https://rebeccaservices.com/#/restaurant-partenaire",
+    texte: "Bonjour {prenom}, c'est Rebecca de Rebecca Services, à Netanya. Je propose aux restaurants{entreprise} la livraison directe de leurs commandes par nos soins. Toutes les conditions sont expliquées ici : {lien}\nJe peux passer vous présenter tout ça quand cela vous arrange." },
+  { v: "libre", l: "Message libre", lien: "https://rebeccaservices.com", texte: "Bonjour {prenom}, c'est Rebecca de Rebecca Services. " },
+];
+export function messagePresentation(modele, { prenom = "", entreprise = "", lien = "" } = {}) {
+  const m = MESSAGES_PRESENTATION.find((x) => x.v === modele) || MESSAGES_PRESENTATION[0];
+  return m.texte
+    .replace(/\{prenom\}/g, String(prenom).trim())
+    .replace(/\{entreprise\}/g, String(entreprise).trim() ? ` (${String(entreprise).trim()})` : "")
+    .replace(/\{lien\}/g, lien || m.lien)
+    .replace(/Bonjour ,/g, "Bonjour,");
+}
+// Lien qui ouvre la conversation privée ; pour Instagram et Facebook, le texte ne peut pas être prérempli :
+// l'admin le copie d'abord, Rebecca n'a plus qu'à coller.
+export function lienConversation(canal, { telephone = "", instagram = "", facebook = "" } = {}, texte = "") {
+  if (canal === "instagram") { const c = compteReseau(instagram); return c ? `https://ig.me/m/${c}` : ""; }
+  if (canal === "facebook") { const c = compteReseau(facebook); return c ? `https://m.me/${c}` : ""; }
+  let t = String(telephone || "").replace(/\D/g, "");
+  if (t.length < 9) return "";
+  if (t.startsWith("0")) t = "972" + t.slice(1);
+  return `https://wa.me/${t}?text=${encodeURIComponent(texte)}`;
+}
+const NOMS_CANAUX = { whatsapp: "WhatsApp", instagram: "Instagram", facebook: "Facebook" };
+// Prospect créé (ou complété) après un envoi : échange noté, statut « Contacté », relances programmées
+export function prospectApresEnvoi(existant, form, canal, modele, aujourdhui, quandMs = Date.now()) {
+  const base = existant || { ...prospectVide(), id: nouvelIdProspect(), creeLeMs: quandMs, source: canal === "whatsapp" && form.source !== "whatsapp" ? form.source || "terrain" : form.source || "whatsapp" };
+  const p = normaliserProspect({
+    ...base,
+    nom: base.nom || form.entreprise || "",
+    contact: base.contact || form.prenom || "",
+    telephone: base.telephone || form.telephone || "",
+    instagram: base.instagram || form.instagram || "",
+    facebook: base.facebook || form.facebook || "",
+    ville: base.ville || form.ville || "",
+    activite: base.activite || (modele === "restos" ? "restaurants" : ""),
+    par: base.par || form.par, parNom: base.parNom || form.parNom,
+  });
+  const m = MESSAGES_PRESENTATION.find((x) => x.v === modele) || MESSAGES_PRESENTATION[0];
+  return normaliserProspect(ajouterEchange(p, { date: aujourdhui, type: canal, texte: `Message « ${m.l} » envoyé par ${NOMS_CANAUX[canal] || canal}` }, quandMs));
+}
+// Prospect déjà connu avec ce numéro ou ce compte (pour compléter sa fiche plutôt que d'en créer une seconde)
+export function prospectConnu(prospects, { telephone = "", instagram = "", facebook = "" } = {}) {
+  const tel = String(telephone || "").replace(/\D/g, "").replace(/^972/, "0");
+  const ig = compteReseau(instagram).toLowerCase(), fb = compteReseau(facebook).toLowerCase();
+  return (prospects || []).find((p) => (tel.length >= 9 && String(p.telephone || "").replace(/\D/g, "").replace(/^972/, "0") === tel)
+    || (ig && String(p.instagram || "").toLowerCase() === ig) || (fb && String(p.facebook || "").toLowerCase() === fb)) || null;
+}

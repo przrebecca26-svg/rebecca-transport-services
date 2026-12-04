@@ -254,3 +254,27 @@ html:has(.theme-sombre), body:has(.theme-sombre) { background: #080709; }
   .theme-sombre .ts-contenu .pp-bloc .pp-bouton, .theme-sombre .ts-contenu .pp-bloc .bouton-secondaire { padding: 7px 14px; font-size: 14px; margin-top: 6px; }
   .theme-sombre .ts-contenu .pp-bloc h3 { font-size: 1.05rem; }
 }
+
+/* 4 déc. 2026 (liste finale, point 2) : deuxième allègement sur iPhone des rubriques Demandes, Finances, Calendrier,
+   Réglages (et des autres écrans faits des mêmes blocs) : cartes plus serrées, titres et boutons plus fins, cases à
+   cocher moins hautes, bouton de maintenance discret. Les zones de toucher restent d'au moins 36 px. Ordinateur inchangé. */
+@media (max-width: 600px) {
+  .theme-sombre .ts-contenu .tb-liste, .theme-sombre .ts-contenu .tb-detail { padding: 10px 12px 0; }
+  .theme-sombre .ts-contenu .tb-bloc { margin: 10px 0; padding: 12px 14px; border-radius: 16px; }
+  .theme-sombre .ts-contenu .tb-bloc h3, .theme-sombre .ts-contenu .pp-bloc h3 { font-size: 15px; margin-bottom: 6px; }
+  .theme-sombre .ts-contenu h4 { font-size: 14px; margin: 14px 0 6px; }
+  .theme-sombre .ts-contenu .tb-bouton { min-height: 40px; padding: 7px 14px; font-size: 14px; border-radius: 12px; }
+  .theme-sombre .ts-contenu .tb-note { font-size: 13px; line-height: 1.4; }
+  .theme-sombre .ts-contenu .rg-case { min-height: 36px; margin: 2px 0; gap: 8px; }
+  .theme-sombre .ts-contenu .rg-case input { width: 20px; height: 20px; }
+  .theme-sombre .ts-contenu .rg-section { margin: 8px 0; padding: 8px; }
+  .theme-sombre .ts-contenu .rg-mini { min-height: 34px; }
+  .theme-sombre .ts-contenu .bl-gros { font-size: 1.6rem; }
+  .theme-sombre .ts-contenu .dm-rattrapage { margin-top: 18px; opacity: 0.8; }
+  .theme-sombre .ts-contenu .dm-rattrapage .tb-bouton { min-height: 34px; padding: 5px 12px; font-size: 13px; font-weight: 600; }
+  .theme-sombre .ts-contenu .am-ajouter { min-height: 42px; }
+  .theme-sombre .ts-contenu .pp-bloc { padding: 12px 14px; }
+  .theme-sombre .ts-contenu section.tb-pad { padding: 4px 12px; }
+  .theme-sombre .ts-contenu .tb-filtres.tb-pad { padding: 10px 12px 2px; }
+  .theme-sombre .ts-contenu .bouton-secondaire, .theme-sombre .ts-contenu .pp-bouton { min-height: 38px; padding: 6px 14px; font-size: 14px; }
+}

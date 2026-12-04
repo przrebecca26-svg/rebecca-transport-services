@@ -1,5 +1,5 @@
 import { Fragment, useEffect, useMemo, useState } from "react";
-import { categoriesVisibles, libelleFormule, lienContactPro, lieuFiche, nomCategorie, rechercherPros, villesDesFiches } from "../pricing/pros.js";
+import { categoriesVisibles, libelleFormule, lienContactPro, lieuFiche, nomCategorie, rechercherPros, traductionDe, villesDesFiches } from "../pricing/pros.js";
 import { fermetureEnCours } from "../pricing/assistance.js";
 import { compterPro, demanderRdvPro, useAgendaPro, useAnnuairePros, useCategoriesPros, useCellulesPro, useImagesPro } from "../prosBase.js";
 import { useHebreuPros } from "../prosBase.js";
@@ -128,8 +128,18 @@ function Agrandie({ src, onFermer }) {
   );
 }
 
+// 4 déc. 2026 (Rebecca) : fiche remplie en hébreu → l'hébreu reste, la traduction française s'affiche juste dessous
+// (seulement quand le site est en français ; en hébreu, le texte d'origine suffit)
+function Trad({ v, bloc }) {
+  if (!v) return null;
+  const Balise = bloc ? "p" : "small";
+  return <Balise className="fp-trad" lang="fr" dir="ltr" style={{ display: "block", opacity: 0.85, fontStyle: "italic", whiteSpace: bloc ? "pre-line" : undefined, marginTop: bloc ? -6 : 0 }}><span aria-label="Traduction française">🇫🇷 </span>{v}</Balise>;
+}
+const resume = (s) => `${String(s).replace(/\s+/g, " ").slice(0, 110)}${String(s).length > 110 ? "…" : ""}`;
+
 function Fiche({ f, categories, ouverte, onOuvrir, apercu, t, langue }) {
   const img = useImagesPro(f.id);
+  const tr = langue === "fr" ? traductionDe(f) : {};
   const [zoom, setZoom] = useState(null);
   useEffect(() => {
     if (ouverte && !apercu) compterPro(f.id, "visites");
@@ -139,16 +149,19 @@ function Fiche({ f, categories, ouverte, onOuvrir, apercu, t, langue }) {
       <button type="button" onClick={onOuvrir} style={{ all: "unset", cursor: "pointer", display: "flex", gap: 12, alignItems: "center", width: "100%" }} aria-expanded={ouverte}>
         {(f.activiteRS && LOGOS_RS[prestationDeFiche(f)]) || img.logo ? <img src={(f.activiteRS && LOGOS_RS[prestationDeFiche(f)]) || img.logo} alt="" style={{ width: 64, height: 64, objectFit: "cover", borderRadius: f.activiteRS ? "50%" : 12 }} /> : <span className="fp-logo-vide" aria-hidden="true">{String(f.nomCommercial || "?").trim().charAt(0).toUpperCase()}</span>}
         <span style={{ flex: 1 }}>
-          <strong style={{ fontSize: "1.1em" }}><bdi>{f.nomCommercial}</bdi></strong>
+          <strong style={{ fontSize: "1.1em" }}><bdi>{f.nomCommercial}</bdi></strong>{tr.nomCommercial && <small lang="fr" style={{ marginInlineStart: 6, fontStyle: "italic", opacity: 0.85 }}>({tr.nomCommercial})</small>}
           {f.verifie && <span title={t.verifieTitre} style={{ marginInlineStart: 6 }}>{t.verifie}</span>}
           {f.activiteRS && <small className="pp-badge-rs">{t.activiteRS}</small>}
           {!f.activiteRS && f.avantJusqua && f.avantJusqua >= new Date().toLocaleDateString("sv-SE", { timeZone: "Asia/Jerusalem" }) && <small className="pp-badge-rs" title="Partenaire mis en avant">⭐ {langue === "he" ? "מומלץ" : "À la une"}</small>}
           <br />
           <small>{[(nomMetier(categories.find((c) => c.id === f.categorie), langue) || nomCategorie(categories, f.categorie) || "").replace(f.activiteRS ? /\s*\(prochainement\)/i : /$^/, ""), f.metier].filter(Boolean).map((x, i) => <Fragment key={i}>{i > 0 && " · "}<bdi>{x}</bdi></Fragment>)}</small>
-          <br />
-          {!ouverte && f.description && <small className="fp-resume" dir="auto">{String(f.description).replace(/\s+/g, " ").slice(0, 110)}{String(f.description).length > 110 ? "…" : ""}</small>}
-          {!ouverte && f.description && <br />}
+          <Trad v={tr.metier} />
+          {!tr.metier && <br />}
+          {!ouverte && f.description && <small className="fp-resume" dir="auto">{resume(f.description)}</small>}
+          {!ouverte && tr.description && <Trad v={resume(tr.description)} />}
+          {!ouverte && f.description && !tr.description && <br />}
           <small>📍 <bdi>{lieuFiche(f.villes, f.zone)}</bdi></small>
+          {(tr.villes || tr.zone) && <Trad v={lieuFiche(tr.villes || f.villes, tr.zone || f.zone)} />}
           <br />
           <small className="fp-voir" aria-hidden="true">{ouverte ? "Refermer ⌃" : "Voir la fiche ›"}</small>
         </span>
@@ -161,9 +174,10 @@ function Fiche({ f, categories, ouverte, onOuvrir, apercu, t, langue }) {
             </div>
           )}
           {f.description && <p dir="auto" style={{ whiteSpace: "pre-line" }}>{f.description}</p>}
-          {f.prestations && <div className="fp-prestations"><b>{t.prestations}</b><bdi className="fp-liste">{f.prestations}</bdi></div>}
-          <p><b>{t.tarifs}</b> {f.tarifs === "Sur devis" ? t.surDevis : <bdi>{f.tarifs}</bdi>}</p>
-          {f.horaires && <p>🕒 <bdi>{f.horaires}</bdi></p>}
+          <Trad v={tr.description} bloc />
+          {f.prestations && <div className="fp-prestations"><b>{t.prestations}</b><bdi className="fp-liste">{f.prestations}</bdi>{tr.prestations && <Trad v={tr.prestations} bloc />}</div>}
+          <p><b>{t.tarifs}</b> {f.tarifs === "Sur devis" ? t.surDevis : <bdi>{f.tarifs}</bdi>}{tr.tarifs && <Trad v={tr.tarifs} />}</p>
+          {f.horaires && <p>🕒 <bdi>{f.horaires}</bdi>{tr.horaires && <Trad v={tr.horaires} />}</p>}
           {(f.langues || []).length > 0 && <p>🗣️ {f.langues.map((l) => (t.nomsLangues && t.nomsLangues[l]) || l).join(", ")}</p>}
           {f.siteDigital && <p><a className="lien" href={f.siteDigital} target="_blank" rel="noopener noreferrer">{t.voirPage} ({libelleFormule(f.formule)})</a></p>}
           {(f.instagram || f.facebook || f.siteWeb) && (

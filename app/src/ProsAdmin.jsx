@@ -10,7 +10,8 @@ import {
   FORMULES_PRO, LANGUES, LIBELLES_ETAT_JUSTIF, STATUTS_PRO, TYPES_JUSTIF, ajouterJournal, alertesJustificatifs, changerStatut, dossierVide, raisonHorsAnnuaire, libellesInterets,
   erreursDossier, etatJustif, fichePublique, importerCandidature, formuleAvecPage, justificatifsDemandes, libelleFormule, libelleStatutPro, manquePourBadge,
   nomCategorie, normaliserDossier, nouvelIdPro, statutsPossibles, annuairePublic, etatAbonnement, lireAbonnement, livraisonsDuPro, encaisseDe,
-  tableauReseau, nouveauCodeInvitation, lienEspacePro, messageInvitationPro, formuleAvecAgenda, activitesRSManquantes } from "./pricing/pros.js";
+  tableauReseau, nouveauCodeInvitation, lienEspacePro, messageInvitationPro, formuleAvecAgenda, activitesRSManquantes,
+  champsEnHebreu, traductionsManquantes, TRADUCTIONS_INITIALES } from "./pricing/pros.js";
 import { statsRdv } from "./pricing/prosAgenda.js";
 import { bilanEcheances } from "./pricing/digital.js";
 import { reduirePhoto } from "./photoReduite.js";
@@ -27,6 +28,28 @@ import ProsAnnuaire from "./components/ProsAnnuaire.jsx";
 import RecuperationDossier from "./components/RecuperationDossier.jsx";
 import { usePagesAdmin } from "./pagesProBase.js";
 import ProInscription from "./components/ProInscription.jsx";
+
+// 4 déc. 2026 (Rebecca, 10 h 07) : fiche remplie en hébreu → on garde l'hébreu et on ajoute la traduction française,
+// affichée en dessous dans l'annuaire. Un champ par texte écrit en hébreu ; vide = pas de traduction sous ce champ.
+function TraductionFr({ d, setD }) {
+  const champs = champsEnHebreu(d);
+  if (!champs.length) return null;
+  const tr = { ...(TRADUCTIONS_INITIALES[d.id] || {}), ...(d.traductionFr || {}) };
+  const manque = traductionsManquantes({ ...d, traductionFr: tr });
+  const maj = (k, v) => setD({ ...d, traductionFr: { ...tr, [k]: v } });
+  return (
+    <fieldset className="champ" lang="fr">
+      <legend>🇫🇷 Traduction française (fiche écrite en hébreu)</legend>
+      <span className="aide">L'hébreu reste affiché ; ta traduction apparaît juste en dessous sur l'annuaire.{manque.length ? ` À traduire : ${manque.map((c) => c.l).join(", ")}.` : " ✓ Tout est traduit."} N'oublie pas « Enregistrer ».</span>
+      {champs.map((c) => (
+        <label key={c.v} className="champ">
+          <span>{c.l} — <bdi dir="rtl" style={{ opacity: 0.7 }}>{String(d[c.v]).slice(0, 60)}{String(d[c.v]).length > 60 ? "…" : ""}</bdi></span>
+          {c.multi ? <textarea rows={3} value={tr[c.v] || ""} onChange={(e) => maj(c.v, e.target.value)} /> : <input value={tr[c.v] || ""} onChange={(e) => maj(c.v, e.target.value)} />}
+        </label>
+      ))}
+    </fieldset>
+  );
+}
 
 // ESPACE DE REBECCA : PROFESSIONNELS PARTENAIRES (25 nov. 2026)
 // Dossiers privés, statuts (brouillon -> soumis -> en examen -> accepté / refusé / suspendu), journal des décisions,
@@ -349,6 +372,7 @@ function FicheDossier({ initial, categories, dossiers, stats, onFermer, donnees 
         {LANGUES.map((l) => <label key={l} className="case"><input type="checkbox" checked={d.langues.includes(l)} onChange={() => set("langues", d.langues.includes(l) ? d.langues.filter((x) => x !== l) : [...d.langues, l])} /><span>{l}</span></label>)}
       </fieldset>
       {champ("Horaires", "horaires")}
+      <TraductionFr d={d} setD={setD} />
       {champ("Téléphone", "telephone", { type: "tel" })}
       {champ("WhatsApp", "whatsapp", { type: "tel" })}
       {err.whatsapp && <span className="erreur" role="alert">{err.whatsapp}</span>}
@@ -695,7 +719,7 @@ export default function ProsAdmin() {
                 <button key={d.id} type="button" className="bouton-secondaire" style={{ display: "block", width: "100%", textAlign: "left", margin: "6px 0" }} onClick={() => setOuvert(d)}>
                   <b>{d.nomCommercial}</b>{d.demo ? " 🧪 démo" : ""}{pub && pub.verifie ? " ✅" : ""}
                   <br />
-                  <small>{nomCategorie(categories, d.categorie)} · {d.villes} · {libelleStatutPro(d.statut)} · {libelleFormule(d.formule)}{pub ? " · 🌐 dans l'annuaire" : ` · ⛔ pas dans l'annuaire (${pourquoi})`}{libellesInterets(d.interets).length ? ` · 💡 ${libellesInterets(d.interets).join(", ")}` : ""}{st.visites ? ` · 👁 ${st.visites}` : ""}{st.whatsapp ? ` · 💬 ${st.whatsapp}` : ""}{st.rdv ? ` · 📅 ${st.rdv}` : ""}{st.partages ? ` · 🔗 ${st.partages}` : ""}</small>
+                  <small>{nomCategorie(categories, d.categorie)} · {d.villes} · {libelleStatutPro(d.statut)} · {libelleFormule(d.formule)}{pub ? " · 🌐 dans l'annuaire" : ` · ⛔ pas dans l'annuaire (${pourquoi})`}{libellesInterets(d.interets).length ? ` · 💡 ${libellesInterets(d.interets).join(", ")}` : ""}{champsEnHebreu(d).length ? (traductionsManquantes({ ...d, traductionFr: { ...(TRADUCTIONS_INITIALES[d.id] || {}), ...d.traductionFr } }).length ? " · 🇮🇱 traduction française à faire" : " · 🇫🇷 traduit") : ""}{st.visites ? ` · 👁 ${st.visites}` : ""}{st.whatsapp ? ` · 💬 ${st.whatsapp}` : ""}{st.rdv ? ` · 📅 ${st.rdv}` : ""}{st.partages ? ` · 🔗 ${st.partages}` : ""}</small>
                 </button>
               );
             })}

@@ -7,10 +7,13 @@ Légende : ✅ déployé et vérifié · 🔨 en développement · ⬜ à dével
 **Fait et en ligne** : points 1 à 15 (PR #285 à #307). Détail : `docs/cahier-des-charges.md` § 12 quater à 12 quattuordecies.
 
 ### A. Ce que Claude fait seul (dans l'ordre proposé)
-1. ⬜ **Traduction française sous les fiches remplies en hébreu** (demande de Rebecca du 4 déc. 10 h 07, validée) : le texte hébreu reste, la traduction française s'affiche en dessous dans l'annuaire et sur la fiche ; champ « Traduction française » dans le dossier du pro ; première traduction : « לוי הטכנאי ».
-2. ⬜ **Alléger les titres et boutons** des rubriques admin pas encore reprises (Demandes, Finances, Calendrier, Réglages…), sur iPhone.
+1. ✅ (4 déc., § 12 sexdecies) **Traduction française sous les fiches remplies en hébreu** (demande de Rebecca du 4 déc. 10 h 07, validée) : le texte hébreu reste, la traduction française s'affiche en dessous dans l'annuaire et sur la fiche ; champ « Traduction française » dans le dossier du pro ; première traduction : « לוי הטכנאי ».
+2. ✅ (4 déc., § 12 sexdecies) **Alléger les titres et boutons** des rubriques admin pas encore reprises (Demandes, Finances, Calendrier, Réglages…), sur iPhone.
 3. ⬜ **Contrôles complets restants** (essais sur émulateur, corrections si besoin) : transport (aller simple, aller-retour, aéroport avec et sans vol, scolaire, urgent, programmé, acomptes, annulations, plafond Netanya, suppléments) ; vitrines Vitrine / Business / Pack Pro (galeries, quotas, rubriques vides, agendas) ; restaurants (7 modèles, commandes, formules A et B) ; annuaire (filtres ville / métier / spécialité, compteurs).
 4. ⬜ **16. Version hébraïque complète** (en dernier) : interface client, annuaire, formulaires, assistance, messages ; relecture par une personne qui lit l'hébreu recommandée.
+
+1 bis. ✅ (4 déc., demande de 10 h 29) **Prospection › « 📨 Nouveau contact »** : message ou documents à un nouveau contact par WhatsApp, Instagram ou Facebook, noté dans le suivi.
+5. ⬜ **Suggestions validées le 4 déc.** : copie de sauvegarde hors Firebase · lien de paiement de l'acompte · suivi de colis par lien · bilan mensuel par e-mail · demande d'avis Google · alerte acompte 24 h. (Traduction automatique : en attente du choix de Rebecca.)
 
 ### B. Ce qui dépend de Rebecca
 - ✅ Règles **v45** publiées par Rebecca le 4 déc. (contrôle public en ligne : lectures publiques 200, privées 403, création anonyme 403). La récupération sera confirmée à la première utilisation.
@@ -19,7 +22,7 @@ Légende : ✅ déployé et vérifié · 🔨 en développement · ⬜ à dével
 - 🟡 Commandes Epoxy déjà remises : « 📦 Livrée ».
 - 🟡 Ménage des données de test restantes (demandes, clientes d'essai, pages « démo »).
 - 🟡 Essais réels : agenda iPhone (⏸ exemples si anomalie), un vrai Android et une tablette.
-- ⏸ Plafond de l'osek patur et mode de calcul : à confirmer avec le comptable (aujourd'hui « provisoire » dans Réglages).
+- 🟡 Plafond de l'osek patur : **confirmé par le comptable (4 déc.)** ; Rebecca donne la valeur pour remplacer « provisoire » dans Réglages (aujourd'hui « provisoire » dans Réglages).
 
 ### C. Suggestions proposées le 4 déc. (à valider par Rebecca avant d'entrer dans la liste)
 Voir `docs/cahier-des-charges.md` § 12 quindecies.

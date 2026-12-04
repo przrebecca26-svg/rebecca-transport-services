@@ -444,3 +444,15 @@ Décisions de Rebecca (texte du 3 déc., 17 h 48), mises en œuvre sans toucher 
 - **Point 8, prospection — parcours complet** : sur chaque fiche prospect, les étapes jusqu'à la mise en ligne (pro : premier contact, proposition, rendez-vous facultatif, accord signé, dossier partenaire, fiche en ligne ; restaurant : premier contact, formules A/B, rendez-vous facultatif, contrat signé en ligne, contrat validé et espace créé), la **prochaine action**, le **contrat restaurant reconnu** automatiquement (même téléphone ou même nom) avec « Passer à Signé », et un bouton **📄 Contrat** (WhatsApp : contrat restaurant à signer en ligne, ou formules et conditions des pros). Jérémy voit le parcours et le bouton Contrat ; la conversion reste à Rebecca ; il ne lit pas les contrats.
 - **Tests** : 1 645 / 1 645 ; émulateur : parcours de Rebecca (restaurant avec contrat, pro) et de Jérémy en 390 px, aucune erreur, aucun débordement.
 - **Mise en ligne** : PR #291 (454cfb1) et #292 (c7aa758) fusionnées ; une seule publication Netlify (6b11f7ca9bd20a824b4c2cde, prête) ; code publié vérifié (fiche prospect, vitrine Pack Pro, PDF coursiers de la bonne taille).
+
+### 12 octies. 4 déc. 2026, matin — point 9 bis : notifications et compteurs (PR #294)
+
+- **Audit** des compteurs du menu et des notifications du robot : tout ce qui existait fonctionne (le robot lit toute la base grâce à la règle générale v26 ; la ligne « prospection » de la notification de 7 h est donc bien alimentée).
+- **Ajouts** :
+  - compteur **Prospection commerciale** : relances dues (du jour ou en retard) + rendez-vous du jour ; Rebecca voit tout, un coéquipier (Jérémy) seulement ses propres prospects ;
+  - compteur **Partenaires** : + incidents coursiers ouverts ou en vérification ;
+  - compteur **Annuaire des professionnels** : + récompenses du Club prêtes à valider ;
+  - notification **« ✏️ Vitrine modifiée par un professionnel »** quand un pro Business ou Pack Pro publie lui-même des changements.
+- Pas de nouvelles règles Firebase (v44 reste en vigueur).
+- **Tests** : 1 648 / 1 648 ; émulateur : compteurs exacts pour Rebecca (Prospection 3, Partenaires 1 incident + 1 contrat) et Jérémy (Prospection 1, ses prospects), aucune erreur.
+- **Mise en ligne** : PR #294 (d6c3703), déploiement 6b124b162cb291e4d5395e7d prêt, code publié vérifié.

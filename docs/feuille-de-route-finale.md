@@ -257,3 +257,10 @@ Déployé et vérifié (PR #333 code couleur, #334 corrections, #335 contrat cla
 - Bouton rose sans texte (rose sur rose) corrigé dans tout l'admin.
 - Tests 1750/1750.
 À décider : vidéos dans la galerie (stockage de fichiers non activé — voir options données à Rebecca).
+
+### 4 déc. 2026, 15 h 20 — Devis en attente et en plusieurs étapes (PR #337, déployé et vérifié 6b12bd75)
+- Demande de Rebecca (cliente aéroport : Netanya → Ra'anana → Tel-Aviv → aéroport, prix annoncé 380 ₪ = 275 + 105, décision de Rebecca).
+- Ajout à la main › État « Devis en attente de réponse » : la demande va dans « Demandes » en attente (n'occupe pas l'agenda), acceptée ensuite quand le client confirme.
+- « 🧮 Composer un devis en plusieurs étapes » : étapes et horaires, lignes de la grille (Netanya → ville, arrêt sur la route…) ou lignes libres, montants modifiables, total repris dans le prix ; message du devis prêt à envoyer sur WhatsApp.
+- **Règles v49 à publier par Rebecca** (devis manuel « en attente ») — testées à l'émulateur 4/4.
+- À valider par Rebecca : règle automatique pour le Devis rapide (prise en charge hors de Netanya = trajet à vide compté ; arrêts en route) — deux options proposées.

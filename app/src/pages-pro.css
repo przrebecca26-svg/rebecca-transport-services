@@ -230,3 +230,16 @@
 .pv-affiche img { width: 100%; height: auto; display: block; object-fit: contain; }
 .pv-affiche figcaption { font-size: 13px; padding: 6px 2px 0; opacity: 0.85; }
 .pv-g-groupe-avantapres figcaption { font-size: 13px; text-align: center; padding-top: 4px; }
+
+/* 4 déc. 2026, 16 h 23 (Rebecca : « le nom reste blanc, la police du titre n'est pas respectée ») :
+   les styles de l'admin sombre et du site (.theme-sombre h1, .theme-site h1…) passaient devant ceux de la vitrine.
+   Ici, la vitrine garde TOUJOURS sa police et ses couleurs, et chaque couleur peut être choisie à part. */
+.pv .pv-h1, .pv .pv-h2, .pv h3, .pv h4 { font-family: var(--pv-titre); font-weight: 600; letter-spacing: normal; }
+.pv .pv-h1 { color: var(--pv-nom, var(--pv-texte)); }
+.pv .pv-h2 { color: var(--pv-titres, var(--pv-texte)); }
+.pv.pv-titres-majuscules .pv-h2 { font-family: var(--pv-police); color: var(--pv-titres, var(--pv-doux)); }
+.pv .pv-produit h3, .pv .pv-produit-ligne h3 { color: var(--pv-prestations, var(--pv-texte)); }
+.pv .pv-menu-nom { color: var(--pv-nom, inherit); }
+.pv .pv-bouton { color: var(--pv-bouton-texte, var(--pv-fond)) !important; }
+.pv-entete-plein .pv-entete:has(.pv-couverture) .pv-h1 { color: var(--pv-nom, #fff); }
+.pv.pv-entete-bandeau .pv-h1 { color: var(--pv-nom, var(--pv-sur-accent, var(--pv-fond))); }

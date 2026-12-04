@@ -109,7 +109,10 @@ export default function PageProVue({ page, largeur = 0, apercu = false, compter 
     // titre dans le bandeau de couleur (modèle « bandeau ») et liens lisibles sur le fond
     "--pv-sur-accent": lisible(c.fond, c.accent, [c.texte]), "--pv-lien": lisible(c.accent, c.fond, [c.accent2, c.texte]),
     "--pv-titre": titre.famille, "--pv-police": texte.famille,
-  }), [c.fond, c.surface, c.texte, c.doux, c.accent, c.accent2, titre.famille, texte.famille]);
+    // 4 déc. 2026 : couleurs choisies une par une (sinon : automatique)
+    ...(c.nom ? { "--pv-nom": c.nom } : {}), ...(c.titres ? { "--pv-titres": c.titres } : {}),
+    ...(c.prestations ? { "--pv-prestations": c.prestations } : {}), ...(c.boutonTexte ? { "--pv-bouton-texte": c.boutonTexte } : {}),
+  }), [c.fond, c.surface, c.texte, c.doux, c.accent, c.accent2, c.nom, c.titres, c.prestations, c.boutonTexte, titre.famille, texte.famille]);
   const [ecran, setEcran] = useState(() => (typeof window !== "undefined" ? window.innerWidth : 1000));
   useEffect(() => {
     const t = () => setEcran(window.innerWidth);

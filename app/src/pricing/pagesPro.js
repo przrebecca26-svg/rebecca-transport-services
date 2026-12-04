@@ -147,6 +147,8 @@ export const MODELES_RESTOS = [
 ];
 export const modelesPour = (univers) => (univers === "restos" ? [...MODELES_RESTOS, MODELES[5]] : MODELES);
 export const modele = (id) => MODELES.find((m) => m.id === id) || MODELES_RESTOS.find((m) => m.id === id) || MODELES[7];
+// 4 déc. 2026, 16 h 23 (Rebecca) : couleurs réglables une par une ; vide = automatique (suit les couleurs de base)
+export const COULEURS_PERSO = { nom: "Nom commercial", titres: "Titres des sections", prestations: "Titres des prestations", boutonTexte: "Texte des boutons" };
 export const LIBELLES_COULEURS = { fond: "Fond de la page", surface: "Fond des blocs", texte: "Texte", doux: "Texte secondaire", accent: "Couleur principale (boutons)", accent2: "Couleur d'accompagnement" };
 
 /* ---------- Sections et forfaits ---------- */
@@ -458,7 +460,10 @@ export function normaliserPage(p) {
     demo: v.demo === true,
     adresse: ADRESSE_OK.test(v.adresse || "") ? v.adresse : adresseDepuisNom(v.nom) || "",
     modele: m.id,
-    couleurs: Object.fromEntries(Object.entries(m.couleurs).map(([k, d]) => [k, couleur((v.couleurs || {})[k], d)])),
+    couleurs: {
+      ...Object.fromEntries(Object.entries(m.couleurs).map(([k, d]) => [k, couleur((v.couleurs || {})[k], d)])),
+      ...Object.fromEntries(Object.keys(COULEURS_PERSO).map((k) => [k, couleur((v.couleurs || {})[k], "")])),
+    },
     policeTitre: POLICES.some((x) => x.id === v.policeTitre) ? v.policeTitre : m.titre,
     policeTexte: POLICES.some((x) => x.id === v.policeTexte) ? v.policeTexte : m.texte,
     disposition: Object.fromEntries(CLES_DISPOSITION.map((k) => [k, dispositionOk(k, disp[k]) ? disp[k] : m.disposition[k]])),
@@ -520,7 +525,8 @@ export function ajouterJournalPage(page, texte, quandMs = Date.now()) {
 // Changer de modele : seul le style change (couleurs, polices, disposition) ; textes et photos restent
 export function changerModele(page, modeleId) {
   const m = modele(modeleId);
-  return { ...page, modele: m.id, couleurs: { ...m.couleurs }, policeTitre: m.titre, policeTexte: m.texte, disposition: { ...m.disposition } };
+  const perso = Object.fromEntries(Object.keys(COULEURS_PERSO).map((k) => [k, (page.couleurs || {})[k] || ""]));
+  return { ...page, modele: m.id, couleurs: { ...m.couleurs, ...perso }, policeTitre: m.titre, policeTexte: m.texte, disposition: { ...m.disposition } };
 }
 // Dupliquer : meme style et memes textes ; nouvelle adresse, en creation, sans photos, sans tarif, sans historique
 export function dupliquerPage(page, prises = []) {

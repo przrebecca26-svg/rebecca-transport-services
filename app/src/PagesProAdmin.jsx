@@ -4,7 +4,7 @@ import QRCode from "qrcode";
 import "./pages-pro-admin.css";
 import PageProVue from "./components/PageProVue.jsx";
 import {
-  DISPOSITIONS, LIBELLES_COULEURS, MAX_GALERIE, TYPES_PHOTO, MAX_PRODUITS, MODELES, POLICES, SECTIONS, STATUTS_PAGE, STATUTS_PREPARATION,
+  DISPOSITIONS, LIBELLES_COULEURS, COULEURS_PERSO, MAX_GALERIE, TYPES_PHOTO, MAX_PRODUITS, MODELES, POLICES, SECTIONS, STATUTS_PAGE, STATUTS_PREPARATION,
   abonnementDepuisContrat, adresseDepuisNom, adresseUnique, ajouterJournalPage, calculTarif, EXTRAS_DEFAUT, changerModele, compteurEspace, contratDepuisTarif,
   contratEnVigueur, dupliquerPage, enLigne, enMo, erreursPage, libelleStatutPage, lienApercu, lienPage, lienWhatsAppPage, modele, modifsNonPubliees,
   nombrePhotos, normaliserPage, pagePublique, pageVide, poidsPhotos, restaurerVersion, sectionsDePage, sectionsPermises,
@@ -543,6 +543,23 @@ function Editeur({ pageInitiale, pages, dossiers, categories, grille, onRetour, 
                 </span>
               </div>
             ))}
+          </div>
+          {/* 4 déc. 2026 : couleurs réglables une par une (vide = automatique, d'après les couleurs ci-dessus) */}
+          <h4>Couleurs détaillées</h4>
+          <p className="tb-note">Laisse « auto » pour suivre les couleurs ci-dessus, ou choisis une couleur précise. L'aperçu change tout de suite.</p>
+          <div className="pg-couleurs">
+            {Object.keys(COULEURS_PERSO).map((k) => {
+              const auto = { nom: page.couleurs.texte, titres: page.couleurs.texte, prestations: page.couleurs.texte, boutonTexte: page.couleurs.fond }[k];
+              return (
+                <div key={k} className="pg-couleur">
+                  <input type="color" value={page.couleurs[k] || auto} aria-label={COULEURS_PERSO[k]} onChange={(e) => setPage((p) => ({ ...p, couleurs: { ...p.couleurs, [k]: e.target.value } }))} />
+                  <span>{COULEURS_PERSO[k]}{page.couleurs[k] ? "" : " (auto)"}
+                    <CodeCouleur valeur={page.couleurs[k] || ""} onChange={(v) => setPage((p) => ({ ...p, couleurs: { ...p.couleurs, [k]: v } }))} />
+                    {page.couleurs[k] && <button type="button" className="bouton-secondaire" style={{ padding: "2px 8px", fontSize: 13 }} onClick={() => setPage((p) => ({ ...p, couleurs: { ...p.couleurs, [k]: "" } }))}>↺ auto</button>}
+                  </span>
+                </div>
+              );
+            })}
           </div>
           <h4>Polices</h4>
           <Champ label="Titres"><select value={page.policeTitre} onChange={(e) => maj("policeTitre")(e.target.value)}>{POLICES.map((x) => <option key={x.id} value={x.id}>{x.nom}</option>)}</select></Champ>

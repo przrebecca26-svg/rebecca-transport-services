@@ -1,5 +1,7 @@
 # Rebecca Services — Feuille de route jusqu'à la finalisation
 
+> **Mise à jour du 4 déc., 8 h 40 (PR #298)** — **point 11 terminé** : 17 sujets relus (virement ajouté), parcours client complet testé (compte → demande → historique → acceptation → assistance → réponse). **Question** : tuile ramassage « dès 35 ₪ » ou « dès 25 ₪ » ? **Suite** : 12. Beauté, Epoxy, Digital · 13 · 14 · 15 · 16 (hébreu en dernier).
+
 > **Mise à jour du 4 déc. (PR #296, en ligne)** — **point 10 terminé** : pages publiques et 26 rubriques admin contrôlées sur ordinateur, tablette et Android ; 4 corrections. **Suite** : 11. Parcours client et 17 sujets d'assistance · 12 · 13 · 14 · 15 · 16 (hébreu en dernier).
 
 > **Mise à jour du 4 déc., matin (PR #294, en ligne)** — **point 9 bis terminé** : compteurs Prospection, incidents coursiers, Club ; notification « vitrine modifiée ». **Suite** : 10. Ordinateur, tablette, Android · 11 · 12 · 13 · 14 · 15 · 16 (hébreu en dernier).
@@ -126,7 +128,7 @@ Les décisions déjà validées ne sont pas reprises : elles sont dans `claude/r
 - ⬜ Agenda iPhone ⏸ (attend tes exemples), doubles réservations, Chabbat et fêtes.
 - ⬜ Droits de Jérémy et des opérateurs, séparation des finances.
 - ⬜ Finances : chiffre d'affaires, bénéfice, Wolt, coûts kilométriques, exports.
-- ⬜ Parcours client complet, 17 sujets d'assistance.
+- ✅ Parcours client complet testé, 17 sujets d'assistance relus (PR #298).
 - ⬜ Audit des règles publiées (v43), sauvegardes et restauration, nettoyage des données de démonstration.
 
 ### 21 à 25. Fin du projet

@@ -797,7 +797,9 @@ export function calculer(demande, t = TARIFS) {
 
   delete d._surLaRoute;
   delete d._insertion;
-  const ferme = verifierFermetures(d, t);
+  // 4 déc. 2026, 15 h 28 (Rebecca) : dans SON Devis rapide, elle peut faire une exception (ex. juste après Chabbat,
+  // avant sa marge d'1 h). Jamais côté site : le formulaire public ne pose jamais ce champ.
+  const ferme = d.exceptionHoraire === true ? null : verifierFermetures(d, t);
   if (ferme) return ferme;
   const surLaRoute = d._surLaRoute;
   const insere = d._insertion === true && !surLaRoute;

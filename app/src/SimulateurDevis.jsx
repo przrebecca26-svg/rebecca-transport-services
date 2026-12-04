@@ -47,6 +47,7 @@ function Formulaire({ service, retour, aller, course = null, onEnregistrer = nul
   const [msgModif, setMsgModif] = useState("");
   // 2 déc. 2026 : prix choisi par Rebecca dans l'étude de prix (remplace « sur devis » dans le message) et distance saisie à la main
   const [prixManuel, setPrixManuel] = useState("");
+  const [horsHoraires, setHorsHoraires] = useState(false); // 4 déc. 2026 : exception à Chabbat / fermeture, décidée par Rebecca
   const [kmManuel, setKmManuel] = useState({ km: "", minutes: "" });
   const [ajout, setAjout] = useState(false);
   const [demandes, setDemandes] = useState([]);
@@ -97,9 +98,10 @@ function Formulaire({ service, retour, aller, course = null, onEnregistrer = nul
     if (!pret) return null;
     if (besoinDistance(service, v) && service !== "hatan_kala" && service !== "demenagement" && !distanceOk) return null;
     const dem = versDemande(service, v, distanceOk ? { km: trajet.km, minutes: trajet.minutes } : null);
+    if (horsHoraires) dem.exceptionHoraire = true;
     return { dem, r: calculer(dem) };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [service, v, trajet, pret, distanceOk, reglages]);
+  }, [service, v, trajet, pret, distanceOk, reglages, horsHoraires]);
   const dossierPro = proId ? (dossiersPros || []).find((x) => x.id === proId) || null : null;
   const part = useMemo(() => {
     if (!brut) return { resultat: null, info: null };
@@ -168,6 +170,13 @@ function Formulaire({ service, retour, aller, course = null, onEnregistrer = nul
             <Champ key={c.name} champ={c} valeurs={v} onChange={changer} />
           ))}
         </div>
+        {brut && brut.r && brut.r.bloque && !horsHoraires && (
+          <div className="tdb-bloc">
+            <p className="tdb-note">Fermé à ce moment-là (Chabbat, fête ou ta marge après la sortie). Si c'est toi qui décides de faire cette course quand même :</p>
+            <button type="button" className="tb-bouton" onClick={() => setHorsHoraires(true)}>Je fais cette course quand même (exception)</button>
+          </div>
+        )}
+        {horsHoraires && <p className="tdb-note">⚠️ Exception à tes horaires activée pour ce devis. <button type="button" className="tb-bouton tb-clair" onClick={() => setHorsHoraires(false)}>Annuler l'exception</button></p>}
         <Devis resultat={resultat} trajet={trajet} pretPourCalcul={pret} manque={manque} quand={{ date: v.date, heure: v.heure }} />
       </div>
 

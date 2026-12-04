@@ -121,3 +121,19 @@ test("lignes de la grille et total : 275 + 105 = 380", () => {
   egal(totalLignesDevis(lignes), 380);
   vrai(texteDevis({ lignes, etapes: "17 h 40 : Ra'anana", date: "2026-12-05", heure: "17:40" }).includes("Total : 380 ₪"));
 });
+section("Aéroport : vol intérieur, numéro de vol facultatif, exception aux horaires (4 déc. 15 h 28)");
+import { planVol, volInterieur } from "../src/pricing/planVol.js";
+import { calculer as calculerPrix } from "../src/pricing/engine.js";
+import { versDemande, valeursInitiales } from "../src/services.js";
+test("Eilat : 1 h d'avance suffit, pas d'alerte « juste » à 1 h 12 du vol", () => {
+  vrai(volInterieur({ villeVol: "Eilat" })); vrai(!volInterieur({ villeVol: "Paris" }));
+  const p = planVol({ heure: "17:40", heureVol: "20:00", villeVol: "Eilat", date: "2026-12-05", direction: "vers" }, 60, GRILLE_26NOV);
+  egal(p.alerte, "");
+});
+test("samedi 17 h 40 : fermé normalement, possible en exception décidée par Rebecca", () => {
+  const v = { ...valeursInitiales("aeroport"), direction: "vers", adresse: { label: "9 Frishman, Tel-Aviv", lat: 32.08, lon: 34.77 }, date: "2026-12-05", heure: "17:40", heureVol: "20:00" };
+  const d = versDemande("aeroport", v, { km: 20, minutes: 30 });
+  vrai(calculerPrix({ ...d }, GRILLE_26NOV).bloque === true);
+  const r = calculerPrix({ ...d, exceptionHoraire: true }, GRILLE_26NOV);
+  vrai(r.ok && !r.bloque && r.total > 0, JSON.stringify(r).slice(0, 200));
+});

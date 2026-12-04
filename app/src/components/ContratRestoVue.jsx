@@ -37,6 +37,7 @@ export default function ContratRestoVue({ id, onAccueil }) {
         <img src="/brand/logo-medaillon%20.png" alt="Rebecca Services" className="pp-logo" />
         <div>
           <h1>Contrat de partenariat livraison</h1>
+          <p className="seulement-he tb-note">Le texte qui fait foi est la version française ; la traduction en hébreu viendra après relecture juridique.</p>
           <p>{c.nom} · n° {numero}</p>
         </div>
       </header>

@@ -589,3 +589,11 @@ Construit sur l'existant (audit du 3 déc. ; formules longue distance côté cli
   - **Activation** : Admin › Pages du site › « Site en hébreu : proposer le bouton « עברית » » (reglages/langues.hebreuSite). **Aperçu avant activation** : bouton « 👁️ Essayer le site en hébreu » (lien `/?he=apercu`, sur son téléphone seulement ; `/?he=non` pour l'enlever). Le bouton « עברית / FR » se trouve dans l'en-tête de l'accueil.
   - **Pas encore traduits (restent en français)** : textes juridiques (Confidentialité et conditions, contrats et règlements), espace restaurant et espace pro, vitrines des pros, noms ajoutés plus tard au catalogue. **Relecture par une personne qui lit l'hébreu obligatoire avant activation** (première traduction par Claude).
   - Tests : `tests/hebreu.test.mjs` ; contrôle sur émulateur (accueil, formulaire de courses, compte) : aucune erreur, sens droite à gauche correct.
+
+### 12 vicies. 4 déc. 2026, midi — hébreu, 2e partie (PR #317)
+
+- Ajoutés au dictionnaire (environ 300 textes de plus, **≈ 1 770 au total**) : espace restaurant (commandes, tarifs, relevé, menu en ligne, changement de formule signé), inscription restaurant et contrat (étapes, signature), inscription et suivi des coursiers, suivi des projets Digital (devis, paiements, dossier de lancement), pourboire.
+- **Espace des professionnels** (agenda, Club Partenaires, visuels, demande de livraison) : traduit aussi quand le pro choisit l'hébreu (bouton « עברית » dans son en-tête) ; le reste de l'administration (Rebecca, Jérémy) reste toujours en français, vérifié sur émulateur.
+- **Textes juridiques** (Confidentialité et conditions, contrat restaurant) : non traduits volontairement ; en hébreu, une phrase précise que le texte qui fait foi est la version française, en attendant une traduction relue par un juriste.
+- Vitrines des pros (/p/…) : contenu écrit par chaque pro, non traduit.
+- Toujours caché aux clientes jusqu'à la relecture et l'activation par Rebecca. Tests 1713/1713.

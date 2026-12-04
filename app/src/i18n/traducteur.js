@@ -7,9 +7,11 @@
 
 export const normaliser = (s) => String(s || "").replace(/\s+/g, " ").trim();
 const ATTRIBUTS = ["placeholder", "aria-label", "title", "alt"];
-const EXCLUS = "script,style,textarea,code,pre,[data-notrad],.theme-sombre";
+const EXCLUS = "script,style,textarea,code,pre,[data-notrad]";
 // pour les attributs (placeholder, aria-label…), les champs de saisie sont traduits aussi
-const EXCLUS_ATTR = "[data-notrad],.theme-sombre";
+const EXCLUS_ATTR = "[data-notrad]";
+// l'administration (.theme-sombre) n'est jamais traduite, sauf l'espace des pros, marqué [data-trad]
+const horsAdmin = (el) => !(el && el.closest && el.closest(".theme-sombre") && !el.closest("[data-trad]"));
 
 // Cherche la traduction d'un texte : exact, puis motifs (nombres, prix, prénoms…)
 export function traduireTexte(texte, dict, motifs = []) {
@@ -37,7 +39,7 @@ export function creerTraducteur(dict, motifs = []) {
   let actif = false;
   let observateur = null;
   let enAttente = false;
-  const exclu = (el) => !!(el && el.closest && el.closest(EXCLUS));
+  const exclu = (el) => !!(el && el.closest && el.closest(EXCLUS)) || !horsAdmin(el);
   const traduireNoeud = (t) => {
     if (exclu(t.parentElement)) return;
     const courant = t.nodeValue;
@@ -50,7 +52,7 @@ export function creerTraducteur(dict, motifs = []) {
     if (t.nodeValue !== nouveau) t.nodeValue = nouveau;
   };
   const traduireAttributs = (el) => {
-    if (el.closest && el.closest(EXCLUS_ATTR)) return;
+    if ((el.closest && el.closest(EXCLUS_ATTR)) || !horsAdmin(el)) return;
     for (const a of ATTRIBUTS) {
       if (!el.hasAttribute(a)) continue;
       const v = el.getAttribute(a);

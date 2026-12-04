@@ -201,3 +201,7 @@ footer { text-align: center; color: var(--gris); padding-top: 8px; }
   background: rgba(12, 10, 12, 0.88); border: 1px solid rgba(185, 120, 112, 0.45);
   backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
 }
+
+/* 4 déc. 2026 : texte affiché seulement quand le site est en hébreu */
+.seulement-he { display: none; }
+.site-he .seulement-he { display: block; }

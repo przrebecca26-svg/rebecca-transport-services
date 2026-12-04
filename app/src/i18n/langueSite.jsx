@@ -34,7 +34,7 @@ export function appliquerLangue(l) {
   ecouteurs.forEach((f) => f(langueCourante));
 }
 // L'administration reste en français, de gauche à droite
-const enAdmin = () => /^#\/admin/.test(window.location.hash) || window.location.pathname.startsWith("/admin");
+const enAdmin = () => (/^#\/admin/.test(window.location.hash) || window.location.pathname.startsWith("/admin")) && !document.querySelector("[data-trad]");
 
 export function useHebreuSite() {
   const [actif, setActif] = useState(false);
@@ -68,6 +68,16 @@ export function GardienLangue() {
     regler();
     window.addEventListener("hashchange", regler);
     return () => window.removeEventListener("hashchange", regler);
+  }, [ouvert]);
+  return null;
+}
+
+// 4 déc. 2026 : espace des professionnels (dans l'admin) : la langue choisie s'applique pendant qu'il est affiché
+export function GardienLangueLocal() {
+  const ouvert = useHebreuSite();
+  useEffect(() => {
+    if (ouvert || lireApercu()) appliquerLangue(langueDepart());
+    return () => appliquerLangue("fr");
   }, [ouvert]);
   return null;
 }

@@ -1,3 +1,4 @@
+import { BoutonLangue, GardienLangueLocal } from "./i18n/langueSite.jsx";
 import { lazy, Suspense, useState } from "react";
 const ProVisuels = lazy(() => import("./components/ProVisuels.jsx")); // 26 nov. 2026 : kit marketing
 const VitrinePro = lazy(() => import("./components/VitrinePro.jsx")); // 3 déc. 2026 : le pro Business gère sa vitrine
@@ -268,11 +269,12 @@ export default function EspacePro({ compte, deconnecter }) {
   const rappels = rappelsDeDemain(rdvs, auj);
   const mois = statsRdv(rdvs, `${auj.slice(0, 7)}-01`, `${auj.slice(0, 7)}-31`);
   return (
-    <div className="appli theme-site">
+    <div className="appli theme-site" data-trad>
+      <GardienLangueLocal />
       <main>
         <div className="pp-bloc">
           <h2>✨ {nom}</h2>
-          <p className="tb-note">Espace professionnel · Rebecca Services</p>
+          <p className="tb-note">Espace professionnel · Rebecca Services <BoutonLangue className="bouton-secondaire" /></p>
           <div className="tb-actions">
             {[...(droits.agenda ? [["agenda", `📅 Agenda${aConfirmer.length ? ` (${aConfirmer.length})` : ""}`], ["reglages", "⚙️ Horaires et prestations"]] : []), ...(droits.edition ? [["vitrine", "🖼 Ma vitrine"]] : []), ["livraison", "📦 Livraison"], ["visuels", "🎨 Mes visuels"], ["club", `🤝 Club${nouvellesRecompenses(lireResumePro(compte.club), lireVues()).length ? " 🎉" : ""}`]].map(([v, l]) => (
               <button key={v} type="button" className={vue === v ? "pp-bouton" : "bouton-secondaire"} onClick={() => { setVue(v); setEdition(null); }}>{l}</button>

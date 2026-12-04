@@ -7,7 +7,9 @@
 
 export const normaliser = (s) => String(s || "").replace(/\s+/g, " ").trim();
 const ATTRIBUTS = ["placeholder", "aria-label", "title", "alt"];
-const EXCLUS = "script,style,textarea,input,select option[value=''],code,pre,[data-notrad],.theme-sombre";
+const EXCLUS = "script,style,textarea,code,pre,[data-notrad],.theme-sombre";
+// pour les attributs (placeholder, aria-label…), les champs de saisie sont traduits aussi
+const EXCLUS_ATTR = "[data-notrad],.theme-sombre";
 
 // Cherche la traduction d'un texte : exact, puis motifs (nombres, prix, prénoms…)
 export function traduireTexte(texte, dict, motifs = []) {
@@ -16,7 +18,10 @@ export function traduireTexte(texte, dict, motifs = []) {
   if (Object.prototype.hasOwnProperty.call(dict, n)) return dict[n];
   for (const [re, f] of motifs) {
     const m = re.exec(n);
-    if (m) return typeof f === "function" ? f(...m) : n.replace(re, f);
+    if (!m) continue;
+    // motif sans traduction = libellé suivi de « * » (champ obligatoire) : on traduit le libellé
+    if (f == null) { const t = traduireTexte(m[1], dict, motifs); if (t != null) return `${t} *`; continue; }
+    return typeof f === "function" ? f(...m) : n.replace(re, f);
   }
   return null;
 }
@@ -45,7 +50,7 @@ export function creerTraducteur(dict, motifs = []) {
     if (t.nodeValue !== nouveau) t.nodeValue = nouveau;
   };
   const traduireAttributs = (el) => {
-    if (exclu(el)) return;
+    if (el.closest && el.closest(EXCLUS_ATTR)) return;
     for (const a of ATTRIBUTS) {
       if (!el.hasAttribute(a)) continue;
       const v = el.getAttribute(a);
@@ -61,7 +66,7 @@ export function creerTraducteur(dict, motifs = []) {
   const parcourir = (racine) => {
     if (!racine) return;
     if (racine.nodeType === 3) return traduireNoeud(racine);
-    if (racine.nodeType !== 1 || exclu(racine)) return;
+    if (racine.nodeType !== 1 || (racine.closest && racine.closest(EXCLUS_ATTR))) return;
     traduireAttributs(racine);
     const w = document.createTreeWalker(racine, NodeFilter.SHOW_TEXT | NodeFilter.SHOW_ELEMENT);
     let n = w.nextNode();

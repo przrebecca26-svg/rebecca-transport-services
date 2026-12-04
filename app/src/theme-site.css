@@ -4,6 +4,8 @@
    Tout est limite a la classe .theme-site (racine du site) : l'espace prive garde son propre fichier. */
 
 html, body { background: #080709; }
+/* 4 déc. 2026 (point 10) : fond sombre sur tout l'écran aussi sur tablette (bandes crème de chaque côté entre 721 et 1023 px) */
+body:has(.theme-site) { background: #080709; }
 
 .theme-site {
   --g-fond: #080709;

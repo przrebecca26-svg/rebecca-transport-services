@@ -21,7 +21,7 @@ export function versTerminal(point) {
   if (!point) return point;
   const label = point.label || point.adresse || "";
   const aPoint = typeof point.lat === "number" && typeof point.lon === "number";
-  const nom = /ben.?gou?rion|natbag|נתב"?ג|נמל התעופה|a[ée]roport|airport|\btlv\b/i.test(label) && !/airport city|קריית שדה התעופה/i.test(label);
+  const nom = /ben.?go?u?rion|natbag|נתב"?ג|נמל התעופה|a[ée]roport|airport|\btlv\b/i.test(label) && !/airport city|קריית שדה התעופה/i.test(label);
   const centre = aPoint && Math.abs(point.lat - CENTRE_TLV.lat) < 0.003 && Math.abs(point.lon - CENTRE_TLV.lon) < 0.003;
   const zone = aPoint && Math.abs(point.lat - CENTRE_TLV.lat) < 0.022 && Math.abs(point.lon - CENTRE_TLV.lon) < 0.027;
   if (!centre && !(nom && (!aPoint || zone))) return point;

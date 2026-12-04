@@ -1,6 +1,7 @@
 // TESTS : WAZE VERS LE BON TERMINAL DE BEN GOURION (2 déc. 2026, Rebecca devant le T1, Waze l'envoyait ailleurs)
 import { section, test, egal, vrai } from "./outils.mjs";
 import { lienWazePoint, lienWaze, lienGoogleMaps, terminalDe } from "../src/pricing/navigation.js";
+import * as N from "../src/pricing/navigation.js";
 import { etapesVol } from "../src/pricing/tournee.js";
 
 section("Aéroport : Waze va au terminal, jamais au milieu des pistes");
@@ -106,3 +107,9 @@ const ancienAccueil = JSON.stringify({ categories: [{ id: "beaute", nom: "Beaut�
 test("accueil enregistré plus ancien : Coursiers ajoutée avant Autres", () => egal(lireAccueil(ancienAccueil).categories.map((c) => c.id).join(","), "beaute,coursiers,autres"));
 test("Coursiers affichée même vide, marquée Prochainement", () => { const c = lireAccueil(ancienAccueil).categories.find((x) => x.id === "coursiers"); vrai(c.prochainement && c.masquerSiVide === false && c.icone === "camion"); });
 test("annuaire : Coursiers garantie avant Autres", () => egal(lireCategories(JSON.stringify([{ id: "beaute", nom: "B" }, { id: "autres", nom: "A" }])).map((x) => x.id).join(","), "beaute,mode,coursiers,digital,creations,autres"));
+
+test("orthographe anglaise « Ben Gurion » reconnue (4 déc. 2026) : Terminal 1 et Terminal 3", () => {
+  egal(N.lienWazePoint({ label: "Ben Gurion Terminal 1", adresse: "Ben Gurion Terminal 1" }), "https://waze.com/ul?ll=31.9951%2C34.8958&navigate=yes");
+  egal(N.lienGoogleMaps({ label: "Ben Gurion", adresse: "Ben Gurion" }), "https://www.google.com/maps/dir/?api=1&destination=32.0009%2C34.8711&travelmode=driving");
+  egal(N.lienApplePlans({ label: "Airport City, Lod", adresse: "Airport City, Lod", lat: 31.99, lon: 34.91 }), "https://maps.apple.com/?daddr=31.99%2C34.91&dirflg=d");
+});

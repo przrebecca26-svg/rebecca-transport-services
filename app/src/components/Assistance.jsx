@@ -57,7 +57,7 @@ function Prestation({ d, avecSuivi }) {
   }, [d.id, avecSuivi]);
   const prix = typeof d.prixFinal === "number" ? `${d.prixFinal} ₪ (confirmé)` : typeof d.prixEstime === "number" ? `${d.prixEstime} ₪ (estimation)` : d.surDevis ? "Sur devis" : "";
   return (
-    <div className="carte-service" style={{ marginTop: 8 }}>
+    <div className="carte-service carte-bloc" style={{ marginTop: 8 }}>
       {ligne("Prestation", d.serviceTitre)}
       {ligne("Date et heure", d.date ? `${jourFr(d.date)}${d.heure ? " à " + d.heure : ""}` : "")}
       {ligne("Statut", statutSuivi(d.statut).texte)}
@@ -75,7 +75,7 @@ function Donnees({ sujet, demandes, connecte, choisie, setChoisie }) {
     const jour = new Date().toLocaleDateString("sv-SE", { timeZone: "Asia/Jerusalem" });
     const liste = prochainesFermetures(jour, 3);
     return (
-      <div className="carte-service" style={{ marginTop: 8 }}>
+      <div className="carte-service carte-bloc" style={{ marginTop: 8 }}>
         <b>Prochaines fermetures</b>
         {liste.length ? liste.map((p) => <p key={p.debutUtc} style={{ margin: "4px 0" }}>{p.label} : du {jourFr(p.debut.date)} {p.debut.heure} au {jourFr(p.fin.date)} {p.fin.heure}</p>) : <p>{NON_DISPO}</p>}
       </div>
@@ -129,7 +129,7 @@ function Formulaire({ sujet, client, demandes, choisie, resto, onCree }) {
     setEnCours(false);
   };
   return (
-    <div className="carte-service" style={{ marginTop: 10 }}>
+    <div className="carte-service carte-bloc" style={{ marginTop: 10 }}>
       <h3>Parler directement à Rebecca</h3>
       <div className="champ"><label>Votre nom<input type="text" maxLength={80} value={f.nom} onChange={(e) => maj("nom", e.target.value)} /></label></div>
       <div className="champ"><label>Téléphone<input type="tel" inputMode="tel" maxLength={20} value={f.telephone} onChange={(e) => maj("telephone", e.target.value)} /></label></div>
@@ -165,23 +165,23 @@ function AccueilAssistance({ resto, onAccueil, ouvrir }) {
   return (
     <section style={{ margin: 16 }}>
       <h2>💬 Assistance Rebecca Services</h2>
-      {ferme && <p className="carte-service">🕯️ {MESSAGES_FERMETURE.general}</p>}
+      {ferme && <p className="carte-service carte-bloc">🕯️ {MESSAGES_FERMETURE.general}</p>}
 
       {!sujet && (
         <>
           {locales.length > 0 && (
-            <div className="carte-service">
+            <div className="carte-service carte-bloc">
               <b>Mes conversations</b>
               {locales.map((c) => <p key={c.id} style={{ margin: "4px 0" }}><a href={`#/assistance/${c.id}`}>{jourFr(c.le)} · {c.titre}</a></p>)}
             </div>
           )}
           {resto && (
-            <button type="button" className="carte-service" style={{ width: "100%", textAlign: "left", marginTop: 10 }} onClick={() => choisir("restaurant")}>
+            <button type="button" className="carte-service carte-bloc" style={{ width: "100%", textAlign: "left", marginTop: 10 }} onClick={() => choisir("restaurant")}>
               🍕 <b>Assistance partenaires</b> — {sujetDe("restaurant").question}
             </button>
           )}
           {CATEGORIES.map((c) => (
-            <div key={c.id} className="carte-service" style={{ marginTop: 10 }}>
+            <div key={c.id} className="carte-service carte-bloc" style={{ marginTop: 10 }}>
               <button type="button" className="lien" style={{ fontWeight: 700, fontSize: 17 }} aria-expanded={cat === c.id} onClick={() => setCat(cat === c.id ? "" : c.id)}>{c.icone} {c.titre} {cat === c.id ? "▴" : "▾"}</button>
               {cat === c.id && sujetsDe(c.id, false).map((s) => (
                 <p key={s.id} style={{ margin: "8px 0" }}><button type="button" className="bouton-secondaire" style={{ width: "100%", textAlign: "left" }} onClick={() => choisir(s.id)}>{s.question}</button></p>
@@ -202,7 +202,7 @@ function AccueilAssistance({ resto, onAccueil, ouvrir }) {
           {sujet.liens && <p><button type="button" className="bouton" onClick={onAccueil}>Voir les services et réserver</button></p>}
           {sujet.id === "restaurant" && resto && <p><a className="bouton-secondaire" href={`#/resto/${resto}`}>Retour à mon espace restaurant</a></p>}
           {resolu === null && (
-            <div className="carte-service" style={{ marginTop: 10 }}>
+            <div className="carte-service carte-bloc" style={{ marginTop: 10 }}>
               <b>Votre question est-elle résolue ?</b>
               <p>
                 <button type="button" className="bouton" onClick={() => setResolu(true)}>Oui, merci</button>{" "}
@@ -210,7 +210,7 @@ function AccueilAssistance({ resto, onAccueil, ouvrir }) {
               </p>
             </div>
           )}
-          {resolu === true && <p className="carte-service">Merci ! Bonne journée avec Rebecca Services. <button type="button" className="lien" onClick={() => setSujetId("")}>Autre question</button></p>}
+          {resolu === true && <p className="carte-service carte-bloc">Merci ! Bonne journée avec Rebecca Services. <button type="button" className="lien" onClick={() => setSujetId("")}>Autre question</button></p>}
           {resolu === false && <Formulaire sujet={sujet} client={client} demandes={demandes} choisie={choisie} resto={resto} onCree={ouvrir} />}
           {ferme && resolu === false && <p className="note">{MESSAGES_FERMETURE.transmis}</p>}
         </>
@@ -234,8 +234,8 @@ function Conversation({ id, onRetour }) {
   useEffect(() => {
     if (c) garderLocale(id, c.titre);
   }, [c, id]);
-  if (c === undefined) return <section className="carte-service" style={{ margin: 16 }}>Chargement…</section>;
-  if (c === null) return <section className="carte-service" style={{ margin: 16 }}>Conversation introuvable. <button type="button" className="lien" onClick={onRetour}>Assistance</button></section>;
+  if (c === undefined) return <section className="carte-service carte-bloc" style={{ margin: 16 }}>Chargement…</section>;
+  if (c === null) return <section className="carte-service carte-bloc" style={{ margin: 16 }}>Conversation introuvable. <button type="button" className="lien" onClick={onRetour}>Assistance</button></section>;
   const ferme = fermetureEnCours();
   const bandeau = bandeauFermeture(c, messages, !!ferme);
   const envoyer = async () => {
@@ -256,18 +256,18 @@ function Conversation({ id, onRetour }) {
       <button type="button" className="lien" onClick={onRetour}>← Assistance</button>
       <h2>{c.titre}</h2>
       <p className="note">Statut : {libelleStatut(c.statut)}{c.urgence === "haute" ? " · urgent" : ""}</p>
-      {bandeau && <p className="carte-service">🕯️ {bandeau}</p>}
+      {bandeau && <p className="carte-service carte-bloc">🕯️ {bandeau}</p>}
       {messages.map((m) => (
-        <div key={m.id} className="carte-service" style={{ marginTop: 8, marginLeft: m.de === "client" ? 30 : 0, marginRight: m.de === "client" ? 0 : 30 }}>
+        <div key={m.id} className="carte-service carte-bloc" style={{ marginTop: 8, marginLeft: m.de === "client" ? 30 : 0, marginRight: m.de === "client" ? 0 : 30 }}>
           <small>{m.de === "rebecca" ? "Rebecca" : "Vous"} · {heureDe(m.creeLe)}</small>
           <p style={{ whiteSpace: "pre-wrap", margin: "4px 0 0" }}>{m.texte}</p>
         </div>
       ))}
       {messages.length > 0 && !messages.some((m) => m.de === "rebecca") && <p className="note">✓ Message bien reçu. Rebecca vous répondra ici{c.email ? " et par e-mail" : ""}. Gardez ce lien : {SITE.replace("https://", "")}/#/assistance/{id}</p>}
       {c.statut === "resolue" ? (
-        <p className="carte-service">Cette conversation est terminée. Pour une nouvelle question, revenez à l'assistance.</p>
+        <p className="carte-service carte-bloc">Cette conversation est terminée. Pour une nouvelle question, revenez à l'assistance.</p>
       ) : (
-        <div className="carte-service" style={{ marginTop: 10 }}>
+        <div className="carte-service carte-bloc" style={{ marginTop: 10 }}>
           <div className="champ"><label>Ajouter un message<textarea rows={3} maxLength={2000} value={texte} onChange={(e) => setTexte(e.target.value)} /></label></div>
           <button type="button" className="bouton" onClick={envoyer}>Envoyer</button>
           {info && <p role="alert">{info}</p>}

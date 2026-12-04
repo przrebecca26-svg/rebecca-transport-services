@@ -57,6 +57,10 @@ h1, h2, h3 { font-family: var(--serif); font-weight: 600; margin: 0; }
   transition: transform 0.12s, box-shadow 0.12s;
 }
 .carte-service:active { transform: scale(0.98); }
+/* 4 déc. 2026 (point 10) : carte de texte libre (Assistance) — pas de grille icône / texte / prix, sinon le titre se coupe mot par mot sur ordinateur et tablette */
+.carte-service.carte-bloc { display: block; }
+/* 4 déc. 2026 (point 10) : bouton « ← Accueil » des pages publiques (la classe n'était stylée que dans l'admin) */
+.tdb-retour { background: none; border: 0; margin: 0 0 6px; padding: 8px 0; min-height: 44px; font-family: inherit; font-size: 15px; font-weight: 600; color: var(--or); cursor: pointer; }
 .carte-service:hover { box-shadow: 0 4px 18px rgba(183, 110, 121, 0.18); }
 .carte-service .icone { font-size: 28px; text-align: center; }
 .carte-service .corps { display: grid; gap: 2px; }
@@ -191,7 +195,7 @@ footer { text-align: center; color: var(--gris); padding-top: 8px; }
 
 /* 3 déc. 2026 (Rebecca, Mon compte sur iPhone : « je n'arrive pas à atteindre le bouton Retour ») : le bouton « ← Retour »
    des pages du site reste accessible en haut de l'écran, sous la barre d'état, même quand on fait défiler la page */
-.theme-site button.retour {
+.theme-site button.retour, .theme-site button.tdb-retour {
   position: sticky; top: calc(env(safe-area-inset-top) + 6px); z-index: 60;
   padding: 8px 16px; margin: 4px 0 6px; border-radius: 999px;
   background: rgba(12, 10, 12, 0.88); border: 1px solid rgba(185, 120, 112, 0.45);

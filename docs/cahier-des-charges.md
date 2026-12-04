@@ -657,3 +657,14 @@ Détail jour par jour : `docs/feuille-de-route-finale.md` (sections du 4 déc. 1
 **À éclaircir** : photo du Drainage « disparue » — aucune image n'est prévue pour le Drainage dans le site ; Rebecca dit où elle l'avait vue, sinon elle l'ajoute avec le bouton photo de l'article. Ménage des tests : le bloc « Faire le ménage » de Demandes n'apparaît que s'il reste une demande test, refusée ou annulée.
 
 Tests 1767/1767.
+
+### 12 sexvicies. 4 déc. 2026, 18 h 17 → 18 h 30 — réponses de Rebecca, feuille de route au propre (PR #352, déployée 6b12e7f9 et vérifiée en ligne)
+
+- **Aéroport → ville hors Netanya : décision de Rebecca (18 h 20)** = **on garde la règle actuelle**. Exemple réel du jour : Netanya → Tel-Aviv + Tel-Aviv → aéroport = 375 ₪. Le trajet à vide depuis Netanya compte, le retour vers Netanya ne s'ajoute pas. Aucun prix changé.
+- **Ménage des tests** : aucun bloc « Faire le ménage » dans Demandes (confirmé par Rebecca) → aucune demande de test restante.
+- **Réglage Firebase des index** (exemption `supportsCommerciaux`) : abandonné, sans effet sur le fonctionnement.
+- **Mes supports commerciaux** : Rebecca ne trouvait pas l'import (bloc tout en bas, après 26 textes) → bouton « ➕ Ajouter un fichier ou un texte (importer) » en haut de chaque rubrique (PR #352). Contenu : Rebecca fait confiance (relecture non faite par elle).
+- **Annuaire / droits Pack Pro** : expliqué (ouvrir la page une fois suffit ; sans client Pack Pro, aucun effet).
+- **Clé Google de traduction** : Rebecca demande de l'aide pas à pas → étapes écrites dans la feuille de route ; elle envoie la clé, Claude la pose dans Netlify.
+- ⏸ **Drainage (Slim & Lift)** : Rebecca demande pourquoi il a été ajouté et si son appareil a l'embout. Origine : le mot « drainage » du texte de présentation et du kit, puis sa validation du 3 déc. 17 h 48 (250 ₪ / 60 min). Claude ne peut pas connaître l'appareil (embout à aspiration « vacuum » en général) → question posée : garder ou retirer partout.
+- **Feuille de route à cocher au propre** : https://claude.ai/artifact/XbKo9oUSFVaVqRknboV4ci (l'ancienne renvoie vers elle).

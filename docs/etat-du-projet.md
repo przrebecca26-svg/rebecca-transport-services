@@ -1,3 +1,5 @@
+> **4 déc. 2026, 18 h 30** — en ligne et vérifié jusqu'à la PR #352. Décision aéroport : règle gardée. En attente : drainage (garder / retirer), clé Google de traduction. Feuille de route au propre : https://claude.ai/artifact/XbKo9oUSFVaVqRknboV4ci
+
 > **4 déc. 2026, 18 h 15** — en ligne et vérifié jusqu'à la PR #350 (déploiement 6b12e3a0) : vidéos des vitrines par lien, paiements des pros visibles dans le Calendrier, aperçu hébreu avec retour à l'admin (#348). Tests 1767/1767. Retours de Rebecca : `docs/cahier-des-charges.md` § 12 quinvicies.
 
 > **4 déc. 2026, 17 h 40** — en ligne et vérifié jusqu'à la PR #346 (déploiement 6b12d743, main 76efc73) ; règles v46 à v49 publiées par Rebecca ; tests 1762/1762. Détail : `docs/cahier-des-charges.md` § 12 quattuorvicies. Reste : voir la feuille de route à cocher du 4 déc. au soir.

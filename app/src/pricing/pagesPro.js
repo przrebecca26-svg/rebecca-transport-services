@@ -1,3 +1,4 @@
+import { lireVideos } from "./videosVitrine.js";
 import { planDepuisContrat } from "./planPaiement.js";
 import { echeancierCreation } from "./contratPro.js";
 // GENERATEUR DE PAGES PROFESSIONNELLES - lot 1 (27 nov. 2026) - Rebecca Services
@@ -474,6 +475,8 @@ export function normaliserPage(p) {
     logo: photoOk(v.logo),
     couverture: photoOk(v.couverture),
     galerie: (Array.isArray(v.galerie) ? v.galerie : []).filter((g) => g && photoOk(g.photo)).slice(0, MAX_GALERIE).map((g) => ({ photo: g.photo, legende: txt(g.legende, 120), type: TYPE_OK.has(g.type) ? g.type : "prestation" })),
+    // 4 déc. 2026 : vidéos par lien (YouTube, Instagram, TikTok, Facebook, Vimeo), rien de stocké chez nous
+    videos: lireVideos(v.videos),
     produits: (Array.isArray(v.produits) ? v.produits : []).filter((x) => x && (txt(x.nom, 80) || photoOk(x.photo))).slice(0, MAX_PRODUITS)
       .map((x) => ({ nom: txt(x.nom, 80), prix: txt(x.prix, 40), description: txt(x.description, 400), photo: photoOk(x.photo), ...(x.disponible === false ? { disponible: false } : {}) })),
     tarifsTexte: txt(v.tarifsTexte, 1500),
@@ -623,7 +626,7 @@ export function pagePublique(page, dossier) {
   const { tarif, contrats, notePrivee, journal, apercu, photosInfo, creeLeMs, proId, demo, parcours, ...visible } = p; // eslint-disable-line no-unused-vars
   return {
     ...visible,
-    logo: photos ? p.logo : "", couverture: photos ? p.couverture : "", galerie: photos ? p.galerie : [], produits: p.produits.map((x) => ({ ...x, photo: photos ? x.photo : "" })),
+    logo: photos ? p.logo : "", couverture: photos ? p.couverture : "", galerie: photos ? p.galerie : [], videos: photos ? p.videos || [] : [], produits: p.produits.map((x) => ({ ...x, photo: photos ? x.photo : "" })),
     statut: "publiee", sections: sectionsVisibles(p, formule, modules), seo: seoDePage(p), formule,
   };
 }
@@ -696,7 +699,7 @@ export function pageDepuisFicheResto(fiche = {}, modeleId = "r-sushi") {
 /* ---------- 3 déc. 2026, 19 h 03 : le pro (formule Business) gère lui-même sa vitrine ----------
    Seuls ces champs viennent de lui ; tout le reste (modèle, couleurs, sections, formule, tarif, contrats, notes, adresse)
    reste à Rebecca. Une modification du pro ne peut donc jamais changer sa formule ni ses droits. */
-export const CHAMPS_PRO = ["specialite", "accroche", "presentation", "tarifsTexte", "horaires", "adressePostale", "zone", "telephone", "whatsapp", "messageWhatsApp", "instagram", "facebook", "tiktok", "siteWeb", "livraison", "infos", "lienRdv", "logo", "couverture", "galerie", "produits"];
+export const CHAMPS_PRO = ["specialite", "accroche", "presentation", "tarifsTexte", "horaires", "adressePostale", "zone", "telephone", "whatsapp", "messageWhatsApp", "instagram", "facebook", "tiktok", "siteWeb", "livraison", "infos", "lienRdv", "logo", "couverture", "galerie", "videos", "produits"];
 export function editionDepuisPage(p) {
   const n = normaliserPage(p || {});
   return Object.fromEntries(CHAMPS_PRO.map((k) => [k, n[k]]));
@@ -728,7 +731,7 @@ export function filtrerAvecDroits(pub, droits) {
   const photos = droits.photos !== false;
   return {
     ...pub, formule: droits.formule, sections: (pub.sections || []).filter((id) => permises.includes(id)),
-    logo: photos ? pub.logo : "", couverture: photos ? pub.couverture : "", galerie: photos ? pub.galerie || [] : [],
+    logo: photos ? pub.logo : "", couverture: photos ? pub.couverture : "", galerie: photos ? pub.galerie || [] : [], videos: photos ? pub.videos || [] : [],
     produits: (pub.produits || []).map((x) => ({ ...x, photo: photos ? x.photo : "" })),
   };
 }

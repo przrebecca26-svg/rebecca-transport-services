@@ -1,3 +1,4 @@
+import { lireVideo } from "../pricing/videosVitrine.js";
 import { useEffect, useMemo, useState } from "react";
 import "../pages-pro.css";
 import { compterEvenement } from "../statsBase.js";
@@ -157,11 +158,12 @@ export default function PageProVue({ page, largeur = 0, apercu = false, compter 
       </div>
     ) : null,
     presentation: p.presentation ? <>{paragraphes(p.presentation)}</> : null,
-    galerie: (p.galerie || []).length ? (() => {
+    galerie: (p.galerie || []).length || (p.videos || []).length ? (() => {
       // 4 déc. 2026 : photos triées par type (réalisations, avant / après, promotions, tarifs, actualités)
       const groupes = groupesGalerie(p.galerie);
-      const titres = groupes.length > 1 || (groupes[0] && groupes[0].v !== "prestation");
-      return groupes.map((gr) => (
+      const videos = (p.videos || []).map((x) => ({ ...x, v: lireVideo(x.url) })).filter((x) => x.v);
+      const titres = groupes.length > 1 || (groupes[0] && groupes[0].v !== "prestation") || (videos.length > 0 && groupes.length > 0);
+      return [...groupes.map((gr) => (
         <div key={gr.v} className={`pv-g-groupe pv-g-groupe-${gr.v}`}>
           {titres && <h3 className="pv-g-titre">{gr.titre}</h3>}
           {gr.affiche ? (
@@ -184,7 +186,26 @@ export default function PageProVue({ page, largeur = 0, apercu = false, compter 
             </div>
           )}
         </div>
-      ));
+      )), videos.length ? (
+        <div key="videos" className="pv-g-groupe pv-g-groupe-videos">
+          {titres && <h3 className="pv-g-titre">Vidéos</h3>}
+          <div className="pv-videos" style={{ display: "grid", gap: 12, gridTemplateColumns: "repeat(auto-fill, minmax(240px, 1fr))" }}>
+            {videos.map(({ url, legende, v }) => (
+              <figure key={url} className="pv-video" style={{ margin: 0 }}>
+                {v.embed ? (
+                  <div style={{ position: "relative", width: "100%", paddingTop: v.vertical ? "160%" : "56.25%", borderRadius: 12, overflow: "hidden", background: "#000" }}>
+                    <iframe src={v.embed} title={legende || `Vidéo ${v.nom}`} loading="lazy" allow="encrypted-media; picture-in-picture; fullscreen" allowFullScreen referrerPolicy="strict-origin-when-cross-origin" style={{ position: "absolute", inset: 0, width: "100%", height: "100%", border: 0 }} />
+                  </div>
+                ) : null}
+                <figcaption style={{ display: "flex", justifyContent: "space-between", gap: 8, alignItems: "center", marginTop: 6 }}>
+                  <span>{legende}</span>
+                  <a href={v.lien} target="_blank" rel="noopener noreferrer" className="pv-lien-video">▶ Voir sur {v.nom}</a>
+                </figcaption>
+              </figure>
+            ))}
+          </div>
+        </div>
+      ) : null];
     })() : null,
     produits: (p.produits || []).length ? (
       <div className="pv-produits">

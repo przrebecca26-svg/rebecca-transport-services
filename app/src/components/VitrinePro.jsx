@@ -1,3 +1,4 @@
+import EditeurVideos from "./EditeurVideos.jsx";
 import { useEffect, useState } from "react";
 import { CHAMPS_PRO, MAX_GALERIE, MAX_PRODUITS, editionDepuisPage, lireEdition } from "../pricing/pagesPro.js";
 import { ajouterPhotoPro, lirePublique, publierEditionPro, useEditionPro, usePhoto } from "../pagesProBase.js";
@@ -91,6 +92,7 @@ export default function VitrinePro({ compte, nom }) {
         <p className="tb-note">Galerie ({(f.galerie || []).length} / {MAX_GALERIE})</p>
         <div>{(f.galerie || []).map((g, i) => <Photo key={g.photo + i} id={g.photo} onRetirer={() => set("galerie", f.galerie.filter((_, n) => n !== i))} />)}</div>
         {(f.galerie || []).length < MAX_GALERIE && <label className="bouton-secondaire" style={{ display: "inline-block" }}>+ Ajouter des photos<input type="file" accept="image/*" multiple hidden onChange={(e) => envoyer([...e.target.files].slice(0, MAX_GALERIE - (f.galerie || []).length), "photo", (x, ids) => ({ ...x, galerie: [...(x.galerie || []), ...ids.map((id) => ({ photo: id, legende: "" }))] }))} /></label>}
+        <EditeurVideos page={f} setPage={setF} />
       </div>
       <div className="pp-bloc">
         <h4>Prestations, produits et tarifs ({produits.length} / {MAX_PRODUITS})</h4>

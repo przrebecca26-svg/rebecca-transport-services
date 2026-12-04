@@ -605,7 +605,7 @@ Construit sur l'existant (audit du 3 déc. ; formules longue distance côté cli
 - 🟡 **Geste de Rebecca** : Réglages › Catalogue › Digital › « Enregistrer ce qui manque » pour publier les deux lignes dans le catalogue (comme le Drainage). Le reste marche sans geste.
 - Tests : `tests/logoDigital.test.mjs` (8) ; 1721/1721.
 
-### 12 duovicies. 4 déc. 2026, 13 h 01 — osek facultatif pour toutes les formules (décision de Rebecca) (PR #320)
+### 12 duovicies. 4 déc. 2026, 13 h 01 — osek facultatif pour toutes les formules (décision de Rebecca) (PR #321)
 
 - **Décision** (remplace celle du 3 déc., PR #250) : le numéro d'osek est **facultatif pour toutes les formules**, gratuites ou payantes (Vitrine, Business, Pack Pro, création, logo). Raison : le pro encaisse lui-même ses clientes ; Rebecca déclare ce qu'elle facture ; sans osek, pas de facture au pro.
 - **Inchangé** : l'osek reste demandé pour le badge « Partenaire vérifié » (non concerné par la demande) ; les coursiers partenaires gardent l'osek obligatoire (ils travaillent pour Rebecca).

@@ -22,3 +22,14 @@ test("la référence de la photo de preuve est gardée (facultative)", () => {
   const ab = lireAbonnement({ paiements: [{ date: "2026-12-04", montant: 59, preuve: "mabc123" }, { date: "2026-12-04", montant: 59, preuve: "<script>" }] });
   egal(ab.paiements[0].preuve, "mabc123"); egal("preuve" in ab.paiements[1], false);
 });
+section("TikTok dans le dossier pro (4 déc. 2026)");
+import { normaliserDossier, fichePublique } from "../src/pricing/pros.js";
+import { pageVide } from "../src/pricing/pagesPro.js";
+const CATS = [{ id: "beaute", nom: "Beauté", visible: true }];
+test("TikTok gardé, lien public propre, repris dans la page", () => {
+  const d = normaliserDossier({ id: "p1", nomCommercial: "Lola", tiktok: "@lola.beaute", statut: "accepte", actif: true, categorie: "beaute" });
+  egal(d.tiktok, "@lola.beaute");
+  egal(fichePublique(d, CATS, "2026-12-04").tiktok, "https://www.tiktok.com/@lola.beaute");
+  egal(fichePublique({ ...d, tiktok: "https://www.tiktok.com/@lola.beaute" }, CATS, "2026-12-04").tiktok, "https://www.tiktok.com/@lola.beaute");
+  egal(pageVide(d).tiktok, "@lola.beaute");
+});

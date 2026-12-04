@@ -236,7 +236,7 @@ export const dossierVide = () => ({
   email: "", osek: "", siteDigital: "", qualificationNecessaire: false, notePrivee: "", justificatifs: {}, journal: [],
   creeLeMs: 0, majLeMs: 0, source: "admin",
   projetDigital: "", abonnement: { mensuel: 0, debut: "", paiements: [], actif: false }, compteEmail: "", codeInvitation: "",
-  instagram: "", facebook: "", siteWeb: "", activiteRS: false,
+  instagram: "", facebook: "", tiktok: "", siteWeb: "", activiteRS: false,
 });
 export function normaliserDossier(d) {
   const v = { ...dossierVide(), ...(d || {}) };
@@ -286,6 +286,7 @@ export function normaliserDossier(d) {
     // 26 nov. 2026 : réseaux du pro, et « Activité Rebecca Services » (les activités de Rebecca elle-même)
     instagram: txt(v.instagram, 120),
     facebook: txt(v.facebook, 200),
+    tiktok: txt(v.tiktok, 120),
     siteWeb: txt(v.siteWeb, 200),
     activiteRS: v.activiteRS === true,
     // 2 déc. 2026 : fiche de test / démonstration (jamais publique, hors stats, CA, abonnements, 10 places, rappels)
@@ -349,10 +350,11 @@ export function lienReseau(type, valeur) {
   if (!v) return "";
   if (/^https:\/\/[^\s]{4,200}$/.test(v)) return v;
   if (/^(www\.|[a-z0-9-]+\.[a-z]{2,})/i.test(v) && type === "site") return "https://" + v.replace(/^https?:\/\//, "");
-  const compte = v.replace(/^@/, "").replace(/^https?:\/\/(www\.)?(instagram|facebook)\.com\//i, "").replace(/\/$/, "");
+  const compte = v.replace(/^@/, "").replace(/^https?:\/\/(www\.)?(instagram|facebook|tiktok)\.com\/@?/i, "").replace(/\/$/, "");
   if (!/^[A-Za-z0-9._-]{2,60}$/.test(compte)) return "";
   if (type === "instagram") return `https://www.instagram.com/${compte}`;
   if (type === "facebook") return `https://www.facebook.com/${compte}`;
+  if (type === "tiktok") return `https://www.tiktok.com/@${compte}`;
   return "";
 }
 
@@ -506,6 +508,7 @@ export function fichePublique(dossier, categories, aujourdhui) {
     verifie: badgeActif(d, categories, aujourdhui),
     instagram: lienReseau("instagram", d.instagram),
     facebook: lienReseau("facebook", d.facebook),
+    tiktok: lienReseau("tiktok", d.tiktok),
     siteWeb: lienReseau("site", d.siteWeb),
     activiteRS: d.activiteRS,
     // Club Partenaires : mise en avant dans l'annuaire jusqu'à cette date (comprise)
@@ -583,7 +586,7 @@ export function lienContactPro(fiche, fermeture = null, options = {}) {
 export const inscriptionVide = () => ({
   nomCommercial: "", prenom: "", nom: "", categorie: "", metier: "", description: "", prestations: "", tarifs: "",
   villes: "", zone: "", langues: ["Français"], horaires: "", telephone: "", whatsapp: "", whatsappPublic: true, email: "",
-  osek: "", formule: "referencement", conditions: false, independant: false, instagram: "", facebook: "", siteWeb: "", parrain: "",
+  osek: "", formule: "referencement", conditions: false, independant: false, instagram: "", facebook: "", tiktok: "", siteWeb: "", parrain: "",
 });
 export function erreursInscription(f) {
   const e = erreursDossier(normaliserDossier(f));
@@ -613,7 +616,7 @@ export function messageInscriptionWhatsApp(f, categories) {
     `Langues : ${(f.langues || []).join(", ")}`,
     `Osek : ${f.osek || "non renseigné"}`,
     `Téléphone : ${f.telephone || "-"} · WhatsApp : ${f.whatsapp || "-"}${f.email ? " · " + f.email : ""}`,
-    ...(f.instagram || f.facebook || f.siteWeb ? [`Réseaux : ${[f.instagram && "Instagram " + f.instagram, f.facebook && "Facebook " + f.facebook, f.siteWeb && "Site " + f.siteWeb].filter(Boolean).join(" · ")}`] : []),
+    ...(f.instagram || f.facebook || f.tiktok || f.siteWeb ? [`Réseaux : ${[f.instagram && "Instagram " + f.instagram, f.facebook && "Facebook " + f.facebook, f.tiktok && "TikTok " + f.tiktok, f.siteWeb && "Site " + f.siteWeb].filter(Boolean).join(" · ")}`] : []),
     `Formule souhaitée : ${libelleFormule(f.formule)}`,
     ...(f.parrain ? [`Code de parrainage : ${f.parrain}`] : []),
     "",
@@ -705,7 +708,7 @@ export function vueCommerciale(dossiers) {
   return (dossiers || []).map(normaliserDossier).filter((d) => d.id && !d.demo && d.statut !== "refuse").map((d) => ({
     id: d.id, nomCommercial: d.nomCommercial, prenom: d.prenom, nom: d.nom, categorie: d.categorie, metier: d.metier,
     villes: d.villes, zone: d.zone, telephone: d.telephone, whatsapp: d.whatsapp, email: d.email, instagram: d.instagram,
-    facebook: d.facebook, siteWeb: d.siteWeb, siteDigital: d.siteDigital, formule: d.formule, interets: d.interets,
+    facebook: d.facebook, tiktok: d.tiktok, siteWeb: d.siteWeb, siteDigital: d.siteDigital, formule: d.formule, interets: d.interets,
     statut: d.statut, actif: d.actif, source: d.source, activiteRS: d.activiteRS, creeLeMs: d.creeLeMs,
   }));
 }

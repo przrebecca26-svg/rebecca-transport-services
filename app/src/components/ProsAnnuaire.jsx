@@ -180,9 +180,9 @@ function Fiche({ f, categories, ouverte, onOuvrir, apercu, t, langue }) {
           {f.horaires && <p>🕒 <bdi>{f.horaires}</bdi>{tr.horaires && <Trad v={tr.horaires} />}</p>}
           {(f.langues || []).length > 0 && <p>🗣️ {f.langues.map((l) => (t.nomsLangues && t.nomsLangues[l]) || l).join(", ")}</p>}
           {f.siteDigital && <p><a className="lien" href={f.siteDigital} target="_blank" rel="noopener noreferrer">{t.voirPage} ({libelleFormule(f.formule)})</a></p>}
-          {(f.instagram || f.facebook || f.siteWeb) && (
+          {(f.instagram || f.facebook || f.tiktok || f.siteWeb) && (
             <p>{t.reseaux}{" "}
-              {[["instagram", t.instagram], ["facebook", t.facebook], ["siteWeb", t.siteWeb]].filter(([k]) => f[k]).map(([k, l], i) => <Fragment key={k}>{i > 0 && " · "}<a className="lien" href={f[k]} target="_blank" rel="noopener noreferrer">{l}</a></Fragment>)}
+              {[["instagram", t.instagram], ["facebook", t.facebook], ["tiktok", t.tiktok || "TikTok"], ["siteWeb", t.siteWeb]].filter(([k]) => f[k]).map(([k, l], i) => <Fragment key={k}>{i > 0 && " · "}<a className="lien" href={f[k]} target="_blank" rel="noopener noreferrer">{l}</a></Fragment>)}
             </p>
           )}
           {f.activiteRS && <p><a className="pp-bouton" href={prestationDeFiche(f) ? `#/rs/${prestationDeFiche(f)}` : "https://rebeccaservices.com"}>{prestationDeFiche(f) ? "Voir les prestations, les tarifs et réserver" : t.voirSiteRS}</a></p>}

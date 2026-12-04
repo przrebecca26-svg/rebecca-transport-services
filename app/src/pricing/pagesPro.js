@@ -354,7 +354,7 @@ export function pageVide(dossier = {}, modeleId = "minimaliste") {
     adressePostale: "", zone: txt([dossier.villes, dossier.zone].filter(Boolean).join(" — "), 300),
     telephone: txt(dossier.telephone, 20), whatsapp: txt(dossier.whatsapp || dossier.telephone, 20),
     messageWhatsApp: "", boutonWhatsApp: "Commander ou se renseigner sur WhatsApp",
-    instagram: txt(dossier.instagram, 120), boutonInstagram: "Voir tout le catalogue sur Instagram", facebook: txt(dossier.facebook, 200), tiktok: "", siteWeb: txt(dossier.siteWeb, 200), autresLiens: [],
+    instagram: txt(dossier.instagram, 120), boutonInstagram: "Voir tout le catalogue sur Instagram", facebook: txt(dossier.facebook, 200), tiktok: txt(dossier.tiktok, 120), siteWeb: txt(dossier.siteWeb, 200), autresLiens: [],
     livraison: "", infos: "", lienRdv: "", avis: [], sections: [],
     lienCommande: "", boutonCommande: "Consulter le menu et commander", menuPdf: "", cacherout: "", carteEnLigne: true,
     he: { actif: false },

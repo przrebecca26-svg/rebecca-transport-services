@@ -6,7 +6,7 @@ export const CHAMPS_FICHE = [
   { v: "metier", l: "Spécialité / métier" }, { v: "description", l: "Présentation" }, { v: "prestations", l: "Prestations" },
   { v: "tarifs", l: "Tarifs" }, { v: "villes", l: "Villes" }, { v: "zone", l: "Zone d'intervention" }, { v: "horaires", l: "Horaires" },
   { v: "telephone", l: "Téléphone" }, { v: "whatsapp", l: "WhatsApp" }, { v: "email", l: "E-mail" }, { v: "instagram", l: "Instagram" },
-  { v: "facebook", l: "Facebook" }, { v: "siteWeb", l: "Site web" }, { v: "siteDigital", l: "Lien de sa page" }, { v: "osek", l: "N° d'osek" },
+  { v: "facebook", l: "Facebook" }, { v: "tiktok", l: "TikTok" }, { v: "siteWeb", l: "Site web" }, { v: "siteDigital", l: "Lien de sa page" }, { v: "osek", l: "N° d'osek" },
   { v: "prenom", l: "Prénom" }, { v: "nom", l: "Nom" }, { v: "notePrivee", l: "Note privée" }, { v: "projetDigital", l: "Projet Digital" },
   { v: "compteEmail", l: "Compte de l'espace pro" },
 ];
@@ -23,6 +23,7 @@ export function champsDepuisVitrine(page) {
     horaires: page.horaires || "",
     instagram: page.instagram || "",
     facebook: page.facebook || "",
+    tiktok: page.tiktok || "",
     siteWeb: page.siteWeb || "",
     telephone: page.telephone || "",
     whatsapp: page.whatsapp || "",

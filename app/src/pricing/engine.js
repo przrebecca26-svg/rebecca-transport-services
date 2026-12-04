@@ -2,6 +2,7 @@
 // Fonctions pures : aucune dependance, testables sans interface.
 // Toutes les valeurs viennent de config.js (jamais de prix ecrit ailleurs).
 
+import { lignesItineraire } from "./itineraire.js";
 import { TARIFS, coutParKm, partRetourAVide } from "./config.js";
 import { dureeSelonHeure } from "./circulation.js";
 import { verifierDisponibilite, periodesTouchees, localVersUtc, ajouterJours as ajouterJoursLocal } from "./calendrier.js";
@@ -255,7 +256,9 @@ function calculerTrajet(d, t) {
   const aConfirmer = [];
   const attente = d.attenteMinutes || 0;
   const plancher = plancherGrille(d.zoneDepart, d.zoneArrivee, t);
-  if (!plancher.zone) aConfirmer.push("Trajet hors axe Netanya : prix à confirmer par Rebecca.");
+  // 4 déc. 2026 (règle validée par Rebecca) : itinéraire à plusieurs adresses ou hors Netanya = somme des tronçons
+  const itin = !d.allerRetour && Array.isArray(d.troncons) && d.troncons.length > 0;
+  if (!plancher.zone && !itin) aConfirmer.push("Trajet hors axe Netanya : prix à confirmer par Rebecca.");
 
   const intraNetanya = d.zoneDepart === "netanya" && d.zoneArrivee === "netanya" && d.aller.km <= t.netanyaPlafond.kmMax;
   const plafond = intraNetanya ? t.netanyaPlafond.prix : Infinity;
@@ -263,7 +266,13 @@ function calculerTrajet(d, t) {
   const scenario = d.scenario || t.scenarioActif;
   const details = { scenario, plancher: plancher.prix, zonePlancher: plancher.zone };
 
-  if (!d.allerRetour) {
+  if (itin) {
+    const ls = lignesItineraire(d.troncons, t);
+    ls.forEach((l) => lignes.push({ libelle: l.libelle, montant: l.montant, base: true }));
+    const base = ls.reduce((x, l) => x + l.montant, 0);
+    details.itineraire = true;
+    supplementNuit(lignes, "Trajet", base, d.heure, t);
+  } else if (!d.allerRetour) {
     let base;
     if (grilleDistance(t)) {
       // ALLER SIMPLE (26 nov. 2026) : ville de la grille = prix fixe ; sinon (Netanya, hors grille) = prix selon la distance
@@ -328,7 +337,7 @@ function calculerTrajet(d, t) {
     });
   }
 
-  if (d.arrets > 0) aConfirmer.push(`${d.arrets} arrêt(s) supplémentaire(s) : tarif communiqué avant validation.`);
+  if (d.arrets > 0 && !itin) aConfirmer.push(`${d.arrets} arrêt(s) supplémentaire(s) : tarif communiqué avant validation.`);
   if (d.famillesHorsDelai && d.famillesHorsDelai.length) aConfirmer.push(`${d.famillesHorsDelai.join(", ")} : plus de 10 minutes d'écart avec l'heure du trajet, Rebecca confirme si c'est possible.`);
   if (d.fraisAnnonces > 0) lignes.push({ libelle: "Péages / stationnement (annoncés)", montant: d.fraisAnnonces });
 

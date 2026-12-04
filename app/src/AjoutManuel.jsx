@@ -332,12 +332,14 @@ export default function AjoutManuel({ mode = "course", demandes = [], marge = MA
         lignes.push(fiche && !estSansCompte(fiche.cle) ? "Origine enregistrée sur son compte." : "Pré-fiche enregistrée. Si elle crée son compte avec ce numéro, tout se rattache à son compte.");
       }
       await lot.commit();
+      // 4 déc. 2026 : étape du devis (rouge / orange), notée juste après la création
+      if (demandeId && (f.etat === "devis" || f.etat === "propose")) await updateDoc(doc(db, "demandes", demandeId), { etapeDevis: f.etat === "propose" ? "propose" : "attente" }).catch(() => {});
       // 25 nov. 2026 : livraison partenaire (rattachement au pro + avantage), ecrit apres la creation de la course
       if (demandeId && extraDemande) await updateDoc(doc(db, "demandes", demandeId), extraDemande).catch(() => lignes.push("⚠️ Rattachement au professionnel à refaire dans sa fiche."));
       if (demandeId && extraDemande && extraDemande.livraisonPartenaire) lignes.push(extraDemande.livraisonPartenaire.reduction > 0 ? `🤝 Livraison partenaire : ${extraDemande.livraisonPartenaire.nom}, avantage ${shekels(extraDemande.livraisonPartenaire.reduction)}.` : `🤝 Rattachée à ${extraDemande.livraisonPartenaire.nom} (tarif normal).`);
       setFini({
-        titre: mode === "course" ? (f.etat === "devis" ? "Devis enregistré ✓" : "Course enregistrée ✓") : "Client enregistré ✓",
-        devis: mode === "course" && f.etat === "devis" ? (f.lignesDevis && f.lignesDevis.length ? texteDevis({ lignes: f.lignesDevis, etapes: f.etapesDevis, date: f.date, heure: f.heure }) : `Devis pour le ${f.date.split("-").reverse().join("/")} à ${f.heure.replace(":", " h ")} : ${lireMontant(f.prix)} ₪.`) : "",
+        titre: mode === "course" ? (f.etat === "devis" || f.etat === "propose" ? "Devis enregistré ✓" : "Course enregistrée ✓") : "Client enregistré ✓",
+        devis: mode === "course" && (f.etat === "devis" || f.etat === "propose") ? (f.lignesDevis && f.lignesDevis.length ? texteDevis({ lignes: f.lignesDevis, etapes: f.etapesDevis, date: f.date, heure: f.heure }) : `Devis pour le ${f.date.split("-").reverse().join("/")} à ${f.heure.replace(":", " h ")} : ${lireMontant(f.prix)} ₪.`) : "",
         lignes,
         demandeId,
         cle,
@@ -439,8 +441,8 @@ export default function AjoutManuel({ mode = "course", demandes = [], marge = MA
             <ComposerDevis f={f} changer={changer} />
             <label className="am-label">Prix convenu (₪) *<input className="am-champ" inputMode="decimal" value={f.prix} onChange={(e) => changer("prix", e.target.value)} placeholder="Ex : 60" /></label>
             <p className="am-titre">État</p>
-            <Choix options={[{ id: "devis", label: "Devis en attente de réponse" }, { id: "afaire", label: "À faire" }, { id: "faite", label: "Déjà faite" }]} valeur={f.etat} onChoisir={(v) => changer("etat", v)} label="État" />
-            {f.etat === "devis" && <p className="tb-note">Le devis va dans « Demandes », en attente, sans bloquer ton agenda. Tu l'acceptes quand le client confirme.</p>}
+            <Choix options={[{ id: "devis", label: "🔴 Devis en attente" }, { id: "propose", label: "🟠 Devis proposé (confirmation en attente)" }, { id: "afaire", label: "🟢 Confirmée, à faire" }, { id: "faite", label: "Déjà faite" }]} valeur={f.etat} onChoisir={(v) => changer("etat", v)} label="État" />
+            {(f.etat === "devis" || f.etat === "propose") && <p className="tb-note">Dans « Demandes » et dans ton planning, en {f.etat === "devis" ? "rouge" : "orange"}. Quand le client confirme : ouvre-la et touche « ✓ Confirmée » (elle passe en vert).</p>}
           </div>
 
           <div className="tb-bloc">

@@ -150,6 +150,8 @@ export function versAjoutManuel(service, v, resultat) {
     detailDevis: lignesDetail(service, v, resultat).join("\n").slice(0, 3000),
     // Tout le formulaire (vol, bagages...) pour « Modifier le devis » plus tard
     formulaire: formulaireAGarder(service, v),
+    // 4 déc. 2026 : itinéraire à plusieurs adresses → les tronçons deviennent les lignes du devis (modifiables)
+    ...(resultat && resultat.details && resultat.details.itineraire ? { lignesDevis: (resultat.lignes || []).filter((l) => l.montant > 0).map((l) => ({ libelle: String(l.libelle || "").slice(0, 120), montant: String(l.montant) })), etat: "propose" } : {}),
   };
 }
 

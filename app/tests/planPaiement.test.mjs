@@ -137,3 +137,28 @@ test("samedi 17 h 40 : fermé normalement, possible en exception décidée par R
   const r = calculerPrix({ ...d, exceptionHoraire: true }, GRILLE_26NOV);
   vrai(r.ok && !r.bloque && r.total > 0, JSON.stringify(r).slice(0, 200));
 });
+section("Itinéraire à plusieurs adresses : somme des tronçons depuis Netanya (règle du 4 déc. 15 h 54)");
+import { prixTroncon, lignesItineraire, ordonner, pointsDuParcours, itineraireUtile, horaires as horairesItin } from "../src/pricing/itineraire.js";
+const T26 = GRILLE_26NOV;
+test("Netanya → Ra'anana → Tel-Aviv → aéroport = 105 + 120 + 125 = 350", () => {
+  const tr = [
+    { de: { label: "Netanya", zone: "netanya" }, a: { label: "35 Bar Ilan, Ra'anana", zone: "herzliya_raanana" }, km: 21, minutes: 22, vide: true },
+    { de: { label: "35 Bar Ilan, Ra'anana", zone: "herzliya_raanana" }, a: { label: "9 Frishman, Tel-Aviv", zone: "tel_aviv" }, km: 22, minutes: 30 },
+    { de: { label: "9 Frishman, Tel-Aviv", zone: "tel_aviv" }, a: { label: "Aéroport", zone: "ben_gurion" }, km: 24.2, minutes: 32 },
+  ];
+  egal(lignesItineraire(tr, T26).map((l) => l.montant), [105, 120, 125]);
+  const h = horairesItin(tr, { heureArrivee: "19:00" });
+  egal([h.depart, h.premierePrise, h.arrivee], ["17:26", "17:48", "19:00"]);
+});
+test("cliente à Netanya → aéroport : pas d'itinéraire, prix habituel ; Tel-Aviv → aéroport : trajet à vide compté", () => {
+  egal(itineraireUtile({ zoneDepart: "netanya", zoneArrivee: "ben_gurion", nbEtapes: 0 }), false);
+  egal(itineraireUtile({ zoneDepart: "tel_aviv", zoneArrivee: "ben_gurion", nbEtapes: 0 }), true);
+  egal(prixTroncon("netanya", "tel_aviv", 30, T26), 150);
+  egal(prixTroncon("tel_aviv", "netanya", 30, T26), 150);
+});
+test("ordre : la plus proche de chez toi d'abord (Ra'anana avant Tel-Aviv), l'aéroport à la fin", () => {
+  const maison = { lat: 32.3215, lon: 34.8532 }, ra = { label: "Ra'anana", lat: 32.18, lon: 34.87 }, ta = { label: "Tel-Aviv", lat: 32.08, lon: 34.77 }, tlv = { label: "Aéroport", lat: 32.0055, lon: 34.8854 };
+  const pts = pointsDuParcours({ service: "aeroport", direction: "vers", depart: ta, etapes: [{ adresse: ra, nom: "sa fille" }], maison, aeroport: tlv });
+  egal(pts.map((p) => p.adresse.label), ["Ra'anana", "Tel-Aviv", "Aéroport"]);
+  egal(ordonner(maison, [{ adresse: ta }, { adresse: ra }]).map((x) => x.adresse.label), ["Ra'anana", "Tel-Aviv"]);
+});

@@ -1,3 +1,5 @@
+import ParcoursHoraires from "./ParcoursHoraires.jsx";
+import { calculerParcours, cleParcours } from "../parcours.js";
 import { useEffect, useMemo, useRef, useState } from "react";
 import Champ from "./Champ.jsx";
 import Devis from "./Devis.jsx";
@@ -102,7 +104,8 @@ export default function ServiceForm({ service, depart, onRetour, onEnvoye, onCom
 
   /* Distance reelle : recalculee quand les deux adresses (avec coordonnees) changent */
   const t = trajetACalculer(service, v);
-  const cle = t ? `${t.depart.lat},${t.depart.lon}>${t.arrivee.lat},${t.arrivee.lon}` : "";
+  // 4 déc. 2026 : parcours à plusieurs adresses (et trajet à vide depuis Netanya) recalculé quand une adresse change
+  const cle = t ? cleParcours(service, v) : "";
   useEffect(() => {
     if (!cle) {
       setTrajet(null);
@@ -110,7 +113,7 @@ export default function ServiceForm({ service, depart, onRetour, onEnvoye, onCom
     }
     const ctrl = new AbortController();
     setTrajet({ statut: "chargement" });
-    calculerTrajet(t.depart, t.arrivee, ctrl.signal)
+    calculerParcours(service, v, ctrl.signal)
       .then((r) => setTrajet({ statut: "ok", ...r }))
       .catch((e) => e.name !== "AbortError" && setTrajet({ statut: "erreur" }));
     return () => ctrl.abort();
@@ -303,6 +306,7 @@ export default function ServiceForm({ service, depart, onRetour, onEnvoye, onCom
       </div>
 
       <Devis resultat={resultat} trajet={trajet} pretPourCalcul={pretPourCalcul} manque={manque} quand={{ date: v.date, heure: v.heure }} insertion={etatInsertion} onHeure={(h) => changer("heure", h)} onFormule={(id) => changer("formuleLD", id)} />
+      {distanceOk && <ParcoursHoraires trajet={trajet} v={v} />}
 
       {credit && (
         <section className="devis attente" aria-live="polite">

@@ -411,7 +411,8 @@ function Evenement({ d, aujourdhui, admin = false, journee = null, avecMoi = [] 
   const [ouvert, setOuvert] = useState(false);
   // 19 nov. 2026 : supprimer une course de test directement depuis ma journée (Rebecca seule)
   const [suppr, setSuppr] = useState("");
-  const st = STATUTS[d.statut] || { label: d.statut, classe: "attente" };
+  // 4 déc. 2026 (Rebecca) : rouge = devis en attente, orange = devis proposé (confirmation en attente), vert = confirmée
+  const st = d.statut === "en attente" ? (d.etapeDevis === "propose" ? { label: "Confirmation en attente", classe: "propose" } : { label: "Devis en attente", classe: "devis" }) : d.statut === "acceptee" ? { label: "Confirmée", classe: "acceptee" } : STATUTS[d.statut] || { label: d.statut, classe: "attente" };
   const whatsapp = lienWhatsApp(d.telephone);
   const appel = lienAppel(d.telephone);
   const adresses = Object.values(d.details || {}).filter((x) => x && typeof x === "object" && x.label);

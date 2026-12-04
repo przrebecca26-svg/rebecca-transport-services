@@ -441,6 +441,7 @@ function FicheDossier({ initial, categories, dossiers, stats, onFermer, donnees 
       {champ("Numéro d'osek (privé)", "osek")}
       {champ("Instagram", "instagram", { aide: "@compte ou adresse complète" })}
       {champ("Facebook", "facebook", { aide: "nom de la page ou adresse complète" })}
+      {champ("TikTok", "tiktok", { aide: "@compte ou adresse complète" })}
       {champ("Site internet", "siteWeb", { aide: "https://…" })}
       <label className="case"><input type="checkbox" checked={d.activiteRS} onChange={() => set("activiteRS", !d.activiteRS)} /><span>✨ C'est une de mes activités (« Activité Rebecca Services » sur la fiche, à la place de « Prestataire indépendant »)</span></label>
       <label className="case"><input type="checkbox" checked={!!d.demo} onChange={() => set("demo", !d.demo)} /><span>🧪 Fiche de test / démonstration : jamais visible sur le site, et jamais comptée (statistiques, chiffre d'affaires, abonnements, 10 places, rappels). Décoche pour la convertir en vrai client.</span></label>

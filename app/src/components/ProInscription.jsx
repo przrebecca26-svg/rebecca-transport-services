@@ -131,6 +131,7 @@ export default function ProInscription({ onAccueil }) {
         <Champ label={`${t.osek} ${t.message.includes("לא חובה") ? "(לא חובה)" : "(facultatif)"}`} k="osek" f={f} setF={setF} e={e} aide="Facultatif. Demandé seulement pour le badge « Partenaire vérifié »." />
         <Champ label={t.instagram} k="instagram" f={f} setF={setF} e={e} aide="@compte" />
         <Champ label={t.facebook} k="facebook" f={f} setF={setF} e={e} />
+        <Champ label={t.tiktok} k="tiktok" f={f} setF={setF} e={e} />
         <Champ label={t.siteWeb} k="siteWeb" f={f} setF={setF} e={e} aide="https://…" />
         <p className="tb-note">📸 {t.logoPhotos}</p>
         <fieldset className="champ">

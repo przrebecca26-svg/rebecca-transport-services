@@ -1,5 +1,29 @@
 # Rebecca Services — Feuille de route jusqu'à la finalisation
 
+## ★ LISTE FINALE — état au 4 décembre 2026, 10 h 30 (fait foi ; les sections plus bas sont l'historique)
+
+Légende : ✅ déployé et vérifié · 🔨 en développement · ⬜ à développer · 🟡 geste ou essai de Rebecca · ⏸ attend une décision
+
+**Fait et en ligne** : points 1 à 15 (PR #285 à #307). Détail : `docs/cahier-des-charges.md` § 12 quater à 12 quattuordecies.
+
+### A. Ce que Claude fait seul (dans l'ordre proposé)
+1. ⬜ **Traduction française sous les fiches remplies en hébreu** (demande de Rebecca du 4 déc. 10 h 07, validée) : le texte hébreu reste, la traduction française s'affiche en dessous dans l'annuaire et sur la fiche ; champ « Traduction française » dans le dossier du pro ; première traduction : « לוי הטכנאי ».
+2. ⬜ **Alléger les titres et boutons** des rubriques admin pas encore reprises (Demandes, Finances, Calendrier, Réglages…), sur iPhone.
+3. ⬜ **Contrôles complets restants** (essais sur émulateur, corrections si besoin) : transport (aller simple, aller-retour, aéroport avec et sans vol, scolaire, urgent, programmé, acomptes, annulations, plafond Netanya, suppléments) ; vitrines Vitrine / Business / Pack Pro (galeries, quotas, rubriques vides, agendas) ; restaurants (7 modèles, commandes, formules A et B) ; annuaire (filtres ville / métier / spécialité, compteurs).
+4. ⬜ **16. Version hébraïque complète** (en dernier) : interface client, annuaire, formulaires, assistance, messages ; relecture par une personne qui lit l'hébreu recommandée.
+
+### B. Ce qui dépend de Rebecca
+- 🟡 Publier les **règles v45** (page « Tout copier »).
+- 🟡 Catalogue : publier le Drainage (Slim & Lift) et la Boîte de rangement à maquillage (Epoxy) avec « Enregistrer ce qui manque » ; Coupe enfant → 60 ₪.
+- 🟡 Rouvrir l'Annuaire des professionnels (droits Pack Pro) ; Équipe › Jérémy : cases « Développement commercial ».
+- 🟡 Commandes Epoxy déjà remises : « 📦 Livrée ».
+- 🟡 Ménage des données de test restantes (demandes, clientes d'essai, pages « démo »).
+- 🟡 Essais réels : agenda iPhone (⏸ exemples si anomalie), un vrai Android et une tablette.
+- ⏸ Plafond de l'osek patur et mode de calcul : à confirmer avec le comptable (aujourd'hui « provisoire » dans Réglages).
+
+### C. Suggestions proposées le 4 déc. (à valider par Rebecca avant d'entrer dans la liste)
+Voir `docs/cahier-des-charges.md` § 12 quindecies.
+
 > **Mise à jour du 4 déc., 14 h 30 (PR #306)** — **point 15 terminé** : audit de sécurité, sauvegardes complétées + récupération des fiches disparues (règles **v45 à publier**), plan du site automatique, QR codes, guide administrateur et documentation technique. **Reste** : 16. Version hébraïque (en dernier).
 
 > **Mise à jour du 4 déc., 12 h 30 (PR #304)** — **point 14 terminé** : rubrique « Tournées groupées » (regroupement par secteur, rentabilité de la tournée entière, validation manuelle, livré / non livré / à repasser / Express, bilan, suivi client, messages WhatsApp), sans nouvelles règles Firebase. **Suite** : 15. Fin du projet · 16. Hébreu (en dernier).
@@ -71,9 +95,9 @@ Les décisions déjà validées ne sont pas reprises : elles sont dans `claude/r
 - ✅ Messages temporaires effacés après quelques secondes et au changement de rubrique ; champ de date vide remplacé par une liste des mois.
 - ✅ Import classé automatiquement (nom du fichier : rubrique, catégorie, interne, brouillon, anciennes grilles archivées).
 - 🟡 Essai sur ton iPhone (partie B).
-- ⬜ Corriger le texte des 25 PDF brouillons (« tout Israël », mention Chabbat des partenaires, longue distance, paiement, acompte mariée, RegenX, maintenance Digital, dépose Nails offerte pour tes poses) puis les repasser en « actif ».
-- ⏸ Slim & Lift : drainage à ajouter au catalogue après ta confirmation (prix et durée).
-- ⬜ Contrôle de cohérence PDF ↔ admin ↔ site client, rubrique par rubrique.
+- ✅ (PR #287 : 46 documents, 0 brouillon) Corriger le texte des 25 PDF brouillons (« tout Israël », mention Chabbat des partenaires, longue distance, paiement, acompte mariée, RegenX, maintenance Digital, dépose Nails offerte pour tes poses) puis les repasser en « actif ».
+- ✅ Drainage Slim & Lift 250 ₪ / 60 min ajouté (PR #285) ; publication dans la base = geste de Rebecca.
+- ✅ Contrôle de cohérence PDF ↔ admin ↔ site client (point 6, PR #285).
 
 ### 3. Stockage et sécurité des documents
 - ✅ Stockage Firestore découpé, gratuit, 25 Mo par fichier, 600 Mo réservés aux supports sur le 1 Go gratuit ; compteur, alertes 50 / 70 / 80 %, coûts estimés (0 ₪).
@@ -85,18 +109,18 @@ Les décisions déjà validées ne sont pas reprises : elles sont dans `claude/r
 
 ### 4. Catalogues
 - ✅ Grilles et catalogues générés : ramassage, 3 formules longue distance, RegenX (diagnostic seul), dépose Nails offerte, acompte mariée 40 %, maintenance Digital.
-- ⬜ Nouveaux visuels de couverture : Restaurants & Traiteurs, Boutiques & Commerces, Réseau de professionnels (ChatGPT), puis intégration.
+- ✅ Nouveaux visuels de couverture intégrés (PR #287).
 
 ### 5. Tarifs et moteur de calcul
-- ⬜ Comparer admin, PDF et moteur de réservation (transport, courses, Hatan & Kala, déménagement, scolaire, restaurants, pros, Beauté, Digital).
+- ✅ Comparaison admin / PDF / moteur (point 6, PR #285 ; catalogues en ligne comparés au code le 4 déc., PR #300).
 - ⬜ Vérifier plafond Netanya, prix fixes par ville, aller-retour, suppléments (nuit, urgence, attente, arrêts, bagages, péages).
 - ✅ Acompte mariée 40 % appliqué à la réservation Hair, même si la prestation de l'admin n'a pas son propre acompte (PR #278).
 - ✅ Contrôle ChatGPT du 3 déc. : plafond Netanya 100 ₪ et nuit +10 % sont bien les tarifs validés de la refonte des 25-26 nov. (45 ₪ = palier 5 km, 15 % = ancienne grille). Aucun changement.
 
 ### 6. Transport privé et coursier
-- ⬜ Montant estimatif longue distance affiché au client (moteur du Devis rapide réutilisé).
-- ⬜ Les 3 formules longue distance (Eilat : ⏸ attend ta validation).
-- ⬜ Fiches Transport et Coursier Rebecca Services dans l'annuaire.
+- ✅ Montant estimatif longue distance affiché au client (PR #285).
+- ✅ Les 3 formules longue distance ; Eilat indicatif validé (PR #285).
+- ✅ Fiches Transport et Coursier Rebecca Services dans l'annuaire (vérifié en ligne le 4 déc.).
 - ⬜ Test complet : aller simple, aller-retour, aéroport avec et sans vol, scolaire, urgent, programmé, acomptes, annulations, rentabilité avec retour à vide.
 
 ### 7. Livraisons et tournées groupées
@@ -107,8 +131,8 @@ Les décisions déjà validées ne sont pas reprises : elles sont dans `claude/r
 - ✅ Les trois formules et leurs délais affichés au client (PR #285).
 
 ### 8. Annuaire des professionnels
-- ⬜ Vrais logos des pros sur les cartes à la place des initiales.
-- ⬜ Un pro visible dans toutes ses sous-catégories pertinentes.
+- ✅ Vrais logos des pros sur les cartes (logo de la fiche, sinon logo de l'activité ; vérifié le 4 déc.).
+- ✅ Un pro visible dans toutes ses sous-catégories (categoriesDuPartenaire ; vérifié le 4 déc.).
 - ⬜ Contrôle des descriptions, coordonnées, filtres ville / métier / spécialité, compteurs.
 - ✅ Activités Rebecca Services toujours en tête ; validation manuelle conservée.
 
@@ -118,14 +142,14 @@ Les décisions déjà validées ne sont pas reprises : elles sont dans `claude/r
 
 ### 10. Restaurants
 - ⬜ Vérifier les 7 modèles, les commandes (site externe, panier WhatsApp, menu PDF), formules A et B, suivi des livreurs.
-- ⬜ Suivi des offres de lancement et des places restantes (10 premiers).
+- ✅ Offre des 10 premiers restaurants suivie (contrats signés, lot R1).
 
 ### 11. Prospection
-- 🟡 Rubrique en ligne (Suivi, Inscrits gratuits, Statistiques, relances J+3 / J+10 hors Chabbat, simulateur, proposition PDF).
+- ✅ Rubrique Prospection complète, parcours testé (PR #292).
 - ✅ Étapes du parcours, prochaine action, contrat restaurant reconnu, bouton Contrat, testé de bout en bout (PR #292).
 
 ### 12. Club Partenaires
-- ⬜ Construire le Club **désactivé** (scénario C), paramètres réglables ; ⏸ chiffres définitifs à valider par toi.
+- ✅ Club Partenaires construit, 12 mois, validation manuelle (PR #285, décision du 3 déc. 18 h 30).
 
 ### 13 à 15. Beauté, Epoxy, Digital
 - ✅ Prestations, durées, réservations, rappels, cartes cadeaux vérifiés (Beauté, PR #300).

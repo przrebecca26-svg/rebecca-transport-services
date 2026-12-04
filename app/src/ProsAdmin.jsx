@@ -9,7 +9,7 @@ import { useRegistreClub, useReglagesClub } from "./clubBase.js";
 import {
   FORMULES_PRO, LANGUES, LIBELLES_ETAT_JUSTIF, STATUTS_PRO, TYPES_JUSTIF, ajouterJournal, alertesJustificatifs, changerStatut, dossierVide, raisonHorsAnnuaire, libellesInterets,
   erreursDossier, etatJustif, fichePublique, importerCandidature, formuleAvecPage, justificatifsDemandes, libelleFormule, libelleStatutPro, manquePourBadge,
-  nomCategorie, normaliserDossier, nouvelIdPro, statutsPossibles, annuairePublic, etatAbonnement, lireAbonnement, livraisonsDuPro, encaisseDe,
+  nomCategorie, normaliserDossier, nouvelIdPro, statutsPossibles, annuairePublic, etatAbonnement, lireAbonnement, repartirPaiement, encaisseCreation, livraisonsDuPro, encaisseDe,
   tableauReseau, nouveauCodeInvitation, lienEspacePro, messageInvitationPro, formuleAvecAgenda, activitesRSManquantes,
   champsEnHebreu, traductionsManquantes, TRADUCTIONS_INITIALES } from "./pricing/pros.js";
 import { statsRdv } from "./pricing/prosAgenda.js";
@@ -228,7 +228,8 @@ function EspaceProAdmin({ d, set, sauver, comptes, rdvs }) {
 // Abonnement mensuel : montant du devis accepté (recopié par Rebecca), paiements à part des livraisons
 function Abonnement({ d, setD }) {
   const ab = lireAbonnement(d.abonnement);
-  const [p, setP] = useState({ date: new Date().toLocaleDateString("sv-SE", { timeZone: "Asia/Jerusalem" }), montant: "", moyen: "Bit" });
+  const [p, setP] = useState({ date: new Date().toLocaleDateString("sv-SE", { timeZone: "Asia/Jerusalem" }), montant: "", moyen: "Bit", objet: "abonnement" });
+  const creation = encaisseCreation(d.abonnement);
   const etat = etatAbonnement(ab, new Date().toLocaleDateString("sv-SE", { timeZone: "Asia/Jerusalem" }));
   const maj = (x) => setD({ ...d, abonnement: { ...ab, ...x } });
   return (
@@ -244,12 +245,19 @@ function Abonnement({ d, setD }) {
         <label className="champ"><span>Paiement reçu le</span><input type="date" value={p.date} onChange={(e) => setP({ ...p, date: e.target.value })} /></label>
         <label className="champ"><span>Montant</span><input type="number" min="0" value={p.montant} onChange={(e) => setP({ ...p, montant: e.target.value })} /></label>
         <label className="champ"><span>Moyen</span><select value={p.moyen} onChange={(e) => setP({ ...p, moyen: e.target.value })}>{MOYENS.map((m) => <option key={m}>{m}</option>)}</select></label>
-        <button type="button" className="bouton-secondaire" onClick={() => Number(p.montant) > 0 && (maj({ paiements: [{ ...p, montant: Number(p.montant) }, ...ab.paiements] }), setP({ ...p, montant: "" }))}>+ Noter</button>
+        <label className="champ"><span>C'est pour</span><select value={p.objet} onChange={(e) => setP({ ...p, objet: e.target.value })}>
+          <option value="abonnement">L'abonnement du mois</option>
+          <option value="creation">Un versement de la création du site</option>
+          <option value="les-deux">Les deux en un seul paiement</option>
+        </select></label>
+        <button type="button" className="bouton-secondaire" onClick={() => { const lignes = repartirPaiement(p, ab.mensuel); if (lignes.length) { maj({ paiements: [...lignes, ...ab.paiements] }); setP({ ...p, montant: "" }); } }}>+ Noter</button>
       </div>
+      {p.objet === "les-deux" && <p className="tb-note">{ab.mensuel > 0 ? (Number(p.montant) > ab.mensuel ? `Sera noté : ${shek(ab.mensuel)} d'abonnement + ${shek(Math.round((Number(p.montant) - ab.mensuel) * 100) / 100)} de création.` : `Indique un montant supérieur à ${shek(ab.mensuel)} (l'abonnement du mois).`) : "Remplis d'abord « Montant par mois »."}</p>}
+      {creation > 0 && <p className="tb-note">🎨 Création du site : {shek(creation)} encaissé (compté à part des mois d'abonnement).</p>}
       {ab.paiements.map((x, i) => (
-        <p key={i} className="tb-note">{x.date.split("-").reverse().join("/")} · {shek(x.montant)} · {x.moyen} <button type="button" className="bouton-secondaire" onClick={() => maj({ paiements: ab.paiements.filter((_, n) => n !== i) })}>✕</button></p>
+        <p key={i} className="tb-note">{x.date.split("-").reverse().join("/")} · {shek(x.montant)} · {x.moyen} · {x.objet === "creation" ? "🎨 création" : "abonnement"} <button type="button" className="bouton-secondaire" onClick={() => maj({ paiements: ab.paiements.filter((_, n) => n !== i) })}>✕</button></p>
       ))}
-      <p className="tb-note">Pense à « Enregistrer » en bas. Ces paiements restent séparés des livraisons et de la création du site.</p>
+      <p className="tb-note">Pense à « Enregistrer » en bas. Ces paiements restent séparés des livraisons. Les versements de la création sont notés à part et ne comptent pas comme des mois d'abonnement.</p>
     </>
   );
 }

@@ -49,3 +49,19 @@ test("exports : fichier Epoxy et bloc Epoxy dans « Tout pour le comptable » (s
   egal(csvComptable({ debut: "2026-10-01", fin: "2026-10-31" }, { commandes }).includes("BOUTIQUE EPOXY"), false);
   egal(csvEpoxy(p, { commandes, personne: "jeremy" }).split("\r\n").length, 1);
 });
+
+import { lireSauvegarde, fichesDisparues, ficheAEcrire, COLLECTIONS_SAUVEGARDE, HORS_SAUVEGARDE } from "../src/pricing/sauvegarde.js";
+test("sauvegarde : les nouvelles collections sont couvertes, les fichiers lourds non", () => {
+  for (const c of ["contratsRestos", "assistance", "prospects", "prosComptes", "pagesProEdition", "codesCadeaux", "commandes", "admin"]) egal(COLLECTIONS_SAUVEGARDE.includes(c), true, c);
+  for (const c of HORS_SAUVEGARDE) egal(COLLECTIONS_SAUVEGARDE.includes(c), false, c);
+});
+test("récupération : lit les deux formats, ne propose que les fiches disparues, dates redevenues horodatages", () => {
+  const hebdo = lireSauvegarde(JSON.stringify({ type: "sauvegarde-complete-rebecca-services", date: "2026-11-29", donnees: { demandes: [{ id: "d1" }, { id: "d2", creeLe: "2026-11-20T08:00:00.000Z" }], "admin/tournee": { a: 1 }, "assistance/messages": [{ id: "m1" }] } }));
+  egal([Object.keys(hebdo.collections), hebdo.date], [["demandes"], "2026-11-29"]);
+  const manuel = lireSauvegarde(JSON.stringify({ exporteLe: "2026-12-01T10:00:00Z", demandes: [{ id: "d1" }], mouvements: [], depenses: [], autres: { clients: [{ id: "c1" }] } }));
+  egal(Object.keys(manuel.collections), ["demandes", "clients"]);
+  egal(lireSauvegarde("n'importe quoi").erreur.length > 0, true);
+  const d = fichesDisparues(hebdo.collections, { demandes: new Set(["d1"]) });
+  egal(d.demandes.map((x) => x.id), ["d2"]);
+  egal(ficheAEcrire(d.demandes[0], (s) => "TS:" + s), { creeLe: "TS:2026-11-20T08:00:00.000Z" });
+});

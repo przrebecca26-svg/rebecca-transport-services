@@ -4,7 +4,7 @@ import { db } from "./firebase.js";
 import { refDemandes, trierDemandes } from "./accesDemandes.js";
 import { indicateurs } from "./pricing/comptes.js";
 import { TYPES, decaler, libelle, periodeDe, suivantPossible } from "./pricing/bilan.js";
-import { COLLECTIONS_SAUVEGARDE, journalCsv, joursEntre, nomFichier, sauvegardeJson } from "./pricing/sauvegarde.js";
+import { COLLECTIONS_SAUVEGARDE, SOUS_COLLECTIONS, journalCsv, joursEntre, nomFichier, sauvegardeJson } from "./pricing/sauvegarde.js";
 import { faitPar } from "./pricing/reverser.js";
 import { lignesDe } from "./pricing/equipe.js";
 import SauvegardesAuto from "./components/SauvegardesAuto.jsx";
@@ -112,7 +112,21 @@ export default function Bilan({ personne = "tous" }) {
           /* collection non lisible pour ce compte : ignorée */
         }
       }
-      telecharger(nomFichier("sauvegarde", jour, "json"), sauvegardeJson({ demandes, mouvements, depenses, autres }), "application/json");
+      // 4 déc. 2026 : sous-collections (messages de chaque conversation d'assistance)
+      for (const [parent, sous] of Object.entries(SOUS_COLLECTIONS)) {
+        const tous = [];
+        for (const p of autres[parent] || []) {
+          try {
+            (await getDocs(collection(db, parent, p.id, sous))).docs.forEach((x) => tous.push({ id: x.id, conversation: p.id, ...x.data() }));
+          } catch { /* illisible : ignorée */ }
+        }
+        if (autres[parent]) autres[`${parent}/${sous}`] = tous;
+      }
+      // 4 déc. 2026 : toutes les demandes relues au moment de sauvegarder (la liste affichée, triée par date de création,
+      // laisserait de côté une demande sans cette date)
+      let toutes = demandes;
+      try { toutes = (await getDocs(refDemandes())).docs.map((x) => ({ id: x.id, ...x.data() })); } catch { /* liste affichée */ }
+      telecharger(nomFichier("sauvegarde", jour, "json"), sauvegardeJson({ demandes: toutes, mouvements, depenses, autres }), "application/json");
       noterSauvegarde(jour);
       setDerniere(jour);
     } catch {

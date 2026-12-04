@@ -93,3 +93,13 @@ test("après une tournée terminée : le colis livré ne revient pas, les colis 
   const tr = { ...T.nouvelleTournee({ id: "t9", secteur: "Beer Sheva", date: "2026-12-08", demandeIds: ["a", "b"] }), statut: "terminee", colis: [{ demandeId: "a", etat: "livre" }, { demandeId: "b", etat: "a_repasser" }] };
   egal(T.candidats(D, [T.normaliserTournee(tr)]).map((d) => d.id), ["b", "c"]);
 });
+
+import { vitrinesDe, ajouterAuPlan } from "../netlify/functions/sitemap.mjs";
+test("plan du site : les vitrines publiées s'ajoutent au plan fixe, sans doublon ni adresse étrangère", () => {
+  const annuaire = [{ siteDigital: "https://rebeccaservices.com/p/mode-et-tendances26" }, { siteDigital: "" }, { siteDigital: "https://ailleurs.com/p/x" }, { siteDigital: "https://rebeccaservices.com/p/mode-et-tendances26" }, { siteDigital: "https://rebeccaservices.com/p/<script>" }];
+  egal(vitrinesDe(annuaire), ["https://rebeccaservices.com/p/mode-et-tendances26"]);
+  const base = '<?xml version="1.0"?>\n<urlset>\n  <url><loc>https://rebeccaservices.com/</loc></url>\n</urlset>';
+  const plan = ajouterAuPlan(base, vitrinesDe(annuaire), "2026-12-04");
+  egal(plan.includes("<loc>https://rebeccaservices.com/p/mode-et-tendances26</loc><lastmod>2026-12-04</lastmod>"), true);
+  egal(ajouterAuPlan(plan, vitrinesDe(annuaire), "2026-12-05"), plan);
+});

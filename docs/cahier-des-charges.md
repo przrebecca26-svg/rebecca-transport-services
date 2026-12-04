@@ -509,3 +509,18 @@ Décisions de Rebecca (texte du 3 déc., 17 h 48), mises en œuvre sans toucher 
 - **Tests** : 1 657 / 1 657 (7 nouveaux). Empreinte de référence « financesAnnee » mise à jour après vérification : sans les nouveaux champs, elle est identique à l'ancienne (aucun calcul existant modifié).
 - **Essai émulateur** : course 30 ₪ + Cendrier Moyen × 2 livré → Mon mois « J'ai encaissé · 280 ₪ », détail Epoxy 250 ₪ ; Année « Boutique Epoxy (1 commande livrée) » ; fichier comptable avec la ligne Epoxy.
 - **Mise en ligne** : PR #302 (d173494), déploiement 6b126957d21324fd93b7733b prêt ; code publié vérifié (Finances, Mon mois, exports Epoxy dans le fichier Admin servi par le site), pages publiques sans erreur. L'affichage des Finances demande la connexion de Rebecca : à regarder dans Admin › Finances après la prochaine commande Epoxy livrée.
+
+### 12 terdecies. 4 déc. 2026, 11 h 15 – 12 h 30 — point 14 : tournées groupées (PR #304)
+
+Construit sur l'existant (audit du 3 déc. ; formules longue distance côté client de la PR #285 ; ordre des arrêts de `coursesGroupees.js` ; coût et couleurs de `etudePrix.js`). **Aucune nouvelle règle Firebase** : tournées dans `admin/tourneesGroupees` (Rebecca seule) ; suivi du client sur la demande et sur sa copie « suivi ».
+
+- **Rubrique admin « Tournées groupées »** (section Rebecca Services, Rebecca seule) :
+  - **Colis à regrouper** : livraisons, courses et petits déménagements en attente ou acceptés, formule Économique ou Standard (jamais Express, jamais un transport de personnes), regroupés par ville d'arrivée (nombre, recettes, distance) ; Rebecca coche les colis et crée la tournée à la date choisie.
+  - **Détail d'une tournée** : rentabilité de la tournée entière (recettes, km aller + arrêts + retour, durée, coût à 1,30 ₪/km, gain, gain par heure en couleur) ; **seuil de départ** réglable par tournée (par défaut : minimum rentable = coût + 40 ₪/h) ; arrêts dans le meilleur ordre avec Waze ; ajouter / retirer des colis avant le départ ; date modifiable.
+  - **Validation manuelle** : « ✔ Valider la tournée » ; si le seuil n'est pas atteint, confirmation obligatoire (« Tournée pas encore rentable… Valider quand même ? ») ; **jamais de départ automatique**.
+  - **En route** : chaque colis ✅ Livré / ↩︎ À repasser / ✖ Non livré (motif obligatoire) / ⚡ Passer en Express (sort de la tournée ; prix à revoir dans Demandes) ; « Terminer » seulement quand chaque colis est noté.
+  - **Bilan** : colis par état, recettes des colis livrés, coût, gain, gain par heure. Les colis non livrés / à repasser redeviennent disponibles pour la tournée suivante ; un colis livré ne revient jamais.
+  - **Messages WhatsApp prêts** pour chaque client (inscrit dans la tournée, départ confirmé, livré, non livré), sans prix, jamais envoyés tout seuls.
+- **Client** : dans Mon compte › Historique, une ligne « 📦 … » : prévu dans la prochaine tournée vers {ville}, départ confirmé le …, en route, livré, nouveau passage prévu.
+- **Formules et délais côté client** (Express / Standard / Économique « à la prochaine tournée confirmée ») : déjà en ligne depuis la PR #285.
+- **Tests** : 1 667 / 1 667 (10 nouveaux). **Essai émulateur** (iPhone 390 px) : 3 colis Beer Sheva + 1 Haïfa → tournée Beer Sheva créée ; rentabilité affichée (280 ₪ de recettes, seuil 606 ₪, il manque 326 ₪) ; validation → confirmation demandée puis validée ; en route ; Lea livrée, Yossi à repasser, Dana non livrée (« Absent ») ; terminée ; bilan 90 ₪ − 407 ₪ = −317 ₪ ; suivi de Dana mis à jour ; Dana et Yossi reviennent dans « à regrouper », pas Lea ; aucune erreur, pas de débordement.

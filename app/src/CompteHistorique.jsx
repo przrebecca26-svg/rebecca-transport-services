@@ -5,6 +5,7 @@ import { TARIFS } from "./pricing/config.js";
 import { WHATSAPP } from "./contact.js";
 import { lienWhatsApp } from "./pricing/navigation.js";
 import { detailsRefaire, lirePourboire, nomFavoriValide, nettoyer, peutAnnuler, statutSuivi } from "./profil.js";
+import { texteClient } from "./pricing/tourneesGroupees.js";
 import { dateFr } from "./CompteChamps.jsx";
 import Pourboire from "./Pourboire.jsx";
 import PayerPourboire from "./components/PayerPourboire.jsx";
@@ -185,6 +186,7 @@ export default function CompteHistorique({ client, onRefaire, onModifier }) {
             <p className="hist-quand">
               {dateFr(d.date)} à {d.heure}
             </p>
+            {d.tourneeGroupee && <p className="hist-paye">{texteClient(d.tourneeGroupee)}</p>}
             {d.avancement && <p className="hist-paye">🚗 {d.avancement}</p>}
             {d.avancement && /en route/i.test(d.avancement) && minutesAvant(d.arriveeEstimee, d.date) > 0 && <p className="hist-paye">⏱️ Arrivée dans {minutesAvant(d.arriveeEstimee, d.date)} min environ</p>}
             <p className="hist-prix">

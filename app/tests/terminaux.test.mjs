@@ -99,7 +99,7 @@ import { erreursInscription, inscriptionVide } from "../src/pricing/pros.js";
 section("Inscription : osek");
 const insc = (x) => ({ ...inscriptionVide(), nomCommercial: "Salon Test", prenom: "A", nom: "B", categorie: "beaute", metier: "Coiffeuse", description: "Coiffure à domicile à Netanya, sur rendez-vous.", villes: "Netanya", telephone: "0541234567", whatsapp: "0541234567", independant: true, conditions: true, ...x });
 test("référencement gratuit sans osek : accepté", () => vrai(!erreursInscription(insc({ formule: "referencement", osek: "" })).osek));
-test("formule payante sans osek : refusé", () => vrai(!!erreursInscription(insc({ formule: "vitrine", osek: "" })).osek));
+test("formule payante sans osek : accepté (décision du 4 déc., 13 h 01)", () => vrai(!erreursInscription(insc({ formule: "vitrine", osek: "" })).osek));
 test("osek tapé mais faux : refusé", () => vrai(!!erreursInscription(insc({ formule: "referencement", osek: "12" })).osek));
 
 section("Catégorie Coursiers « Prochainement » (3 déc.)");

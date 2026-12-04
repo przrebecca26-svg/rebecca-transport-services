@@ -576,9 +576,9 @@ export function erreursInscription(f) {
   const e = erreursDossier(normaliserDossier(f));
   if (!f.prenom || !f.nom) e.prenom = "Prénom et nom obligatoires.";
   if (!f.description || String(f.description).trim().length < 20) e.description = "Présentez votre activité (20 caractères minimum).";
-  // 3 déc. 2026 (Rebecca) : osek facultatif pour le référencement gratuit ; obligatoire pour une formule payante
-  // (et pour le badge « Partenaire vérifié », qui demande déjà le justificatif d'osek)
-  if (f.formule && f.formule !== "referencement" && !/^\d{6,10}$/.test(String(f.osek || "").replace(/\D/g, ""))) e.osek = "Numéro d'osek obligatoire (6 à 10 chiffres).";
+  // 4 déc. 2026, 13 h 01 (Rebecca) : osek FACULTATIF pour toutes les formules, gratuites ou payantes (remplace la
+  // décision du 3 déc.) : le pro encaisse ses propres clientes ; Rebecca déclare ce qu'elle facture. S'il est donné,
+  // il doit compter 6 à 10 chiffres (contrôle de erreursDossier). Il reste demandé pour le badge « Partenaire vérifié ».
   if (!f.independant) e.independant = "Cochez cette case pour continuer.";
   if (!f.conditions) e.conditions = "Acceptez les conditions pour continuer.";
   return e;

@@ -1784,6 +1784,8 @@ export const HE = {
   "Pas encore de logo ?": "עדיין אין לכם לוגו?",
   "2 propositions, 2 séries de corrections, fichiers PNG (fond transparent) et JPG. Le logo vous appartient une fois payé.": "2 הצעות, 2 סבבי תיקונים, קבצי PNG (רקע שקוף) ו-JPG. הלוגו שלכם אחרי התשלום.",
   "Le logo, plus une version ronde pour Instagram et WhatsApp, une version noir et blanc, vos couleurs et polices notées.": "הלוגו, ובנוסף גרסה עגולה לאינסטגרם ולוואטסאפ, גרסה בשחור־לבן, והצבעים והגופנים שלכם מתועדים.",
+  "Facultatif. Demandé seulement pour le badge « Partenaire vérifié ».": "לא חובה. נדרש רק לתג «שותף מאומת».",
+  "N° d'osek facultatif, pour toutes les formules ; demandé seulement pour le badge « Partenaire vérifié ».": "מספר עוסק לא חובה, בכל החבילות; נדרש רק לתג «שותף מאומת».",
 };
 
 // Textes avec une partie qui change (nombres, prénoms, dates) : [motif, traduction]

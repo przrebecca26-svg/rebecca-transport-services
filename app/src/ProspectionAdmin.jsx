@@ -74,7 +74,7 @@ function FicheProspect({ initial, categories, dossiers, onFermer, auj, moi, tous
     try {
       await enregistrerDossiers([d, ...(dossiers || [])], categories);
       const q = ajouterEchange({ ...p, dossierCree: d.id }, { date: auj, type: "note", texte: `Dossier partenaire créé (Brouillon) dans l'Annuaire des professionnels` });
-      await enregistrer(q, "✓ Dossier partenaire créé en « Brouillon » dans l'Annuaire des professionnels. Complète-le (osek pour une formule payante, photos) puis accepte-le.");
+      await enregistrer(q, "✓ Dossier partenaire créé en « Brouillon » dans l'Annuaire des professionnels. Complète-le (photos, osek s'il en a un) puis accepte-le.");
     } catch (x) { setInfo("Création du dossier impossible. Vérifie la connexion."); }
     return undefined;
   };

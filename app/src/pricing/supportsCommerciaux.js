@@ -152,6 +152,7 @@ export function grillePros(g, club = null) {
     sections: [
       { titre: "Formules", lignes: [{ libelle: "Référencement dans l'annuaire", valeur: "gratuit" }, ligne("Vitrine", g.vitrine), ligne("Business", g.business), ligne(`Pack Pro${g.packPro && g.packPro.contenu ? ` (${g.packPro.contenu})` : ""}`, g.packPro)], notes: g.engagementMois ? [`Engagement : ${g.engagementMois} mois.`] : [] },
       { titre: "Modules Business (en plus)", lignes: (g.modules || []).map((x) => ligne(x.nom, x)), notes: [] },
+      { titre: "Options ponctuelles (avec toute formule)", lignes: (Array.isArray(g.extras) && g.extras.length ? g.extras : [{ nom: "Création de logo", creation: 290 }, { nom: "Logo + déclinaisons", creation: 490 }]).map((x) => ({ libelle: x.nom, valeur: `${shek(x.creation)}, une fois` })), notes: ["Pour les clients qui n'ont pas encore de logo ; le logo appartient au client une fois payé."] },
       ...conditionsPros(g),
       ...(club ? [{ titre: `${club.titre} (adhésion gratuite)`, lignes: club.lignes, notes: [club.accroche, club.validite, ...club.conditions] }] : []),
     ],

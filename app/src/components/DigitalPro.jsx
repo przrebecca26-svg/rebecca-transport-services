@@ -21,7 +21,14 @@ export const GRILLE_DEPART = {
   ],
   packPro: { creation: 890, mois: 59, contenu: "Agenda, fichier clients, rappels et statistiques" },
   engagementMois: 6,
+  // 4 déc. 2026, 12 h 27 (Rebecca) : options ponctuelles, avec toute formule (création seulement, pas d'abonnement)
+  extras: [
+    { id: "logo", nom: "Création de logo", creation: 290, detail: "2 propositions, 2 séries de corrections, fichiers PNG (fond transparent) et JPG ; le logo appartient au client une fois payé" },
+    { id: "logoplus", nom: "Logo + déclinaisons", creation: 490, detail: "le logo, plus une version ronde pour Instagram et WhatsApp, une version noir et blanc, les couleurs et polices notées" },
+  ],
 };
+// options ponctuelles d'une grille enregistrée avant le 4 déc. : celles de départ
+export const extrasDe = (g) => (Array.isArray(g && g.extras) && g.extras.length ? g.extras : GRILLE_DEPART.extras);
 export function useGrilleDigitalPro() {
   const [g, setG] = useState(GRILLE_DEPART);
   useEffect(() => onSnapshot(doc(db, "reglages", "digitalPro"), (s) => { try { if (s.exists()) setG({ ...GRILLE_DEPART, ...JSON.parse(s.data().json || "{}") }); } catch { /* grille de départ */ } }, () => {}), []);
@@ -49,6 +56,7 @@ export default function DigitalPro() {
         </label>
       ))}
       <p><b>Pack Pro · {g.packPro.creation} ₪ + {g.packPro.mois} ₪/mois</b> : {g.packPro.contenu}.</p>
+      <p><b>Pas encore de logo ?</b> {extrasDe(g).map((x) => `${x.nom} : ${x.creation} ₪`).join(" · ")} (une seule fois, avec n'importe quelle formule).</p>
       {choix.length > 0 && <p>Votre estimation Business : <b>{g.business.creation + somme("creation")} ₪</b> puis <b>{g.business.mois + somme("mois")} ₪/mois</b>.</p>}
       <p className="tb-note">Engagement {g.engagementMois} mois, une petite modification par mois incluse. Tarifs de lancement. Factures : à relier à votre logiciel agréé.</p>
       <a className="bouton" href={lienWhatsApp(WHATSAPP, message)} target="_blank" rel="noopener noreferrer">💬 Je suis intéressé(e)</a>
@@ -61,7 +69,8 @@ export function DigitalProAdmin() {
   const g = useGrilleDigitalPro();
   const [f, setF] = useState(null);
   const [info, setInfo] = useState("");
-  const v = f || g;
+  const v0 = f || g;
+  const v = { ...v0, extras: extrasDe(v0) };
   const num = (x) => Math.max(0, Math.round(Number(x) || 0));
   const set = (chemin, val) => {
     const n = JSON.parse(JSON.stringify(v));
@@ -77,6 +86,7 @@ export function DigitalProAdmin() {
       {champ("Business création", ["business", "creation"], v.business.creation)}{champ("Business / mois", ["business", "mois"], v.business.mois)}
       {v.modules.map((m, i) => <div key={m.id}>{champ(`${m.nom} création`, ["modules", i, "creation"], m.creation)}{champ("/ mois", ["modules", i, "mois"], m.mois)}</div>)}
       {champ("Pack Pro création", ["packPro", "creation"], v.packPro.creation)}{champ("Pack Pro / mois", ["packPro", "mois"], v.packPro.mois)}
+      {v.extras.map((x, i) => <div key={x.id}>{champ(`${x.nom} (une fois)`, ["extras", i, "creation"], x.creation)}</div>)}
       {champ("Engagement (mois)", ["engagementMois"], v.engagementMois)}
       <div className="tb-actions">
         <button type="button" className="tb-bouton" disabled={!f} onClick={() => setDoc(doc(db, "reglages", "digitalPro"), { json: JSON.stringify(f), majLe: serverTimestamp() }).then(() => { setInfo("✓ Prix enregistrés (visibles sur la page Digital)."); setF(null); }, () => setInfo("Enregistrement impossible."))}>Enregistrer</button>

@@ -5,7 +5,7 @@ import "./pages-pro-admin.css";
 import PageProVue from "./components/PageProVue.jsx";
 import {
   DISPOSITIONS, LIBELLES_COULEURS, MAX_GALERIE, MAX_PRODUITS, MODELES, POLICES, SECTIONS, STATUTS_PAGE, STATUTS_PREPARATION,
-  abonnementDepuisContrat, adresseDepuisNom, adresseUnique, ajouterJournalPage, calculTarif, changerModele, compteurEspace, contratDepuisTarif,
+  abonnementDepuisContrat, adresseDepuisNom, adresseUnique, ajouterJournalPage, calculTarif, EXTRAS_DEFAUT, changerModele, compteurEspace, contratDepuisTarif,
   contratEnVigueur, dupliquerPage, enLigne, enMo, erreursPage, libelleStatutPage, lienApercu, lienPage, lienWhatsAppPage, modele, modifsNonPubliees,
   nombrePhotos, normaliserPage, pagePublique, pageVide, poidsPhotos, restaurerVersion, sectionsDePage, sectionsPermises,
   formulePage, modelesPour, offreLancement, pageDepuisFicheResto, appliquerEditionPro,
@@ -646,12 +646,19 @@ function TarifClient({ page, setPage, grille, formule, modules, suivi = "", appl
         <h4 style={{ marginTop: 0 }}>Tarif de ce client</h4>
         {page.demo && <p className="tb-note">🎭 Page de démonstration : rien n'est facturé, aucun abonnement n'est démarré.</p>}
         <p className="tb-note">Prix de départ = ta grille. Change ce que tu veux pour ce client : ta grille n'est pas modifiée, et un tarif accepté ne change plus jamais, même si tu modifies ta grille.</p>
+        {/* 4 déc. 2026 : options ponctuelles (logo…) ; prix modifiable, remise ou offerte comme les autres lignes */}
+        <div className="pg-case" style={{ display: "block" }}>
+          <b>Options ponctuelles</b>
+          {(Array.isArray(grille && grille.extras) && grille.extras.length ? grille.extras : EXTRAS_DEFAUT).map((x) => (
+            <label key={x.id} className="pg-case"><input type="checkbox" checked={t.extras.includes(x.id)} onChange={(e) => majT({ extras: e.target.checked ? [...t.extras, x.id] : t.extras.filter((y) => y !== x.id) })} /> {x.nom} ({x.creation} ₪, une fois)</label>
+          ))}
+        </div>
         <table className="pg-table"><thead><tr><th></th><th>Création</th><th>Par mois</th></tr></thead><tbody>
           {c.lignes.map((l, i) => (
             <tr key={l.nom}>
               <td>{l.nom}{l.offerte ? " 🎁" : ""}</td>
               <td><input type="number" min="0" inputMode="decimal" value={i === 0 ? t.creation ?? "" : (t.options[l.id] || {}).creation ?? ""} placeholder={String(l.grilleCreation)} disabled={l.offerte} onChange={(e) => (i === 0 ? majT({ creation: nombre(e.target.value) }) : majOpt(l.id, { creation: nombre(e.target.value) }))} /></td>
-              <td><input type="number" min="0" inputMode="decimal" value={i === 0 ? t.mensuel ?? "" : (t.options[l.id] || {}).mensuel ?? ""} placeholder={String(l.grilleMensuel)} disabled={l.offerte} onChange={(e) => (i === 0 ? majT({ mensuel: nombre(e.target.value) }) : majOpt(l.id, { mensuel: nombre(e.target.value) }))} /></td>
+              <td>{l.ponctuelle ? <small>une fois</small> : <input type="number" min="0" inputMode="decimal" value={i === 0 ? t.mensuel ?? "" : (t.options[l.id] || {}).mensuel ?? ""} placeholder={String(l.grilleMensuel)} disabled={l.offerte} onChange={(e) => (i === 0 ? majT({ mensuel: nombre(e.target.value) }) : majOpt(l.id, { mensuel: nombre(e.target.value) }))} />}</td>
             </tr>
           ))}
         </tbody></table>

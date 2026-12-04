@@ -221,3 +221,9 @@ Ce réglage évite d'indexer inutilement le contenu des fichiers. Il ne change r
 - [ ] Relire les textes des catalogues ajoutés (ramassage, longue distance, RegenX, maintenance Digital) : style et clarté seulement.
 - [ ] Proposer des réponses aux objections et des arguments de vente. Claude vérifie leur cohérence avec le site avant de les intégrer.
 - [ ] En toute fin de projet : relire la traduction en hébreu.
+
+### 4 déc. 2026, 13 h 45 — Paiements des vitrines (Déployé et vérifié)
+- PR #324 : dossier pro › Abonnement mensuel, choix « C'est pour » (abonnement / versement de la création / les deux). Un paiement « les deux » (ex. 181,50) est noté en deux lignes (59 abonnement + 122,50 création) ; la création ne compte pas comme mois d'abonnement.
+- PR #325 : photo de preuve de paiement facultative (🧾), gardée en privé (admin/prosPaie_*), aucune règle Firebase à publier.
+- Tests 1729/1729 ; déploiement 6b12a80a vérifié (fichiers en ligne identiques au build).
+- Rappel : les couleurs de chaque vitrine sont déjà modifiables (Pages des pros › Style › « Couleurs du professionnel »).

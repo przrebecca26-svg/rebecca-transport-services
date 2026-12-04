@@ -92,9 +92,13 @@ const SYNONYMES = [
   ["mariage", "maries", "hatan", "kala"],
 ];
 const racine = (m) => (m.length >= 6 ? m.slice(0, 5) : m.length >= 4 ? m.slice(0, 4) : m);
-const motCorrespond = (q, cible) => cible.some((c) => {
-  const r = racine(c), rq = racine(q);
-  return r.startsWith(rq) || (r.length >= 4 && rq.startsWith(r)) || (q.length >= 5 && c.length >= 4 && proche(q.slice(0, Math.max(5, Math.min(q.length, c.length))), c.slice(0, Math.max(5, Math.min(q.length, c.length)))));
+// flou = tolérance aux fautes de frappe ; seulement pour le mot tapé, jamais pour ses synonymes (sinon « repas »,
+// synonyme de « sushi », trouvait « réparation »)
+const motCorrespond = (q, cible, flou = true) => cible.some((c) => {
+  // 4 déc. 2026 (contrôles complets) : un mot court cherché (4-5 lettres) doit commencer le mot de la fiche en entier
+  // (« repas » ne trouve plus « réparation », « coupe » ne trouve plus « couleur ») ; les mots longs gardent la racine.
+  const r = racine(c), rq = q.length >= 6 ? racine(q) : q;
+  return r.startsWith(rq) || (r.length >= 4 && rq.startsWith(r)) || (flou && q.length >= 5 && c.length >= 4 && proche(q.slice(0, Math.max(5, Math.min(q.length, c.length))), c.slice(0, Math.max(5, Math.min(q.length, c.length)))));
 });
 const equivalents = (q) => {
   const l = [q];
@@ -105,7 +109,7 @@ const equivalents = (q) => {
 export function correspond(texte, cible) {
   const t = mots(texte);
   const c = mots(cible);
-  return t.length > 0 && t.every((q) => equivalents(q).some((e) => motCorrespond(e, c)));
+  return t.length > 0 && t.every((q) => equivalents(q).some((e) => motCorrespond(e, c, e === q)));
 }
 // Même chose sans synonymes : sert à classer d'abord ce qui correspond mot pour mot (« aéroport » → Aéroport)
 export function correspondDirect(texte, cible) {

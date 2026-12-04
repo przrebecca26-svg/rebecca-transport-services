@@ -1,10 +1,15 @@
 import { useEffect, useState } from "react";
-import { collection, onSnapshot, query, where } from "firebase/firestore";
+import { collection, doc, onSnapshot, query, where } from "firebase/firestore";
 import { db } from "./firebase.js";
 import { refDemandes } from "./accesDemandes.js";
 import { avisADemander, rappelsDemain, recusAFaire, relancesClientes } from "./pricing/finCourse.js";
 import { rappelsRdvDemain } from "./pricing/suiteClient.js";
 import { aTraiterAssistance } from "./pricing/assistance.js";
+import { compteProspection, incidentsOuverts } from "./pricing/compteurs.js";
+import { lireCommercial } from "./pricing/espaceEquipe.js";
+import { analyserClub } from "./pricing/club.js";
+import { useDossiersPros } from "./prosBase.js";
+import { useReglagesClub, useRegistreClub } from "./clubBase.js";
 
 // COMPTEURS DU MENU (15 nov. 2026, demande de Rebecca) : a cote de chaque rubrique, le nombre de choses a traiter,
 // pour savoir ou aller voir sans ouvrir chaque onglet.
@@ -24,7 +29,7 @@ function useCompte(actif, fabrique, filtre = () => true) {
   return n;
 }
 
-export function useCompteurs(role) {
+export function useCompteurs(role, fiche = null, moiId = "") {
   const admin = role === "admin";
   const equipe = role === "admin" || role === "equipe";
   const demandes = useCompte(equipe, () => refDemandes(), (d) => d.statut === "en attente");
@@ -44,7 +49,23 @@ export function useCompteurs(role) {
   const pros = useCompte(admin, () => collection(db, "prosCandidatures"));
   // 27 nov. 2026 : cartes cadeaux annoncées payées par l'acheteur, à confirmer
   const cartesAConfirmer = useCompte(admin, () => query(collection(db, "cartesCadeaux"), where("statut", "==", "a_payer")), (c) => !!c.annonceLe);
-  const partenaires = (candidats || 0) + (aActiver || 0) + (restosSignes || 0) + (avenants || 0) + (menus || 0);
+  // 4 déc. 2026 (point 9 bis) : relances et rendez-vous de prospection du jour, incidents coursiers ouverts, récompenses du Club prêtes
+  const droitProsp = admin || (role === "equipe" && fiche && lireCommercial(fiche.commercial).prospection);
+  const [prospection, setProspection] = useState(0);
+  useEffect(() => {
+    if (!droitProsp) { setProspection(0); return undefined; }
+    return onSnapshot(collection(db, "prospects"), (s) => setProspection(compteProspection(s.docs.map((x) => ({ id: x.id, json: x.data().json })), new Date().toLocaleDateString("sv-SE", { timeZone: "Asia/Jerusalem" }), admin ? "" : moiId)), () => setProspection(0));
+  }, [droitProsp, admin, moiId]);
+  const [incidents, setIncidents] = useState(0);
+  useEffect(() => (admin ? onSnapshot(doc(db, "admin", "coursiersIncidents"), (s) => setIncidents(incidentsOuverts(s.exists() ? s.data().json : "")), () => setIncidents(0)) : undefined), [admin]);
+  const dossiersPros = useDossiersPros(admin);
+  const reglagesClub = useReglagesClub();
+  const registreClub = useRegistreClub(admin);
+  let club = 0;
+  try {
+    if (admin && dossiersPros && reglagesClub && registreClub) club = analyserClub(dossiersPros, reglagesClub, registreClub, new Date().toLocaleDateString("sv-SE", { timeZone: "Asia/Jerusalem" })).recompenses.filter((r) => r.statut === "en_attente" && r.pret).length;
+  } catch { club = 0; }
+  const partenaires = (incidents || 0) + (candidats || 0) + (aActiver || 0) + (restosSignes || 0) + (avenants || 0) + (menus || 0);
   // 17 nov. 2026 : rappels, avis, relances et recus a faire (onglet Aujourd'hui du Tableau de bord)
   const [aFaire, setAFaire] = useState(0);
   useEffect(() => {
@@ -62,5 +83,5 @@ export function useCompteurs(role) {
     if (!admin) return undefined;
     return onSnapshot(query(collection(db, "paiementsDeclares"), where("statut", "==", "a confirmer")), (s) => setDeclares(new Set(s.docs.map((x) => { const p = x.data(); return `${p.resId}|${p.montant}|${p.sorte}`; })).size), () => setDeclares(0));
   }, [admin]);
-  return { tableau: aFaire + declares, demandes, ramassage, "commandes-epoxy": epoxy, equipe: acces, clients: (recharges || 0) + (cartesAConfirmer || 0), pros, "projets-digital": digital, partenaires, assistance };
+  return { tableau: aFaire + declares, demandes, ramassage, "commandes-epoxy": epoxy, equipe: acces, clients: (recharges || 0) + (cartesAConfirmer || 0), pros: (pros || 0) + club, prospection, "projets-digital": digital, partenaires, assistance };
 }

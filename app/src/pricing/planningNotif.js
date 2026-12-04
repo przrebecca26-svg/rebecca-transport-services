@@ -154,6 +154,8 @@ export const SOURCES_SITE = [
   // proposés par un restaurant, liste d'attente beauté. Les inscriptions des pros demandent les règles v41 (lecture robot).
   { collection: "prosCandidatures", texte: (d) => { let j = {}; try { j = JSON.parse(d.json || "{}") || {}; } catch { j = {}; } return { titre: "📇 Nouvelle inscription à l'annuaire", corps: [court(j.nomCommercial || [j.prenom, j.nom].filter(Boolean).join(" "), 40), court(j.metier, 30), court(j.villes, 30)].filter(Boolean).join(" · ") || "Un professionnel attend ta vérification" }; } },
   { collection: "menusRestos", champ: "majLe", texte: (d) => (d.statut === "a_valider" ? { titre: "🍽️ Menu de restaurant à valider", corps: "Un restaurant partenaire a proposé son menu" } : null) },
+  // 4 déc. 2026 (point 9 bis) : un pro Business ou Pack Pro a publié lui-même des changements sur sa vitrine
+  { collection: "pagesProEdition", champ: "majLe", texte: (d) => ({ titre: "✏️ Vitrine modifiée par un professionnel", corps: `${court(d.auteur || "Un professionnel", 40)} a publié des changements sur sa vitrine (déjà en ligne)` }) },
   { collection: "listeAttente", texte: (d) => ({ titre: "⏳ Inscription sur liste d'attente", corps: `${court(d.prenom, 30)} · ${court(d.service, 20)} · ${String(d.date || "").split("-").reverse().slice(0, 2).join("/")}` }) },
   { collection: "cartesCadeaux", champ: "annonceLe", cle: "cartesCadeauxPaye", texte: (d) => ({ titre: "💰 Carte cadeau payée (à confirmer)", corps: `${d.montant} ₪ par ${d.moyen} · ${court(d.acheteurNom, 30)} pour ${court(d.pourNom, 30)}` }) },
 ];

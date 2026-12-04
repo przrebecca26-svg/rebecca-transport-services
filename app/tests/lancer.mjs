@@ -71,6 +71,7 @@ await import("./finCourse.test.mjs");
 await import("./suiteClient.test.mjs");
 await import("./parts.test.mjs");
 await import("./prospection.test.mjs");
+await import("./compteurs.test.mjs");
 await import("./propositionCommerciale.test.mjs");
 await import("./supportsCommerciaux.test.mjs");
 await import("./longueDistanceClient.test.mjs");

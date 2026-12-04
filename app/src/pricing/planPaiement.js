@@ -102,6 +102,46 @@ export function paiementsPourEcheance(e, { date, moyen, preuve = "" }) {
   ];
 }
 
+// 4 déc. 2026, 14 h 29 (Rebecca) : un paiement déjà noté (ex. 181,50 noté « abonnement ») est RÉPARTI selon l'échéancier
+// de son mois — création + abonnement — sans créer un deuxième encaissement (mêmes date, moyen et preuve).
+export function repartirSelonPlan(plan, paiement, paiementsDuMois = []) {
+  const p = lirePlan(plan);
+  if (!p || !paiement || !(Number(paiement.montant) > 0)) return null;
+  const mois = paiement.echeance || paiement.mois || String(paiement.date || "").slice(0, 7);
+  const e = echeancesDuPlan(p, paiement.date || "", 2).find((x) => x.cle === mois);
+  if (!e) return null;
+  const m = arrondi(paiement.montant);
+  // ce qui est déjà noté ce mois-ci par d'autres lignes compte d'abord pour l'abonnement
+  const autres = (paiementsDuMois || []).filter((x) => x !== paiement);
+  const aboDeja = arrondi(autres.filter((x) => x.objet !== "creation").reduce((s, x) => s + (Number(x.montant) || 0), 0));
+  const abo = arrondi(Math.max(0, Math.min(m, e.abonnement - aboDeja)));
+  const cre = arrondi(m - abo);
+  const base = { date: paiement.date, moyen: paiement.moyen, echeance: mois, ...(paiement.preuve ? { preuve: paiement.preuve } : {}) };
+  return [...(abo > 0 ? [{ ...base, montant: abo, objet: "abonnement" }] : []), ...(cre > 0 ? [{ ...base, montant: cre, objet: "creation" }] : [])];
+}
+// Paiements à répartir : notés sans échéance alors qu'un échéancier existe, sur un mois qui contient de la création
+export function paiementsARepartir(plan, paiements = []) {
+  const p = lirePlan(plan);
+  if (!p || !p.creation.length) return [];
+  const moisCreation = new Set(p.creation.map((c) => c.date.slice(0, 7)));
+  return (paiements || []).map((x, i) => ({ x, i })).filter(({ x }) => x && !x.echeance && moisCreation.has(x.mois || String(x.date || "").slice(0, 7)));
+}
+// Facilité de paiement : mensualités de la création réglées et reste à encaisser sur cette période (création + abonnement)
+export function bilanFacilite(plan, paiements = [], aujourdhui = "") {
+  const et = etatPlan(plan, paiements, aujourdhui);
+  const p = lirePlan(plan);
+  if (!p || p.creation.length < 2) return null;
+  const moisCreation = new Set(p.creation.map((c) => c.date.slice(0, 7)));
+  const lignes = et.lignes.filter((l) => moisCreation.has(l.cle));
+  return {
+    nb: p.creation.length,
+    reglees: lignes.filter((l) => l.statut === "recu").length,
+    reste: arrondi(lignes.reduce((s, l) => s + l.reste, 0)),
+    abonnementEncaisse: arrondi((paiements || []).filter((x) => x && x.objet !== "creation").reduce((s, x) => s + (Number(x.montant) || 0), 0)),
+    ensuite: p.mensuel,
+  };
+}
+
 // Message WhatsApp de rappel (48 h avant, ou en retard) : montant total et détail
 export function messageRappel({ prenom = "", nomCommercial = "", e, liensPaiement = {}, enRetard = false }) {
   const p = String(prenom || "").trim().split(/\s+/)[0];

@@ -9,7 +9,10 @@ import {
   contratEnVigueur, dupliquerPage, enLigne, enMo, erreursPage, libelleStatutPage, lienApercu, lienPage, lienWhatsAppPage, modele, modifsNonPubliees,
   nombrePhotos, normaliserPage, pagePublique, pageVide, poidsPhotos, restaurerVersion, sectionsDePage, sectionsPermises,
   formulePage, modelesPour, offreLancement, pageDepuisFicheResto, appliquerEditionPro,
+  adapterTextesMetier, completerPageDepuisFiche, ETAPES_PARCOURS, ETAPES_MANUELLES, nomSection, intituleSection,
 } from "./pricing/pagesPro.js";
+import { lirePlan } from "./pricing/planPaiement.js";
+import { query as requeteFs, where as ouFs } from "firebase/firestore";
 import { fraisCreationMenu, moisMenuLancement, offreLancementMenu, prixMenuLancement, prixMenuMensuel } from "./menusRestosBase.js";
 import { useVitrineRestos } from "./vitrineRestosBase.js";
 import { CATEGORIES_DEFAUT, FORMULES_PRO, dossierVide, etatAbonnement, libelleFormule, normaliserDossier, nouvelIdPro, ajouterJournal } from "./pricing/pros.js";
@@ -21,7 +24,7 @@ import {
 import { SITE_OFFICIEL } from "./site.js";
 import { DUREES_CALCUL, coutSurDuree, messageProposition, propositionDepuisCalcul, propositionPdf } from "./pricing/propositionCommerciale.js";
 import { partagerPdf } from "./pricing/pdfSimple.js";
-import { codeSignature, contratASigner, contratProPdf, echeancierCreation, messageContrat, messageSignature, numeroContrat } from "./pricing/contratPro.js";
+import { texteContrat, lienSignature, codeSignature, contratASigner, contratProPdf, echeancierCreation, messageContrat, messageSignature, numeroContrat } from "./pricing/contratPro.js";
 import { lienWhatsApp } from "./pricing/navigation.js";
 import { addDoc, collection, doc as docRef, onSnapshot as ecouter, setDoc as ecrireDoc, serverTimestamp as horodatage } from "firebase/firestore";
 import { MAX_MES_MODELES, ajouterMonModele, appliquerMonModele, commeModeleSite, lireMesModeles, modeleDepuisPage } from "./pricing/mesModeles.js";
@@ -410,6 +413,7 @@ function Editeur({ pageInitiale, pages, dossiers, categories, grille, onRetour, 
       {info && <p className="erreur" role="alert" onClick={() => setInfo("")}>{info}</p>}
       {envoi && <p className="tb-note">⏳ {envoi}</p>}
 
+      {onglet === "contenu" && !resto && dossier && <SyncFiche page={page} setPage={setPage} dossier={dossier} />}
       {onglet === "contenu" && (
         <div className="pp-bloc">
           <Champ label="Étape de la page"><select value={STATUTS_PREPARATION.includes(page.statut) ? page.statut : ""} disabled={!STATUTS_PREPARATION.includes(page.statut)} onChange={(e) => setPage((p) => ajouterJournalPage({ ...p, statut: e.target.value }, `Étape : ${libelleStatutPage(e.target.value)}`))}>
@@ -551,10 +555,12 @@ function Editeur({ pageInitiale, pages, dossiers, categories, grille, onRetour, 
 
       {onglet === "sections" && (
         <div className="pp-bloc">
-          <p className="tb-note">Active, désactive et range les sections. Les sections grisées ne sont pas comprises dans la formule {libelleFormule(formule)} : elles apparaissent toutes seules si tu changes son forfait (onglet « Forfait et tarif »).</p>
+          <p className="tb-note">Active, désactive, renomme et range les sections. Une section vide (ex. « Livraison » pour une prestataire) n'apparaît jamais sur la page. Les sections grisées ne sont pas comprises dans la formule {libelleFormule(formule)} : elles apparaissent toutes seules si tu changes son forfait (onglet « Forfait et tarif »).</p>
           {sectionsDePage(page.sections, formule, modules).map((s, i, l) => (
             <div key={s.id} className={`pg-section ${s.permise ? "" : "grise"}`}>
               <label className="pg-case"><input type="checkbox" disabled={!s.permise} checked={s.actif} onChange={(e) => setPage((p) => ({ ...p, sections: sectionsDePage(p.sections, formule, modules).map(({ id, actif }) => ({ id, actif: id === s.id ? e.target.checked : actif })) }))} /> {SECTIONS.find((x) => x.id === s.id).nom}{!s.permise && " (pas dans sa formule)"}</label>
+              {/* 4 déc. 2026 : titre affiché sur la page (ex. « Prestations », « Mes réalisations ») ; vide = titre adapté au métier */}
+              {s.permise && <input className="pg-intitule" value={(page.intitules || {})[s.id] || ""} maxLength={40} placeholder={`Titre affiché : ${intituleSection(s.id, { ...page, intitules: {} })}`} aria-label={`Titre affiché pour ${nomSection(s.id)}`} onChange={(e) => setPage((p) => ({ ...p, intitules: { ...(p.intitules || {}), [s.id]: e.target.value } }))} />}
               <div>
                 <button type="button" className="bouton-secondaire" disabled={i === 0} onClick={() => setPage((p) => { const x = sectionsDePage(p.sections, formule, modules).map(({ id, actif }) => ({ id, actif })); [x[i - 1], x[i]] = [x[i], x[i - 1]]; return { ...p, sections: x }; })}>↑</button>
                 <button type="button" className="bouton-secondaire" disabled={i === l.length - 1} onClick={() => setPage((p) => { const x = sectionsDePage(p.sections, formule, modules).map(({ id, actif }) => ({ id, actif })); [x[i + 1], x[i]] = [x[i], x[i + 1]]; return { ...p, sections: x }; })}>↓</button>
@@ -621,12 +627,87 @@ function CodeCouleur({ valeur, onChange }) {
   );
 }
 
+// 4 déc. 2026, 14 h 29 : annuaire → vitrine sans ressaisie. Seuls les champs VIDES de la vitrine sont remplis ;
+// rien n'est écrasé, aucune donnée privée (osek, justificatifs, notes) n'est reprise. Textes des boutons selon le métier.
+function SyncFiche({ page, setPage, dossier }) {
+  const [info, setInfo] = useState("");
+  const manque = completerPageDepuisFiche(page, dossier).faits;
+  const textes = adapterTextesMetier(page).faits;
+  if (!manque.length && !textes.length && !info) return null;
+  return (
+    <div className="pp-bloc">
+      {manque.length > 0 && <>
+        <p className="tb-note" style={{ marginTop: 0 }}>Sa fiche de l'annuaire contient déjà : {manque.join(", ")}. Ces cases sont vides ici.</p>
+        <button type="button" className="bouton-secondaire" onClick={() => { const r = completerPageDepuisFiche(page, dossier); setPage(() => ajouterJournalPage(r.page, `Repris de la fiche : ${r.faits.join(", ")}`)); setInfo(`✓ Repris : ${r.faits.join(", ")}. Rien d'autre n'a changé.`); }}>⇄ Reprendre ces infos de sa fiche (sans rien écraser)</button>
+      </>}
+      {textes.length > 0 && <>
+        <p className="tb-note">Les boutons parlent encore de « commander » ou de « catalogue ». Pour une prestataire : « {adapterTextesMetier(page).page.boutonWhatsApp} » et « {adapterTextesMetier(page).page.boutonInstagram} ».</p>
+        <button type="button" className="bouton-secondaire" onClick={() => { setPage((p) => adapterTextesMetier(p).page); setInfo("✓ Textes des boutons adaptés à son métier (modifiables plus bas)."); }}>✨ Adapter les textes à son métier</button>
+      </>}
+      {info && <p className="tb-note" role="status">{info}</p>}
+    </div>
+  );
+}
+
+// 4 déc. 2026, 14 h 29 : parcours du client, de la proposition au suivi de l'abonnement. Les étapes vérifiables sont
+// cochées toutes seules ; les autres se cochent d'un appui (la date du jour est gardée).
+function Parcours({ page, setPage, dossier }) {
+  const [signe, setSigne] = useState(false);
+  useEffect(() => (dossier && dossier.id ? ecouter(requeteFs(collection(db, "contratsProsSignes"), ouFs("proId", "==", dossier.id)), (s) => setSigne(s.docs.some((x) => x.data().statut === "signe")), () => {}) : undefined), [dossier && dossier.id]);
+  const ab = (dossier && dossier.abonnement) || {};
+  const auto = {
+    tarif: (page.contrats || []).length > 0,
+    contrat: signe,
+    reglement: (ab.paiements || []).length > 0,
+    creation: !page.demo && page.statut !== "suspendue" && page.statut !== "archivee",
+    apercu: !!(page.apercu && page.apercu.jeton),
+    publiee: page.statut === "publiee",
+    abonnement: !!lirePlan(ab.plan) || (ab.actif && Number(ab.mensuel) > 0),
+  };
+  const fait = (v) => auto[v] || !!(page.parcours || {})[v];
+  const basculer = (v) => setPage((p) => {
+    const pc = { ...(p.parcours || {}) };
+    if (pc[v]) delete pc[v]; else pc[v] = aujourdhuiIsrael();
+    return { ...p, parcours: pc };
+  });
+  const prochaine = ETAPES_PARCOURS.find((e) => !fait(e.v));
+  return (
+    <div className="pp-bloc">
+      <h4 style={{ marginTop: 0 }}>Parcours du client</h4>
+      <ol className="pg-parcours">
+        {ETAPES_PARCOURS.map((e) => {
+          const ok = fait(e.v);
+          const manuel = ETAPES_MANUELLES.includes(e.v) && !auto[e.v];
+          return (
+            <li key={e.v} className={ok ? "fait" : prochaine && prochaine.v === e.v ? "prochaine" : ""}>
+              {manuel ? <label className="pg-case" style={{ margin: 0 }}><input type="checkbox" checked={ok} onChange={() => basculer(e.v)} /> {e.l}{(page.parcours || {})[e.v] ? ` · ${(page.parcours || {})[e.v].split("-").reverse().join("/")}` : ""}</label>
+                : <span>{ok ? "✅" : "⚪"} {e.l}</span>}
+            </li>
+          );
+        })}
+      </ol>
+      {prochaine && <p className="tb-note">Prochaine étape : <b>{prochaine.l}</b>.</p>}
+      <p className="tb-note">Sa fiche de l'annuaire reste visible ou non indépendamment de sa vitrine.</p>
+    </div>
+  );
+}
+
 /* ---------- Forfait, options et tarif du client ---------- */
 function Forfait({ page, setPage, dossier, grille, majDossier }) {
   if (!dossier) return <div className="pp-bloc"><p className="erreur">Le dossier de ce professionnel est introuvable.</p></div>;
   const ab = etatAbonnement(dossier.abonnement, aujourdhuiIsrael());
+  // 4 déc. 2026, 14 h 29 : une vraie cliente (fiche acceptée, formule payante) ne doit pas rester en « démonstration »
+  const vraieCliente = dossier.statut === "accepte" && !dossier.demo && dossier.formule && dossier.formule !== "referencement";
   return (
     <>
+      {page.demo && vraieCliente && (
+        <div className="pp-bloc" style={{ border: "1px solid #e7a9b4" }}>
+          <p style={{ margin: 0 }}>⚠️ Cette page est marquée « démonstration », alors que {dossier.nomCommercial} est une cliente acceptée en {libelleFormule(dossier.formule)}. En démonstration, son tarif n'ouvre ni échéancier ni abonnement.</p>
+          <button type="button" className="pp-bouton" onClick={() => setPage((p) => ajouterJournalPage({ ...p, demo: false }, "N'est plus une démonstration (vraie cliente)"))}>✓ C'est une vraie cliente : enlever « démonstration »</button>
+          <p className="tb-note">Sa vitrine reste en création, non publiée : rien n'est mis en ligne tant que tu ne touches pas « Publier ».</p>
+        </div>
+      )}
+      <Parcours page={page} setPage={setPage} dossier={dossier} />
       <div className="pp-bloc">
         <h4 style={{ marginTop: 0 }}>Forfait et options</h4>
         <p className="tb-note">Changer la formule ou une option met tout à jour : sections de la page et, pour Business, son espace. Aucune donnée n'est perdue.</p>
@@ -645,13 +726,14 @@ function Forfait({ page, setPage, dossier, grille, majDossier }) {
         contact={{ prenom: dossier.prenom, telephone: dossier.whatsapp || dossier.telephone, proId: dossier.id }}
         client={{ proId: dossier.id, nomCommercial: dossier.nomCommercial, nom: [dossier.prenom, dossier.nom].filter(Boolean).join(" "), prenom: dossier.prenom, telephone: dossier.whatsapp || dossier.telephone, email: dossier.email, osek: dossier.osek }}
         suivi={ab.actif ? `Abonnement suivi : ${shekels(dossier.abonnement.mensuel)}/mois · ${ab.payes} mois payés · ${ab.retard > 0 ? `${ab.retard} mois en retard` : "à jour"}${ab.prochaine ? ` · prochaine échéance ${ab.prochaine.split("-").reverse().join("/")}` : ""}` : ""}
+        sansPlan={!lirePlan((dossier.abonnement || {}).plan)}
         appliquerAbonnement={(k) => majDossier({ abonnement: abonnementDepuisContrat(k, dossier.abonnement) }, `Abonnement : ${shekels(k.totalMensuel)}/mois à partir du ${k.premierMoisPaye || k.debut || "?"}`)} />
     </>
   );
 }
 
 // Tarif du client et historique des tarifs acceptés (commun aux pros et aux restaurants)
-function TarifClient({ page, setPage, grille, formule, modules, suivi = "", appliquerAbonnement = null, nomFormule = "", contact = null, client = null }) {
+function TarifClient({ page, setPage, grille, formule, modules, suivi = "", appliquerAbonnement = null, nomFormule = "", contact = null, client = null, sansPlan = false }) {
   const [info, setInfo] = useState("");
   // 4 déc. 2026 : liens de paiement (Réglages › Paiements) pour le message qui accompagne le contrat
   const [liensPaiement, setLiensPaiement] = useState({});
@@ -723,6 +805,10 @@ function TarifClient({ page, setPage, grille, formule, modules, suivi = "", appl
       <div className="pp-bloc">
         <h4 style={{ marginTop: 0 }}>Historique des tarifs acceptés</h4>
         {suivi && <p className="tb-note">{suivi}</p>}
+        {/* 4 déc. 2026, 14 h 29 : tarif accepté quand la page était en « démonstration » → l'échéancier se crée ici, sans tout refaire */}
+        {contrat && appliquerAbonnement && !page.demo && sansPlan && (
+          <div className="tb-actions"><button type="button" className="pp-bouton" style={{ marginTop: 0 }} onClick={async () => { await appliquerAbonnement(contrat); setInfo("✓ Échéancier et abonnement créés dans son dossier à partir du tarif en vigueur."); }}>📅 Créer l'échéancier depuis le tarif en vigueur</button></div>
+        )}
         {!(page.contrats || []).length && <p className="tb-note">Aucun tarif accepté pour l'instant.</p>}
         {(page.contrats || []).map((k, i) => (
           <div key={k.leMs} className="pg-contrat">
@@ -760,9 +846,24 @@ function ContratBoutons({ k, client, grille, formule, liensPaiement }) {
     } catch (x) { setInfo("Création impossible : as-tu publié les règles Firebase v47 ?"); }
   };
   const msgSig = code ? messageSignature({ client, code }) : "";
+  const [lire, setLire] = useState(false);
   return (
+    <>
+    {/* 4 déc. 2026, 14 h 30 (Rebecca) : lire le contrat avant de l'envoyer */}
+    <div className="tb-actions" style={{ marginTop: 6 }}>
+      <button type="button" className="bouton-secondaire" onClick={() => setLire(!lire)}>{lire ? "Fermer le contrat" : "👁 Lire le contrat avant de l'envoyer"}</button>
+    </div>
+    {lire && (
+      <div className="pg-lecture-contrat">
+        <p className="tb-note">Contrat n° {numeroContrat(k, client.nomCommercial)} · formule {formule}</p>
+        {texteContrat({ k, client, grille, formule }).map((s, i) => (
+          <div key={i}><b>{s.titre}</b>{s.lignes.map((l, j) => <p key={j} style={{ margin: "2px 0" }}>{l}</p>)}</div>
+        ))}
+      </div>
+    )}
     <div className="tb-actions" style={{ marginTop: 6 }}>
       {!code && <button type="button" className="pp-bouton" style={{ marginTop: 0 }} onClick={aSigner}>✍️ Préparer le contrat à signer</button>}
+      {code && <a className="bouton-secondaire" href={lienSignature(code)} target="_blank" rel="noopener noreferrer">👁 Voir sa page de signature</a>}
       {code && (client.telephone ? <a className="pp-bouton" style={{ marginTop: 0 }} href={lienWhatsApp(client.telephone, msgSig)} target="_blank" rel="noopener noreferrer">💬 Envoyer le contrat à signer</a>
         : <button type="button" className="bouton-secondaire" onClick={() => { try { navigator.clipboard.writeText(msgSig); setInfo("Message copié."); } catch (x) { setInfo("Copie impossible."); } }}>📋 Copier le lien de signature</button>)}
       <button type="button" className="bouton-secondaire" onClick={pdf}>📄 Contrat en PDF</button>
@@ -770,6 +871,7 @@ function ContratBoutons({ k, client, grille, formule, liensPaiement }) {
         : <button type="button" className="bouton-secondaire" onClick={() => { try { navigator.clipboard.writeText(message); setInfo("Message copié."); } catch (x) { setInfo("Copie impossible."); } }}>📋 Copier le message</button>}
       {info && <small className="tb-note">{info}</small>}
     </div>
+    </>
   );
 }
 
@@ -950,7 +1052,7 @@ function Publier({ page, setPage, pages, dossier, versions, majDossier, enregist
         <p className="tb-note">Un lien secret (valable 14 jours) pour que le client voie sa page avant la publication. Il montre le brouillon au moment où tu crées le lien : recrée-le après des changements.</p>
         <div className="tb-actions">
           <button type="button" className="bouton-secondaire" disabled={!!enCours} onClick={apercuPrive}>{lienPrive ? "Mettre à jour l'aperçu" : "Créer le lien d'aperçu"}</button>
-          {lienPrive && telWa && <a className="bouton-secondaire" href={lienWhatsAppPage(telWa, `Bonjour, voici l'aperçu de votre page avant publication : ${lienPrive}`)} target="_blank" rel="noopener noreferrer">Envoyer sur WhatsApp</a>}
+          {lienPrive && telWa && <a className="bouton-secondaire" href={lienWhatsAppPage(telWa, `Bonjour, voici l'aperçu de votre page avant publication : ${lienPrive}`)} target="_blank" rel="noopener noreferrer" onClick={() => setPage((p) => ({ ...p, parcours: { ...(p.parcours || {}), apercu: aujourdhuiIsrael() } }))}>Envoyer sur WhatsApp</a>}
           {lienPrive && <button type="button" className="bouton-secondaire" onClick={async () => { await supprimerApercu(page.apercu.jeton).catch(() => {}); setPage((p) => ({ ...p, apercu: { jeton: "", expireLeMs: 0 } })); }}>Retirer le lien</button>}
         </div>
         {lienPrive && <p className="tb-note" style={{ wordBreak: "break-all" }}>{lienPrive} · expire le {fmt(page.apercu.expireLeMs)}</p>}
@@ -1003,7 +1105,7 @@ export default function PagesProAdmin({ univers = "pros" }) {
     let id = "";
     try { id = sessionStorage.getItem("rs-ouvrir-pro") || ""; sessionStorage.removeItem("rs-ouvrir-pro"); } catch { /* indisponible */ }
     if (!id) return;
-    const p = pages.find((x) => x.proId === id && x.statut !== "archivee" && !x.demo);
+    const p = pages.find((x) => x.proId === id && x.statut !== "archivee" && !x.demo) || pages.find((x) => x.proId === id && x.statut !== "archivee");
     setVue(p ? { nom: "editeur", id: p.id, onglet: "forfait" } : { nom: "nouvelle", proId: id });
   }, [pages, dossiers, restos]);
   if (!pages || !dossiers) return <p className="tb-note">Chargement…</p>;

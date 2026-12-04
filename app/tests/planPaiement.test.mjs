@@ -62,3 +62,46 @@ test("le type des photos est gardé à l'enregistrement", () => {
   const p = normaliserPage({ galerie: [{ photo: ph, legende: "Après", type: "avantapres" }, { photo: ph + "b", type: "<x>" }] });
   egal((p.galerie || []).map((x) => x.type), p.galerie.length ? ["avantapres", "prestation"].slice(0, p.galerie.length) : []);
 });
+section("Facilité de paiement : répartition et bilan (4 déc. 14 h 29)");
+import { repartirSelonPlan, paiementsARepartir, bilanFacilite } from "../src/pricing/planPaiement.js";
+import { repartirPaiement } from "../src/pricing/pros.js";
+test("181,50 noté « abonnement » : réparti 59 + 122,50, même date, moyen et preuve", () => {
+  const x = { date: "2026-12-04", montant: 181.5, moyen: "Bit", objet: "abonnement", mois: "2026-12", preuve: "abc123" };
+  egal(paiementsARepartir(ab.plan, [x]).length, 1);
+  const r = repartirSelonPlan(ab.plan, x, [x]);
+  egal(r.map((y) => [y.objet, y.montant, y.date, y.moyen, y.preuve, y.echeance]), [["abonnement", 59, "2026-12-04", "Bit", "abc123", "2026-12"], ["creation", 122.5, "2026-12-04", "Bit", "abc123", "2026-12"]]);
+  const b = bilanFacilite(ab.plan, r, "2026-12-05");
+  egal([b.nb, b.reglees, b.reste, b.abonnementEncaisse, b.ensuite], [4, 1, 544.5, 59, 59]);
+  const et = etatPlan(ab.plan, r, "2026-12-05");
+  egal([et.creationRecue, et.creationReste], [122.5, 367.5]);
+  egal(paiementsARepartir(ab.plan, r).length, 0);
+});
+test("« Les deux en un seul paiement » avec échéancier : 181,50 accepté et réparti", () => {
+  egal(repartirPaiement({ date: "2026-12-04", montant: 181.5, moyen: "Bit", objet: "les-deux" }, 181.5, ab.plan).map((y) => [y.objet, y.montant]), [["abonnement", 59], ["creation", 122.5]]);
+});
+test("après la 4e mensualité : 59 par mois", () => {
+  const e = echeancesDuPlan(ab.plan, "2027-06-01");
+  egal(e.filter((x) => x.cle >= "2027-04").every((x) => x.total === 59 && x.creation === 0), true);
+});
+section("Vitrine de prestataire : textes, synchronisation, intitulés, parcours (4 déc. 14 h 29)");
+import { adapterTextesMetier, completerPageDepuisFiche, pagePublique, pageVide as pageVide2, intituleSection } from "../src/pricing/pagesPro.js";
+test("technicienne du regard : boutons « rendez-vous » et « réalisations », texte perso jamais remplacé", () => {
+  const p = pageVide2({ id: "p1", nomCommercial: "Beauty Lashes by Lola", metier: "Technicienne du regard, cils et sourcils" });
+  egal(p.boutonWhatsApp, "Prendre rendez-vous sur WhatsApp"); egal(p.boutonInstagram, "Découvrir mes réalisations");
+  const vieille = { ...p, boutonWhatsApp: "Commander ou se renseigner sur WhatsApp", boutonInstagram: "Mon texte à moi" };
+  const r = adapterTextesMetier(vieille);
+  egal(r.page.boutonWhatsApp, "Prendre rendez-vous sur WhatsApp"); egal(r.page.boutonInstagram, "Mon texte à moi");
+  egal(pageVide2({ nomCommercial: "Mode & Tendances 26", metier: "Boutique de mode" }).boutonWhatsApp, "Commander ou se renseigner sur WhatsApp");
+});
+test("annuaire → vitrine : seulement les cases vides, rien de privé", () => {
+  const d = { nomCommercial: "Beauty Lashes by Lola", metier: "Cils", description: "Vous illuminer est ma passion.", horaires: "Dim–jeu 10h–15h", villes: "Netanya", langues: ["Français", "Hébreu"], osek: "123456789", notePrivee: "secret" };
+  const r = completerPageDepuisFiche({ nom: "Beauty Lashes by Lola", presentation: "Ma présentation détaillée", horaires: "" }, d);
+  egal(r.page.presentation, "Ma présentation détaillée"); egal(r.page.horaires, "Dim–jeu 10h–15h"); egal(r.page.zone, "Netanya");
+  vrai(r.page.infos.includes("Français, Hébreu")); vrai(!JSON.stringify(r.page).includes("123456789") && !JSON.stringify(r.page).includes("secret"));
+});
+test("titres de sections gardés et affichés ; parcours jamais public", () => {
+  const p = { ...pageVide2({ id: "p1", nomCommercial: "Lola", metier: "cils" }), intitules: { produits: "Mes prestations", zzz: "x" }, parcours: { valide: "2026-12-10", bidon: "x" } };
+  const pub = pagePublique(p, { formule: "vitrine", modules: [] });
+  egal(pub.intitules, { produits: "Mes prestations" }); egal(intituleSection("produits", pub), "Mes prestations");
+  egal("parcours" in pub, false);
+});

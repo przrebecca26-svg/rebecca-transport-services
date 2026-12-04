@@ -590,7 +590,7 @@ Construit sur l'existant (audit du 3 déc. ; formules longue distance côté cli
   - **Pas encore traduits (restent en français)** : textes juridiques (Confidentialité et conditions, contrats et règlements), espace restaurant et espace pro, vitrines des pros, noms ajoutés plus tard au catalogue. **Relecture par une personne qui lit l'hébreu obligatoire avant activation** (première traduction par Claude).
   - Tests : `tests/hebreu.test.mjs` ; contrôle sur émulateur (accueil, formulaire de courses, compte) : aucune erreur, sens droite à gauche correct.
 
-### 12 vicies. 4 déc. 2026, midi — hébreu, 2e partie (PR #317)
+### 12 vicies. 4 déc. 2026, midi — hébreu, 2e partie (PR #317, déployée et vérifiée : site inchangé pour les clientes, aperçu hébreu bon)
 
 - Ajoutés au dictionnaire (environ 300 textes de plus, **≈ 1 770 au total**) : espace restaurant (commandes, tarifs, relevé, menu en ligne, changement de formule signé), inscription restaurant et contrat (étapes, signature), inscription et suivi des coursiers, suivi des projets Digital (devis, paiements, dossier de lancement), pourboire.
 - **Espace des professionnels** (agenda, Club Partenaires, visuels, demande de livraison) : traduit aussi quand le pro choisit l'hébreu (bouton « עברית » dans son en-tête) ; le reste de l'administration (Rebecca, Jérémy) reste toujours en français, vérifié sur émulateur.

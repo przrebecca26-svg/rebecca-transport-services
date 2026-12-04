@@ -1,3 +1,4 @@
+import { planDepuisContrat } from "./planPaiement.js";
 import { echeancierCreation } from "./contratPro.js";
 // GENERATEUR DE PAGES PROFESSIONNELLES - lot 1 (27 nov. 2026) - Rebecca Services
 // Logique pure (sans Firebase), testee dans tests/pagesPro.test.mjs. Cahier des charges : section 9.
@@ -339,7 +340,7 @@ export const contratEnVigueur = (page) => (Array.isArray(page.contrats) && page.
 // Abonnement du dossier pro (pricing/pros.js lireAbonnement) a partir du contrat : premier mois paye = debut + mois offerts
 export function abonnementDepuisContrat(contrat, abonnementActuel = {}) {
   const a = abonnementActuel && typeof abonnementActuel === "object" ? abonnementActuel : {};
-  return { ...a, mensuel: contrat.totalMensuel, debut: contrat.premierMoisPaye || contrat.debut || a.debut || "", actif: contrat.totalMensuel > 0 && !!(contrat.premierMoisPaye || contrat.debut), paiements: Array.isArray(a.paiements) ? a.paiements : [] };
+  return { ...a, mensuel: contrat.totalMensuel, debut: contrat.premierMoisPaye || contrat.debut || a.debut || "", actif: contrat.totalMensuel > 0 && !!(contrat.premierMoisPaye || contrat.debut), paiements: Array.isArray(a.paiements) ? a.paiements : [], plan: planDepuisContrat(contrat) };
 }
 
 /* ---------- Une page ---------- */

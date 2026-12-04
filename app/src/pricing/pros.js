@@ -13,6 +13,7 @@
 //  - reglages/prosImg_<id>   : logo et photos publiques d'une fiche
 // Plus tard, avec les regles v37 : inscription en ligne (prosCandidatures), demandes et statistiques.
 
+import { lirePlan } from "./planPaiement.js";
 import { NOMS_HE_DEFAUT } from "./prosTextes.js";
 import { MOTS_RS, categorieAnnuaireDepuisTexte, correspondDirect, correspond as correspondRecherche, prestationDeFiche, separerVille, trierAvecPriorite, villeCouverte } from "./recherche.js";
 
@@ -370,7 +371,9 @@ export function lireAbonnement(a) {
     paiements: (Array.isArray(v.paiements) ? v.paiements : [])
       .filter((p) => p && DATE_OK.test(p.date || "") && Number(p.montant) > 0)
       .slice(0, 120)
-      .map((p) => ({ date: p.date, montant: Math.round(Number(p.montant) * 100) / 100, moyen: txt(p.moyen, 30), mois: /^\d{4}-\d{2}$/.test(p.mois || "") ? p.mois : p.date.slice(0, 7), objet: p.objet === "creation" ? "creation" : "abonnement", ...(/^[a-z0-9]{4,24}$/.test(p.preuve || "") ? { preuve: p.preuve } : {}) })),
+      .map((p) => ({ date: p.date, montant: Math.round(Number(p.montant) * 100) / 100, moyen: txt(p.moyen, 30), mois: /^\d{4}-\d{2}$/.test(p.mois || "") ? p.mois : p.date.slice(0, 7), objet: p.objet === "creation" ? "creation" : "abonnement", ...(/^[a-z0-9]{4,24}$/.test(p.preuve || "") ? { preuve: p.preuve } : {}), ...(/^\d{4}-\d{2}$/.test(p.echeance || "") ? { echeance: p.echeance } : {}) })),
+    // 4 déc. 2026 : plan de paiement (création en plusieurs fois + abonnement), repris du tarif accepté
+    ...(lirePlan(v.plan) ? { plan: lirePlan(v.plan) } : {}),
   };
 }
 const moisEntre = (debut, fin) => (Number(fin.slice(0, 4)) - Number(debut.slice(0, 4))) * 12 + Number(fin.slice(5, 7)) - Number(debut.slice(5, 7));

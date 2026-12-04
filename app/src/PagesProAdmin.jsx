@@ -21,7 +21,7 @@ import {
 import { SITE_OFFICIEL } from "./site.js";
 import { DUREES_CALCUL, coutSurDuree, messageProposition, propositionDepuisCalcul, propositionPdf } from "./pricing/propositionCommerciale.js";
 import { partagerPdf } from "./pricing/pdfSimple.js";
-import { contratProPdf, echeancierCreation, messageContrat, numeroContrat } from "./pricing/contratPro.js";
+import { codeSignature, contratASigner, contratProPdf, echeancierCreation, messageContrat, messageSignature, numeroContrat } from "./pricing/contratPro.js";
 import { lienWhatsApp } from "./pricing/navigation.js";
 import { addDoc, collection, doc as docRef, onSnapshot as ecouter, setDoc as ecrireDoc, serverTimestamp as horodatage } from "firebase/firestore";
 import { MAX_MES_MODELES, ajouterMonModele, appliquerMonModele, commeModeleSite, lireMesModeles, modeleDepuisPage } from "./pricing/mesModeles.js";
@@ -139,9 +139,9 @@ function NouvellePageResto({ fiches, pages, onCree, onAnnuler }) {
 }
 
 /* ---------- Creation d'une page ---------- */
-function NouvellePage({ dossiers, categories, pages, onCree, onAnnuler }) {
+function NouvellePage({ dossiers, categories, pages, onCree, onAnnuler, proDepart = "" }) {
   const [etape, setEtape] = useState(1);
-  const [proId, setProId] = useState("");
+  const [proId, setProId] = useState(proDepart);
   const [nouveau, setNouveau] = useState(false);
   const [f, setF] = useState({ nomCommercial: "", categorie: "", villes: "", whatsapp: "", formule: "vitrine", instagram: "" });
   const [demo, setDemo] = useState(false);
@@ -313,9 +313,9 @@ function Apercu({ page, dossier, onFermer }) {
 /* ---------- Editeur ---------- */
 const ONGLETS = [["contenu", "Contenu"], ["photos", "Photos"], ["produits", "Produits"], ["style", "Style"], ["sections", "Sections"], ["forfait", "Forfait et tarif"], ["publier", "Publier"]];
 
-function Editeur({ pageInitiale, pages, dossiers, categories, grille, onRetour, univers = "pros" }) {
+function Editeur({ pageInitiale, pages, dossiers, categories, grille, onRetour, univers = "pros", ongletDepart = "contenu" }) {
   const [page, setPageBrut] = useState(pageInitiale);
-  const [onglet, setOnglet] = useState("contenu");
+  const [onglet, setOnglet] = useState(ongletDepart);
   const [etat, setEtat] = useState("ok");
   const [info, setInfo] = useState("");
   const [voir, setVoir] = useState(false);
@@ -615,7 +615,7 @@ function Forfait({ page, setPage, dossier, grille, majDossier }) {
       </div>
       <TarifClient page={page} setPage={setPage} grille={grille} formule={dossier.formule} modules={dossier.modules}
         contact={{ prenom: dossier.prenom, telephone: dossier.whatsapp || dossier.telephone, proId: dossier.id }}
-        client={{ nomCommercial: dossier.nomCommercial, nom: [dossier.prenom, dossier.nom].filter(Boolean).join(" "), prenom: dossier.prenom, telephone: dossier.whatsapp || dossier.telephone, email: dossier.email, osek: dossier.osek }}
+        client={{ proId: dossier.id, nomCommercial: dossier.nomCommercial, nom: [dossier.prenom, dossier.nom].filter(Boolean).join(" "), prenom: dossier.prenom, telephone: dossier.whatsapp || dossier.telephone, email: dossier.email, osek: dossier.osek }}
         suivi={ab.actif ? `Abonnement suivi : ${shekels(dossier.abonnement.mensuel)}/mois · ${ab.payes} mois payés · ${ab.retard > 0 ? `${ab.retard} mois en retard` : "à jour"}${ab.prochaine ? ` · prochaine échéance ${ab.prochaine.split("-").reverse().join("/")}` : ""}` : ""}
         appliquerAbonnement={(k) => majDossier({ abonnement: abonnementDepuisContrat(k, dossier.abonnement) }, `Abonnement : ${shekels(k.totalMensuel)}/mois à partir du ${k.premierMoisPaye || k.debut || "?"}`)} />
     </>
@@ -720,8 +720,23 @@ function ContratBoutons({ k, client, grille, formule, liensPaiement }) {
     setInfo(r === "annule" ? "" : "📄 Contrat prêt : envoie-le sur WhatsApp, puis le message ci-dessous.");
   };
   const message = messageContrat({ k, client, formule, liensPaiement });
+  // 4 déc. 2026, 13 h 53 : contrat à signer en ligne (#/signer/CODE), montants et dates déjà remplis
+  const [code, setCode] = useState("");
+  const aSigner = async () => {
+    if (!client.proId) return setInfo("Dossier du pro introuvable.");
+    const c = codeSignature();
+    try {
+      await ecrireDoc(docRef(db, "contratsProsSignes", c), { ...contratASigner({ k, client, grille, formule, proId: client.proId, date }), creeLe: horodatage() });
+      setCode(c);
+      setInfo("✍️ Contrat prêt à signer : envoie-lui le lien.");
+    } catch (x) { setInfo("Création impossible : as-tu publié les règles Firebase v47 ?"); }
+  };
+  const msgSig = code ? messageSignature({ client, code }) : "";
   return (
     <div className="tb-actions" style={{ marginTop: 6 }}>
+      {!code && <button type="button" className="pp-bouton" style={{ marginTop: 0 }} onClick={aSigner}>✍️ Préparer le contrat à signer</button>}
+      {code && (client.telephone ? <a className="pp-bouton" style={{ marginTop: 0 }} href={lienWhatsApp(client.telephone, msgSig)} target="_blank" rel="noopener noreferrer">💬 Envoyer le contrat à signer</a>
+        : <button type="button" className="bouton-secondaire" onClick={() => { try { navigator.clipboard.writeText(msgSig); setInfo("Message copié."); } catch (x) { setInfo("Copie impossible."); } }}>📋 Copier le lien de signature</button>)}
       <button type="button" className="bouton-secondaire" onClick={pdf}>📄 Contrat en PDF</button>
       {client.telephone ? <a className="bouton-secondaire" href={lienWhatsApp(client.telephone, message)} target="_blank" rel="noopener noreferrer">💬 Message + premier versement</a>
         : <button type="button" className="bouton-secondaire" onClick={() => { try { navigator.clipboard.writeText(message); setInfo("Message copié."); } catch (x) { setInfo("Copie impossible."); } }}>📋 Copier le message</button>}
@@ -954,14 +969,23 @@ export default function PagesProAdmin({ univers = "pros" }) {
     logosCopies.current = true;
     copierLogosVersAnnuaire(pages, dossiers).catch(() => {});
   }, [pages, dossiers, restos]);
+  // 4 déc. 2026 : arrivée depuis la fiche d'un pro (« 💼 Forfait, tarif, contrat et création de sa vitrine »)
+  useEffect(() => {
+    if (restos || !pages || !dossiers) return;
+    let id = "";
+    try { id = sessionStorage.getItem("rs-ouvrir-pro") || ""; sessionStorage.removeItem("rs-ouvrir-pro"); } catch { /* indisponible */ }
+    if (!id) return;
+    const p = pages.find((x) => x.proId === id && x.statut !== "archivee" && !x.demo);
+    setVue(p ? { nom: "editeur", id: p.id, onglet: "forfait" } : { nom: "nouvelle", proId: id });
+  }, [pages, dossiers, restos]);
   if (!pages || !dossiers) return <p className="tb-note">Chargement…</p>;
   const dossierDe = (p) => dossiers.find((d) => d.id === p.proId);
   if (vue.nom === "nouvelle" && restos) return <NouvellePageResto fiches={fiches} pages={pages} onCree={(id) => setVue({ nom: "attente", id })} onAnnuler={() => setVue({ nom: "liste" })} />;
-  if (vue.nom === "nouvelle") return <NouvellePage dossiers={dossiers} categories={categories} pages={pages} onCree={(id) => setVue({ nom: "attente", id })} onAnnuler={() => setVue({ nom: "liste" })} />;
+  if (vue.nom === "nouvelle") return <NouvellePage dossiers={dossiers} categories={categories} pages={pages} proDepart={vue.proId || ""} onCree={(id) => setVue({ nom: "attente", id, onglet: "forfait" })} onAnnuler={() => setVue({ nom: "liste" })} />;
   if (vue.nom === "attente" || vue.nom === "editeur") {
     const p = pages.find((x) => x.id === vue.id);
     if (!p) return <p className="tb-note">Ouverture de la page…</p>;
-    return <Editeur key={p.id} univers={univers} pageInitiale={p} pages={pages} dossiers={dossiers} categories={categories} grille={grille} onRetour={() => setVue({ nom: "liste" })} />;
+    return <Editeur key={p.id} univers={univers} pageInitiale={p} pages={pages} dossiers={dossiers} categories={categories} grille={grille} ongletDepart={vue.onglet || "contenu"} onRetour={() => setVue({ nom: "liste" })} />;
   }
   const filtrees = pages.filter((p) => (filtre === "toutes" ? p.statut !== "archivee" : filtre === "demo" ? p.demo : filtre === "preparation" ? STATUTS_PREPARATION.includes(p.statut) : p.statut === filtre));
   const dupliquer = async (p) => {

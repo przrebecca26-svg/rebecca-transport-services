@@ -81,6 +81,7 @@ await import("./club.test.mjs");
 await import("./coherenceTarifs.test.mjs");
 await import("./espacesV44.test.mjs");
 await import("./mesModeles.test.mjs");
+await import("./traductionFr.test.mjs");
 const r = bilan();
 console.log(`Tests reussis : ${r.ok} / ${r.ok + r.echecs.length}`);
 r.echecs.forEach((e) => console.log("ECHEC  " + e));

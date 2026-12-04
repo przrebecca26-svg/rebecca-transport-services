@@ -293,7 +293,55 @@ export function normaliserDossier(d) {
     // 3 déc. 2026 (Club Partenaires) : code du parrain reçu à l'inscription ; mise en avant gagnée (dernier jour inclus)
     parrain: /^RS[A-Z2-9]{6}$/.test(String(v.parrain || "").toUpperCase().replace(/[^A-Z0-9]/g, "")) ? String(v.parrain).toUpperCase().replace(/[^A-Z0-9]/g, "") : "",
     miseEnAvantJusqua: DATE_OK.test(v.miseEnAvantJusqua || "") ? v.miseEnAvantJusqua : "",
+    // 4 déc. 2026 (Rebecca, 10 h 07) : fiche remplie en hébreu → l'hébreu reste, la traduction française s'affiche dessous
+    traductionFr: lireTraductionFr(v.traductionFr),
   };
+}
+
+/* ---------- Traduction française des fiches remplies en hébreu (4 déc. 2026) ---------- */
+// Champs traduisibles et leur longueur maximale (les mêmes que les champs d'origine)
+export const CHAMPS_TRADUCTION = [
+  { v: "nomCommercial", l: "Nom commercial", n: 80 },
+  { v: "metier", l: "Spécialité", n: 80 },
+  { v: "description", l: "Présentation", n: 1200, multi: true },
+  { v: "prestations", l: "Prestations", n: 1200, multi: true },
+  { v: "tarifs", l: "Tarifs indicatifs", n: 600 },
+  { v: "villes", l: "Villes", n: 200 },
+  { v: "zone", l: "Zone d'intervention", n: 200 },
+  { v: "horaires", l: "Horaires", n: 300 },
+];
+export const contientHebreu = (s) => /[\u0590-\u05FF]/.test(String(s || ""));
+export function lireTraductionFr(t) {
+  const v = t && typeof t === "object" ? t : {};
+  const r = {};
+  for (const c of CHAMPS_TRADUCTION) {
+    const x = txt(v[c.v], c.n);
+    if (x) r[c.v] = x;
+  }
+  return r;
+}
+// Champs de la fiche écrits en hébreu (ceux qui ont besoin d'une traduction)
+export const champsEnHebreu = (d) => CHAMPS_TRADUCTION.filter((c) => contientHebreu((d || {})[c.v]));
+// Champs en hébreu encore sans traduction (pour le signaler à Rebecca)
+export const traductionsManquantes = (d) => champsEnHebreu(d).filter((c) => !lireTraductionFr((d || {}).traductionFr)[c.v]);
+// Premières traductions faites par Claude (4 déc. 2026), utilisées tant que Rebecca n'a rien enregistré pour ce pro
+export const TRADUCTIONS_INITIALES = {
+  pmwyn2p7p6yg9: {
+    nomCommercial: "Levi le technicien",
+    metier: "Réparation de tous les appareils électriques",
+    description: "Je suis technicien en électroménager : machines à laver, sèche-linge, lave-vaisselle, fours, réfrigérateurs, climatiseurs, Dyson.",
+    villes: "Tel-Aviv",
+    zone: "Toute la région du Centre",
+  },
+};
+// Traduction à afficher : celle du dossier, complétée par la traduction initiale pour les champs encore vides ;
+// seulement pour les champs réellement écrits en hébreu.
+export function traductionDe(f) {
+  if (!f) return {};
+  const base = { ...lireTraductionFr(TRADUCTIONS_INITIALES[f.id]), ...lireTraductionFr(f.traductionFr) };
+  const r = {};
+  for (const c of champsEnHebreu(f)) if (base[c.v]) r[c.v] = base[c.v];
+  return r;
 }
 // Lien public d'un réseau : accepte « @compte », « compte » ou une adresse complète ; "" si rien d'utilisable
 export function lienReseau(type, valeur) {
@@ -449,6 +497,7 @@ export function fichePublique(dossier, categories, aujourdhui) {
     activiteRS: d.activiteRS,
     // Club Partenaires : mise en avant dans l'annuaire jusqu'à cette date (comprise)
     ...(d.miseEnAvantJusqua && d.miseEnAvantJusqua >= (aujourdhui || "") ? { avantJusqua: d.miseEnAvantJusqua } : {}),
+    ...(Object.keys(traductionDe(d)).length ? { traductionFr: traductionDe(d) } : {}),
   };
 }
 export const annuairePublic = (dossiers, categories, aujourdhui) => (dossiers || []).map((d) => fichePublique(d, categories, aujourdhui)).filter(Boolean)
@@ -474,26 +523,29 @@ export const sansAccents = (s) => String(s || "").normalize("NFD").replace(/[̀-
 // en premier quand elles correspondent (métier, catégorie, ville, zone), puis les partenaires. Recherche tolérante
 // (synonymes, fautes courantes, Natanya / Natania…) et ville tapée dans la recherche (« ongles natania »).
 export function rechercherPros(fiches, { categorie = "", ville = "", texte = "" } = {}, priorite = []) {
-  const sep = separerVille(texte, (fiches || []).flatMap((f) => String(f.villes || "").split(/[,;/]/)));
+  const sep = separerVille(texte, (fiches || []).flatMap((f) => `${f.villes || ""},${traductionDe(f).villes || ""}`.split(/[,;/]/)));
   const v = ville || sep.ville;
   const t = ville ? texte : sep.reste;
   const nomsCats = (f) => (f.nomCategorie || "");
   const liste = (fiches || []).filter((f) => {
     if (categorie && f.categorie !== categorie) return false;
-    if (v && !villeCouverte(v, `${f.villes}, ${f.zone}`)) return false;
+    const tr = traductionDe(f);
+    if (v && !villeCouverte(v, `${f.villes}, ${f.zone}, ${tr.villes || ""}, ${tr.zone || ""}`)) return false;
     const motsRS = f.activiteRS ? MOTS_RS[prestationDeFiche(f)] || "" : "";
-    if (sansAccents(t) && !correspondRecherche(t, `${f.nomCommercial} ${f.metier} ${f.description} ${f.prestations} ${nomsCats(f)} ${motsRS}`)) return false;
+    if (sansAccents(t) && !correspondRecherche(t, `${f.nomCommercial} ${f.metier} ${f.description} ${f.prestations} ${nomsCats(f)} ${motsRS} ${Object.values(tr).join(" ")}`)) return false;
     return true;
   });
-  const texteFiche = (f) => `${f.nomCommercial} ${f.metier} ${f.description} ${f.prestations}`;
+  const texteFiche = (f) => `${f.nomCommercial} ${f.metier} ${f.description} ${f.prestations} ${Object.values(traductionDe(f)).join(" ")}`;
   // Club Partenaires (3 déc. 2026) : un partenaire « mis en avant » passe en tête des partenaires jusqu'à sa date de fin
   const jour = new Date().toLocaleDateString("sv-SE", { timeZone: "Asia/Jerusalem" });
   return trierAvecPriorite(liste, { priorite, direct: (f) => !sansAccents(t) || correspondDirect(t, texteFiche(f)), avant: (f) => !!f.avantJusqua && f.avantJusqua >= jour });
 }
 // Villes proposees dans la recherche (celles des fiches publiees)
+// villes d'une fiche, en français quand le pro les a écrites en hébreu et qu'une traduction existe
+const villesFr = (f) => traductionDe(f).villes || f.villes || "";
 export function villesDesFiches(fiches) {
   const s = new Map();
-  for (const f of fiches || []) for (const v of String(f.villes || "").split(/[,;/]/)) {
+  for (const f of fiches || []) for (const v of String(villesFr(f)).split(/[,;/]/)) {
     const n = v.trim();
     if (n && !s.has(sansAccents(n))) s.set(sansAccents(n), n);
   }

@@ -11,6 +11,8 @@ import Aujourdhui from "./Aujourdhui.jsx";
 import CoursesGroupees from "./components/CoursesGroupees.jsx";
 import { attribueA } from "./pricing/equipe.js";
 import { chiffresDuMembre, tuileVisible } from "./pricing/espaceEquipe.js";
+import { useDossiersPros } from "./prosBase.js";
+import { paiementsProsPeriode, tuileAvecPros } from "./pricing/encaissementsPros.js";
 
 // Tableau de bord general (D2a, 9 nov. 2026) : 4 indicateurs G3 sur la periode choisie, les 8 activites,
 // puis l'ecran « Aujourd'hui » (missions du jour, a venir, alertes). Lecture seule.
@@ -46,6 +48,9 @@ export default function TableauDeBord({ aller, membre = null }) {
   }, []);
 
   const periode = periodeTB(type);
+  // 4 déc. 2026, 16 h 59 : paiements des pros (création du site + abonnement), notés dans leur dossier = chiffre Digital (Rebecca seule)
+  const dossiersPros = useDossiersPros(!membre);
+  const pros = useMemo(() => (membre ? [] : paiementsProsPeriode(dossiersPros || [], periode)), [membre, dossiersPros, type]); // eslint-disable-line react-hooks/exhaustive-deps
   const vue = useMemo(() => (membre ? chiffresDuMembre({ uid: membre.id, fiche: membre, demandes: demandes || [], mouvements }) : null), [membre, demandes, mouvements]);
   const chiffres = useMemo(() => {
     if (!demandes) return null;
@@ -59,8 +64,8 @@ export default function TableauDeBord({ aller, membre = null }) {
     const revenu = dansPeriode.reduce((s, x) => s + (Number(x.revenu) || 0), 0);
     const livraisons = dansPeriode.reduce((s, x) => s + (Number(x.livraisons) || 0), 0);
     const wolt = { id: "wolt", titre: "Wolt", etat: "active", icone: "livraison", texte: `${Math.round(revenu).toLocaleString("fr-FR")} ₪ · ${livraisons} livraison${livraisons > 1 ? "s" : ""}` };
-    return [...liste, wolt];
-  }, [demandes, mouvements, type, vue, autres]); // eslint-disable-line react-hooks/exhaustive-deps
+    return [...liste.map((x) => tuileAvecPros(x, pros)), wolt];
+  }, [demandes, mouvements, type, vue, autres, pros]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const val = (x, argent) => (chiffres ? (argent ? shekels(x) : String(x)) : "…");
 
@@ -84,8 +89,9 @@ export default function TableauDeBord({ aller, membre = null }) {
         peutSupprimer={!membre}
         general
         wolt={autres.filter((x) => x.debut && x.debut >= periode.debut && x.debut <= periode.fin)}
+        pros={pros}
       />
-      <p className="tdb-note">{PERIODES_TB.find((p) => p.id === type).titre} · chaque domaine au prix de base ; suppléments, ajouts / déductions et pourboires à part ; Total et Total encaissé comprennent Wolt et les pourboires · {membre ? "tes courses" : "Rebecca Services et Wolt"} · touche un chiffre pour voir le détail</p>
+      <p className="tdb-note">{PERIODES_TB.find((p) => p.id === type).titre} · chaque domaine au prix de base ; suppléments, ajouts / déductions et pourboires à part ; Total et Total encaissé comprennent Wolt, les pourboires et les paiements des pros (Digital) · {membre ? "tes courses" : "Rebecca Services et Wolt"} · touche un chiffre pour voir le détail</p>
 
       <div className="tdb-titre-ligne">
         <h2>Mes activités</h2>

@@ -7,6 +7,8 @@ import ChiffresDetail from "./components/ChiffresDetail.jsx";
 import PeriodeTB, { periodeTB } from "./PeriodeTB.jsx";
 import TuileActivite from "./components/TuileActivite.jsx";
 import { chiffresDuMembre, tuileVisible } from "./pricing/espaceEquipe.js";
+import { useDossiersPros } from "./prosBase.js";
+import { paiementsProsPeriode, tuileAvecPros } from "./pricing/encaissementsPros.js";
 
 // Rubrique « Activités » (D2a, 9 nov. 2026) : les 8 activites, puis le tableau de bord d'une activite active.
 // Indicateurs G3 valides ; aucun chiffre pour les activites « Bientôt » ; km seulement « estimés ».
@@ -54,6 +56,10 @@ function TableauActivite({ activite, demandes, mouvements, retour, aller = null,
   const c = indicateurs({ activite: activite.id, demandes, mouvements, periode });
   const rep = repartitionServices({ activite: activite.id, demandes, periode });
   const totalRep = rep.reduce((s, r) => s + r.nombre, 0);
+  // 4 déc. 2026 : Digital = aussi les paiements des pros (création du site + abonnement), Rebecca seule
+  const avecPros = activite.id === "digital" && peutSupprimer;
+  const dossiersPros = useDossiersPros(avecPros);
+  const pros = avecPros ? paiementsProsPeriode(dossiersPros || [], periode) : [];
   return (
     <div className="tdb">
       <button className="tdb-retour" onClick={retour}>← Mes activités</button>
@@ -62,7 +68,7 @@ function TableauActivite({ activite, demandes, mouvements, retour, aller = null,
         <p className="tdb-sous">Tableau de bord de l'activité</p>
       </div>
       <PeriodeTB type={type} changer={setType} />
-      <ChiffresDetail chiffres={c} demandes={demandes.filter((d) => activiteDeD(d) === activite.id)} mouvements={mouvements} periode={periode} aller={aller} peutSupprimer={peutSupprimer} />
+      <ChiffresDetail chiffres={c} demandes={demandes.filter((d) => activiteDeD(d) === activite.id)} mouvements={mouvements} periode={periode} aller={aller} peutSupprimer={peutSupprimer} pros={pros} />
       <p className="tdb-note">Pourboires (à part) : {shekels(c.pourboires)} · Prix moyen : {c.prestationsTerminees ? shekels(c.prixMoyen) : "—"} · Km estimés : {c.kmEstimes} km</p>
 
       <section className="tdb-bloc">
@@ -102,11 +108,13 @@ export default function Activites({ cible, membre = null, aller = null }) {
   const periode = periodeTB(type);
   const vue = useMemo(() => (membre ? chiffresDuMembre({ uid: membre.id, fiche: membre, demandes: demandes || [], mouvements }) : null), [membre, demandes, mouvements]);
   const sesDemandes = vue ? vue.siennes : demandes;
+  const dossiersPros = useDossiersPros(!membre);
+  const pros = useMemo(() => (membre ? [] : paiementsProsPeriode(dossiersPros || [], periode)), [membre, dossiersPros, type]); // eslint-disable-line react-hooks/exhaustive-deps
   const sesMouvements = vue ? vue.mouvements : mouvements;
   const liste = useMemo(() => {
     const t = tuiles({ demandes: sesDemandes || [], mouvements: sesMouvements, periode });
-    return membre ? t.filter((x) => tuileVisible(membre, x.id)) : t;
-  }, [sesDemandes, sesMouvements, type]); // eslint-disable-line react-hooks/exhaustive-deps
+    return membre ? t.filter((x) => tuileVisible(membre, x.id)) : t.map((x) => tuileAvecPros(x, pros));
+  }, [sesDemandes, sesMouvements, type, pros]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const act = ACTIVITES_TB.find((a) => a.id === ouverte && a.etat === "active" && (!membre || tuileVisible(membre, a.id)));
   if (act && demandes) return <TableauActivite activite={act} demandes={sesDemandes} mouvements={sesMouvements} retour={() => setOuverte(null)} aller={aller} peutSupprimer={!membre} />;

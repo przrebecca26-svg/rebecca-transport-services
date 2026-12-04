@@ -8,12 +8,13 @@ import { DOMAINES_TB, domaineDeD } from "../pricing/tableauBord.js";
 // LES 4 CHIFFRES, CLIQUABLES (13 nov. 2026) - tableau de bord et page de chaque activite.
 // Un chiffre touche = la liste des courses qui le font, avec Ouvrir et Supprimer (courses de test).
 // Le chiffre d'affaires compte aussi l'argent garde apres une annulation : ces courses annulees sont dans la liste.
-const shekels = (n) => `${(Math.round(Number(n || 0) * 100) / 100).toLocaleString("fr-FR")} ₪`;
+const shekels = (n) => { const v = Math.round(Number(n || 0) * 100) / 100; return `${v.toLocaleString("fr-FR", { minimumFractionDigits: Number.isInteger(v) ? 0 : 2, maximumFractionDigits: 2 })} ₪`; }; // 181,50 ₪
 
 // general (13 nov. 2026, 10h13, tableau de bord) : chiffre d'affaires total (Rebecca Services + Wolt), Rebecca Services,
 // Wolt, prestations terminees, prestations en attente, encaisse (avec Wolt), reste a encaisser.
 // wolt = lignes Wolt de la periode ({ debut, fin, livraisons, revenu })
-export default function ChiffresDetail({ chiffres, demandes = [], recues = null, mouvements = [], periode, aller = null, peutSupprimer = false, general = false, wolt = [] }) {
+// pros (4 déc. 2026) = paiements des pros de la periode (création du site + abonnement), comptés en Digital et encaissés
+export default function ChiffresDetail({ chiffres, demandes = [], recues = null, mouvements = [], periode, aller = null, peutSupprimer = false, general = false, wolt = [], pros = [] }) {
   const [detail, setDetail] = useState("");
   const dansP = (d) => !!d && d >= periode.debut && d <= periode.fin;
   const liste2 = (k) => {
@@ -40,27 +41,29 @@ export default function ChiffresDetail({ chiffres, demandes = [], recues = null,
   }, [detail, demandes, recues, mouvements, periode.debut, periode.fin]); // eslint-disable-line react-hooks/exhaustive-deps
   const v = (x, argent) => (chiffres ? (argent ? shekels(x) : String(x)) : "…");
   const woltTotal = wolt.reduce((t, l) => t + (Number(l.revenu) || 0), 0);
+  const prosTotal = Math.round(pros.reduce((t, p) => t + (Number(p.montant) || 0), 0) * 100) / 100;
+  const parDom = (id) => (chiffres && chiffres.parDomaine ? chiffres.parDomaine[id] || 0 : 0) + (id === "digital" ? prosTotal : 0);
   const enAttente = demandes.filter((d) => (d.statut === "en attente" || d.statut === "acceptee") && dansP(d.date)).length;
   const reste = demandes.filter((d) => faitDansPeriode(d, periode)).reduce((t, d) => t + Math.max(0, montantFait(d) - encaisseBrut(mouvements, d.id)), 0);
   const cases = general
     ? [
         // 17 nov. 2026, 14h30 : une case par domaine (prix de base), Wolt, pourboires, supplements / ajouts / deductions,
         // total, argent recu, reste a encaisser. Epoxy et « autres » seulement s'il y a un montant.
-        ...DOMAINES_TB.filter((x) => !["epoxy", "autre", "restos"].includes(x.id) || (chiffres && chiffres.parDomaine && chiffres.parDomaine[x.id])).map((x) => ["dom-" + x.id, x.titre, v(chiffres && chiffres.parDomaine ? chiffres.parDomaine[x.id] || 0 : 0, true)]),
+        ...DOMAINES_TB.filter((x) => !["epoxy", "autre", "restos"].includes(x.id) || (chiffres && chiffres.parDomaine && chiffres.parDomaine[x.id])).map((x) => ["dom-" + x.id, x.titre, v(parDom(x.id), true)]),
         ["wolt", "Chiffre d'affaires Wolt", v(woltTotal, true)],
         ["tips", "Pourboires", v(chiffres && (chiffres.pourboires || 0), true)],
         ["supp", "Suppléments, ajouts / déductions", v(chiffres && (chiffres.supplements || 0), true)],
-        ["total", "Total", v(chiffres && chiffres.caRealise + (chiffres.pourboires || 0) + woltTotal, true)],
+        ["total", "Total", v(chiffres && chiffres.caRealise + (chiffres.pourboires || 0) + woltTotal + prosTotal, true)],
         // 17 nov. 2026 : « Argent reçu » = paiements recus dans la periode (meme payes d'avance), + Wolt seulement s'il y en a
-        ["encaisse", "Total encaissé", v(chiffres && chiffres.encaisse + (chiffres.pourboires || 0) + woltTotal, true)],
+        ["encaisse", "Total encaissé", v(chiffres && chiffres.encaisse + (chiffres.pourboires || 0) + woltTotal + prosTotal, true)],
         ["reste", "Reste à encaisser", v(reste, true)],
         ["faites", "Prestations terminées", v(chiffres && chiffres.prestationsTerminees)],
         ["attente", "Prestations en attente", v(enAttente)],
       ]
     : [
-        ["ca", "Chiffre d'affaires réalisé", v(chiffres && chiffres.caRealise, true)],
+        ["ca", "Chiffre d'affaires réalisé", v(chiffres && chiffres.caRealise + prosTotal, true)],
         ["faites", "Prestations terminées", v(chiffres && chiffres.prestationsTerminees)],
-        ["encaisse", "Encaissé", v(chiffres && chiffres.encaisse, true)],
+        ["encaisse", "Encaissé", v(chiffres && chiffres.encaisse + prosTotal, true)],
         ["recues", "Demandes reçues", v(chiffres && chiffres.demandesRecues)],
       ];
   return (
@@ -78,7 +81,16 @@ export default function ChiffresDetail({ chiffres, demandes = [], recues = null,
           {wolt.map((l, i) => <p key={i} className="tdb-note">{l.debut} → {l.fin} · {l.livraisons} livraisons · {shekels(Number(l.revenu) || 0)}</p>)}
           {aller && <button type="button" className="rp-waze" onClick={() => aller("finances")}>Modifier dans Finances → Wolt</button>}
         </div>
-      ) : detail && <DetailCourses demandes={liste} mouvements={mouvements} aller={aller} peutSupprimer={peutSupprimer} vide="Rien sur cette période." />}
+      ) : detail && (<>
+        {["dom-digital", "total", "encaisse", "ca"].includes(detail) && pros.length > 0 && (
+          <div className="tdb-detail">
+            <p className="tdb-note"><b>Paiements des pros (Digital)</b></p>
+            {pros.map((p) => <p key={p.cle} className="tdb-note">{p.date.split("-").reverse().join("/")} · {p.nom} · {shekels(p.montant)} ({p.objet === "creation" ? "création du site" : "abonnement"}){p.moyen ? ` · ${p.moyen}` : ""}</p>)}
+            {aller && <button type="button" className="rp-waze" onClick={() => aller("pages-pros")}>Voir dans Pages des pros</button>}
+          </div>
+        )}
+        <DetailCourses demandes={liste} mouvements={mouvements} aller={aller} peutSupprimer={peutSupprimer} vide={detail === "dom-digital" && pros.length ? "Aucune course Digital sur cette période." : "Rien sur cette période."} />
+      </>)}
     </>
   );
 }

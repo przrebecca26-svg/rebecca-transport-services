@@ -83,6 +83,7 @@ await import("./espacesV44.test.mjs");
 await import("./mesModeles.test.mjs");
 await import("./traductionFr.test.mjs");
 await import("./bilanMensuel.test.mjs");
+await import("./controlesComplets.test.mjs");
 const r = bilan();
 console.log(`Tests reussis : ${r.ok} / ${r.ok + r.echecs.length}`);
 r.echecs.forEach((e) => console.log("ECHEC  " + e));

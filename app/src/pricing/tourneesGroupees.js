@@ -57,7 +57,12 @@ export function secteurDe(d) {
 // Colis qui peuvent entrer dans une tournée : objets (pas des personnes), en attente ou acceptés, formule
 // Économique ou Standard (ou longue distance), avec des adresses localisées, pas déjà dans une tournée active
 export function candidats(demandes = [], tournees = []) {
-  const pris = new Set(tournees.filter((t) => ACTIFS.includes(t.statut)).flatMap((t) => t.colis.filter((c) => c.etat !== "express").map((c) => c.demandeId)));
+  // déjà dans une tournée active, ou déjà livré par une tournée (même terminée) ; un colis « non livré » ou « à repasser »
+  // d'une tournée terminée redevient disponible pour la suivante
+  const pris = new Set([
+    ...tournees.filter((t) => ACTIFS.includes(t.statut)).flatMap((t) => t.colis.filter((c) => c.etat !== "express").map((c) => c.demandeId)),
+    ...tournees.flatMap((t) => t.colis.filter((c) => c.etat === "livre").map((c) => c.demandeId)),
+  ]);
   return demandes.filter((d) => {
     if (!d || !d.id || pris.has(d.id) || !SERVICES_COLIS.includes(d.service)) return false;
     if (!["en attente", "acceptee"].includes(statutDe(d))) return false;

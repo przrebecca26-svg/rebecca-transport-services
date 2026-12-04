@@ -1,5 +1,7 @@
 # Rebecca Services — Feuille de route jusqu'à la finalisation
 
+> **Mise à jour du 4 déc., 12 h 30 (PR #304)** — **point 14 terminé** : rubrique « Tournées groupées » (regroupement par secteur, rentabilité de la tournée entière, validation manuelle, livré / non livré / à repasser / Express, bilan, suivi client, messages WhatsApp), sans nouvelles règles Firebase. **Suite** : 15. Fin du projet · 16. Hébreu (en dernier).
+
 > **Mise à jour du 4 déc., 11 h (PR #302)** — **point 13 terminé** : Finances auditées ; les ventes Epoxy livrées comptent enfin (chiffre d'affaires, bénéfice, plafond, Mon mois, exports) ; séparation avec Jérémy vérifiée. 5 articles Epoxy « logo / sac » gardés (décision 9 h 10). **Suite** : 14. Tournées groupées · 15. Fin du projet · 16. Hébreu (en dernier).
 
 > **Mise à jour du 4 déc., 10 h (PR #300)** — **point 12 terminé** : Beauté (pas de double réservation ; formulaires préremplis ; date lisible), Epoxy (commande testée ; note interne masquée), Digital (« sans engagement » affiché ; devis testé) ; ramassage « dès 25 ₪ ». **Question** : garder en vente ou masquer les 5 articles Epoxy « logo / sac » ? **Suite** : 13. Finances · 14 · 15 · 16 (hébreu en dernier).
@@ -96,11 +98,11 @@ Les décisions déjà validées ne sont pas reprises : elles sont dans `claude/r
 - ⬜ Test complet : aller simple, aller-retour, aéroport avec et sans vol, scolaire, urgent, programmé, acomptes, annulations, rentabilité avec retour à vide.
 
 ### 7. Livraisons et tournées groupées
-- ⬜ Objet « tournée » complet : particuliers, boutiques, pros et restaurants dans une même tournée.
-- ⬜ Regroupement par destination, secteur et créneau ; ordre des arrêts ; délai par colis.
-- ⬜ Rentabilité de la tournée entière avant validation manuelle (jamais de départ automatique).
-- ⬜ Notifications et suivi individuels ; livré / non livré / à repasser ; bascule vers Express ; bilan financier.
-- ⬜ Les trois formules et leurs délais affichés au client.
+- ✅ Objet « tournée » complet (PR #304).
+- ✅ Regroupement par secteur, ordre des arrêts, date de tournée par colis (PR #304).
+- ✅ Rentabilité de la tournée entière, seuil réglable, validation manuelle (PR #304).
+- ✅ Suivi client, messages WhatsApp, livré / non livré / à repasser, Express, bilan (PR #304).
+- ✅ Les trois formules et leurs délais affichés au client (PR #285).
 
 ### 8. Annuaire des professionnels
 - ⬜ Vrais logos des pros sur les cartes à la place des initiales.

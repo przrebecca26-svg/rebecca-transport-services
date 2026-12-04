@@ -89,3 +89,7 @@ test("lecture sûre des tournées enregistrées", () => {
   const l = T.lireTournees(JSON.stringify([{ id: "t1", statut: "nimporte", colis: [{ demandeId: "a", etat: "??" }, { x: 1 }], seuilMinimum: "" }]));
   egal([l[0].statut, l[0].colis.length, l[0].colis[0].etat, l[0].seuilMinimum], ["preparation", 1, "prevu", null]);
 });
+test("après une tournée terminée : le colis livré ne revient pas, les colis non livrés / à repasser redeviennent disponibles", () => {
+  const tr = { ...T.nouvelleTournee({ id: "t9", secteur: "Beer Sheva", date: "2026-12-08", demandeIds: ["a", "b"] }), statut: "terminee", colis: [{ demandeId: "a", etat: "livre" }, { demandeId: "b", etat: "a_repasser" }] };
+  egal(T.candidats(D, [T.normaliserTournee(tr)]).map((d) => d.id), ["b", "c"]);
+});

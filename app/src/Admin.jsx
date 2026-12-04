@@ -10,6 +10,7 @@ import { NOM } from "./contact.js";
 import TableauDeBord from "./TableauDeBord.jsx";
 import Activites from "./Activites.jsx";
 import SimulateurDevis from "./SimulateurDevis.jsx";
+import TourneesGroupees from "./components/TourneesGroupees.jsx";
 import RamassageScolaire from "./RamassageScolaire.jsx";
 import Repertoire from "./Repertoire.jsx";
 import { useChargerRepertoire } from "./repertoireBase.js";
@@ -140,6 +141,7 @@ const RUBRIQUES = [
   { id: "demandes", label: "Demandes et missions", section: "rs" },
   { id: "transferts", label: "Courses à accepter (équipe)", section: "rs" }, // 12 nov. 2026 : courses proposees entre Rebecca et Jeremy
   { id: "devis", label: "Devis rapide", section: "rs" },
+  { id: "tournees", label: "Tournées groupées", adminOnly: true, section: "rs" }, // 4 déc. 2026 (point 14) : colis de plusieurs clients vers un même secteur, validation manuelle
   { id: "ramassage", label: "Ramassage scolaire", adminOnly: true, section: "rs" }, // 12 nov. 2026 : devis (rapides et du site) et tournee, a part
   { id: "assistance", label: "Assistance clients", adminOnly: true, section: "rs" }, // 19 nov. 2026 : messages des clients (bouton « 💬 Assistance »)
   { id: "clients", label: "Clients et codes promo", section: "rs" },
@@ -420,6 +422,7 @@ export default function Admin() {
     let contenu;
     if (onglet === "tableau") contenu = <TableauDeBord {...props} membre={membre} />;
     else if (onglet === "devis") contenu = <SimulateurDevis {...props} />;
+    else if (onglet === "tournees" && estAdmin) contenu = <TourneesGroupees />;
     else if (onglet === "ramassage" && estAdmin) contenu = <RamassageScolaire {...props} />;
     else if (onglet === "rdv") contenu = <PrendreRdv />;
     else if (onglet === "repertoire") contenu = <Repertoire key={"r" + (cibleDe("repertoire") || "")} aller={aller} cible={cibleDe("repertoire")} />;

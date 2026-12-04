@@ -42,6 +42,7 @@ export default function RetourAdmin() {
     <button
       type="button"
       className="retour-admin"
+      data-notrad
       onClick={() => { window.location.href = "/#/admin"; }}
       style={{
         // 20 nov. 2026 : en bas à gauche, plus petit (en haut, il cachait le logo et la phrase du site)

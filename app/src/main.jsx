@@ -2,7 +2,7 @@ import React, { Suspense, lazy } from "react";
 import { createRoot } from "react-dom/client";
 import App from "./App.jsx";
 import RetourAdmin from "./components/RetourAdmin.jsx";
-import { GardienLangue } from "./i18n/langueSite.jsx";
+import { BandeauApercuHe, GardienLangue } from "./i18n/langueSite.jsx";
 import "./styles.css";
 import { lireParrain } from "./pricing/suiteClient.js";
 
@@ -86,6 +86,7 @@ createRoot(document.getElementById("root")).render(
         <App />
         <RetourAdmin />
         <GardienLangue />
+        <BandeauApercuHe />
       </>
     )}
   </Filet>

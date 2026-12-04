@@ -71,7 +71,9 @@ export default function PagesSiteAdmin() {
         <input type="checkbox" checked={hebreuSite} onChange={(e) => enregistrerHebreuSite(e.target.checked).then(() => setInfo(e.target.checked ? "✓ Bouton « עברית » proposé aux clientes sur l'accueil." : "✓ Site en français seulement.")).catch(() => setInfo("Enregistrement impossible : vérifie la connexion."))} style={{ width: 22, height: 22 }} />
         Site en hébreu : proposer le bouton « עברית » aux clientes (après relecture par une personne qui lit l'hébreu)
       </label>
-      <p className="tb-pad"><a className="tb-bouton tb-clair" href="/?he=apercu#/" target="_blank" rel="noopener noreferrer">👁️ Essayer le site en hébreu (aperçu, sur ce téléphone seulement)</a></p>
+      <p className="tb-pad"><a className="tb-bouton tb-clair" href="/?he=apercu#/">👁️ Essayer le site en hébreu (aperçu, sur ce téléphone seulement)</a></p>
+      {/* 4 déc. 2026 : l'aperçu s'ouvre dans l'appli (connexion gardée) ; le bandeau « ← Mon admin / Quitter l'aperçu » ramène ici */}
+      <p className="tb-note tb-pad">Pendant l'aperçu, un bandeau en bas de l'écran te ramène à l'admin (« ← Mon admin ») ou remet le site en français (« Quitter l'aperçu »).</p>
       <p className="tb-pad"><a className="tb-bouton tb-clair" href="/?apercu=cliente#/" target="_blank" rel="noopener noreferrer">👁️ Voir le site comme une cliente</a></p>
       {PAGES.map((p) => {
         const r = reglagePage(reglages, p.id);

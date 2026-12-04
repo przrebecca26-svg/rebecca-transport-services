@@ -456,3 +456,15 @@ Décisions de Rebecca (texte du 3 déc., 17 h 48), mises en œuvre sans toucher 
 - Pas de nouvelles règles Firebase (v44 reste en vigueur).
 - **Tests** : 1 648 / 1 648 ; émulateur : compteurs exacts pour Rebecca (Prospection 3, Partenaires 1 incident + 1 contrat) et Jérémy (Prospection 1, ses prospects), aucune erreur.
 - **Mise en ligne** : PR #294 (d6c3703), déploiement 6b124b162cb291e4d5395e7d prêt, code publié vérifié.
+
+### 12 nonies. 4 déc. 2026 — point 10 : ordinateur, tablette, Android (PR #296)
+
+- **Contrôle automatique** : 9 pages publiques (accueil, annuaire, inscription pro, restaurants, contrat restaurant, carte cadeau, avis, assistance, ramassage) et les **26 rubriques de l'admin**, chacune sur ordinateur (1440 px), tablette (820 px) et Android (412 px) : aucun défilement horizontal, aucun élément qui dépasse, aucune erreur. Captures relues à l'œil.
+- **Corrigé** :
+  - Assistance : sur ordinateur et tablette, les titres des rubriques se coupaient après chaque mot ;
+  - bouton « ← Accueil » de l'annuaire, de l'inscription pro, des avis et des restaurants : il apparaissait en bouton blanc brut ; il a maintenant le même style que les autres boutons retour du site ;
+  - tablette (721 à 1023 px) : bandes crème de chaque côté de la page, fond désormais sombre partout ;
+  - Waze / Google Maps / Plans : l'orthographe anglaise « Ben Gurion » n'était pas reconnue (ex. « Ben Gurion Terminal 1 » partait en recherche texte) ; elle envoie maintenant au bon terminal.
+- **Vérifié sans changement** : liens Terminal 1 / Terminal 3, Airport City non confondu avec l'aéroport, admin sur ordinateur avec menu latéral.
+- **Tests** : 1 649 / 1 649. **Mise en ligne** : PR #296 (2eae786), déploiement 6b1258e78d937b59c05dd3ce, contrôle refait sur le site en ligne (aucun défaut).
+- Limite : contrôle sur des navigateurs simulés ; un essai sur un vrai Android et une vraie tablette reste utile.

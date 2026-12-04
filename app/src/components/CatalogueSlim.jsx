@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { useCoordonneesCompte, dateLongue } from "../reservationBeaute.js";
 import { collection, doc, onSnapshot, query, where } from "firebase/firestore";
 import { db } from "../firebase.js";
 import { onAuthStateChanged } from "firebase/auth";
@@ -39,6 +40,7 @@ export default function CatalogueSlim({ onRetour }) {
   const [creneaux, setCreneaux] = useState([]);
   const [occupes, setOccupes] = useState([]);
   const [client, setClient] = useState({ nom: "", telephone: "", moyenPaiement: "Espèces" });
+  useCoordonneesCompte(setClient); // 4 déc. 2026 : coordonnées du compte préremplies
   const [envoi, setEnvoi] = useState({ enCours: false, ok: false, erreur: "" });
   const [user, setUser] = useState(null);
   useEffect(() => onAuthStateChanged(auth, (u) => setUser(u)), []);
@@ -126,7 +128,7 @@ export default function CatalogueSlim({ onRetour }) {
       await enregistrerDemande(demande, { verrou: { date, cellules } });
       const url = lienWhatsApp(WHATSAPP, message);
       window.open(url, "_blank", "noopener");
-      setEnvoi({ enCours: false, ok: true, erreur: "" });
+      setEnvoi({ enCours: false, ok: true, erreur: "", resume: `${dateLongue(date)} à ${heure}` }); // 4 déc. 2026 : la date et l'heure retenues restent affichées
     } catch (e) {
       setEnvoi({ enCours: false, ok: false, erreur: messageEchec(e, demande) });
       if (e && e.code === "creneau-pris") setHeure("");
@@ -137,7 +139,7 @@ export default function CatalogueSlim({ onRetour }) {
     return (
       <section className="catalogue-nails">
         <h2>Demande envoyée</h2>
-        <p>Votre demande pour <strong>{selection?.nom}</strong> le {date} à {heure} a été enregistrée. Ce créneau est retenu pour vous en attendant la confirmation de Rebecca.</p>
+        <p>Votre demande pour <strong>{selection?.nom}</strong> le {envoi.resume || `${dateLongue(date)} à ${heure}`} a été enregistrée. Ce créneau est retenu pour vous en attendant la confirmation de Rebecca.</p>
         <p>WhatsApp s'est ouvert pour prévenir Rebecca. Elle vous confirmera selon ses disponibilités.</p>
         <button className="bouton" onClick={onRetour}>Retour à l'accueil</button>
       </section>
@@ -152,7 +154,7 @@ export default function CatalogueSlim({ onRetour }) {
         <button className="lien" onClick={() => setHeure("")}>← Changer le créneau</button>
         <h2>Finaliser la réservation</h2>
         {photo && <img src={photo} alt={p.nom} style={{ width: "100%", maxWidth: 320, borderRadius: 12, marginBottom: 12 }} />}
-        <p><strong>{p.nom}</strong> · {date} à {heure}</p>
+        <p><strong>{p.nom}</strong> · {dateLongue(date)} à {heure}</p>
         <p>{libellePrix(p)}{libelleDuree(p) ? " · " + libelleDuree(p) : ""}</p>
         <label>Votre nom<br /><input type="text" value={client.nom} onChange={(e) => setClient({ ...client, nom: e.target.value })} required /></label>
         <label>Votre téléphone<br /><input type="tel" value={client.telephone} onChange={(e) => setClient({ ...client, telephone: e.target.value })} required /></label>

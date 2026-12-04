@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { useCoordonneesCompte } from "../reservationBeaute.js";
 import { collection, onSnapshot, query, where, addDoc, serverTimestamp } from "firebase/firestore";
 import { onAuthStateChanged } from "firebase/auth";
 import { auth, db } from "../firebase.js";
@@ -16,6 +17,7 @@ export default function CatalogueEpoxy({ onRetour }) {
   const [selection, setSelection] = useState(null);
   const [variante, setVariante] = useState(null);
   const [client, setClient] = useState({ nom: "", telephone: "", quantite: 1, message: "" });
+  useCoordonneesCompte(setClient); // 4 déc. 2026 : coordonnées du compte préremplies
   const [envoi, setEnvoi] = useState({ enCours: false, ok: false, erreur: "" });
   const [principales, setPrincipales] = useState({});
   const [galerie, setGalerie] = useState([]);

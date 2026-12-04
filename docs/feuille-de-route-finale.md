@@ -1,5 +1,7 @@
 # Rebecca Services — Feuille de route jusqu'à la finalisation
 
+> **Mise à jour du 4 déc., 10 h (PR #300)** — **point 12 terminé** : Beauté (pas de double réservation ; formulaires préremplis ; date lisible), Epoxy (commande testée ; note interne masquée), Digital (« sans engagement » affiché ; devis testé) ; ramassage « dès 25 ₪ ». **Question** : garder en vente ou masquer les 5 articles Epoxy « logo / sac » ? **Suite** : 13. Finances · 14 · 15 · 16 (hébreu en dernier).
+
 > **Mise à jour du 4 déc., 8 h 40 (PR #298)** — **point 11 terminé** : 17 sujets relus (virement ajouté), parcours client complet testé (compte → demande → historique → acceptation → assistance → réponse). **Question** : tuile ramassage « dès 35 ₪ » ou « dès 25 ₪ » ? **Suite** : 12. Beauté, Epoxy, Digital · 13 · 14 · 15 · 16 (hébreu en dernier).
 
 > **Mise à jour du 4 déc. (PR #296, en ligne)** — **point 10 terminé** : pages publiques et 26 rubriques admin contrôlées sur ordinateur, tablette et Android ; 4 corrections. **Suite** : 11. Parcours client et 17 sujets d'assistance · 12 · 13 · 14 · 15 · 16 (hébreu en dernier).
@@ -120,9 +122,9 @@ Les décisions déjà validées ne sont pas reprises : elles sont dans `claude/r
 - ⬜ Construire le Club **désactivé** (scénario C), paramètres réglables ; ⏸ chiffres définitifs à valider par toi.
 
 ### 13 à 15. Beauté, Epoxy, Digital
-- ⬜ Vérifier prestations, durées, réservations, rappels, cartes cadeaux (Beauté).
-- ⬜ Produits, options, commandes et fabrication (Epoxy).
-- ⬜ Offres et maintenance mensuelle sans engagement (Digital).
+- ✅ Prestations, durées, réservations, rappels, cartes cadeaux vérifiés (Beauté, PR #300).
+- ✅ Produits, options, commandes et fabrication (Epoxy, PR #300).
+- ✅ Offres et maintenance sans engagement affichée (Digital, PR #300).
 
 ### 16 à 20. Agenda, comptes, finances, espace client, sécurité
 - ⬜ Agenda iPhone ⏸ (attend tes exemples), doubles réservations, Chabbat et fêtes.

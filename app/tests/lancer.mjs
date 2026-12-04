@@ -73,6 +73,7 @@ await import("./parts.test.mjs");
 await import("./prospection.test.mjs");
 await import("./compteurs.test.mjs");
 await import("./ventesEpoxy.test.mjs");
+await import("./tourneesGroupees.test.mjs");
 await import("./propositionCommerciale.test.mjs");
 await import("./supportsCommerciaux.test.mjs");
 await import("./longueDistanceClient.test.mjs");

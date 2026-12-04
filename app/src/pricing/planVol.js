@@ -21,13 +21,18 @@ export const reglagesVol = (t = TARIFS) => ({
   apres: (t.planVol && t.planVol.apresAtterrissage) || 30,
 });
 
+export const volInterieur = (v) => !!(v && (v.volInterieur === true || v.volInterieur === "oui" || /eilat|eilath|אילת|ramon|רמון/i.test(String(v.villeVol || ""))));
 // v = valeurs du formulaire aéroport ; minutesTrajet = trajet normal (sans bouchons) adresse <-> aéroport
 // -> null si l'heure de prise, l'heure du vol ou la durée manquent
 export function planVol(v, minutesTrajet, t = TARIFS) {
   const prise = enMin(v && v.heure);
   const vol = enMin(v && v.heureVol);
   if (prise == null || vol == null || !(Number(minutesTrajet) > 0)) return null;
-  const { avance, apres } = reglagesVol(t);
+  const r = reglagesVol(t);
+  // 4 déc. 2026, 15 h 28 (Rebecca) : vol intérieur (Eilat, terminal 1) = 1 h d'avance suffit
+  const interieur = volInterieur(v);
+  const avance = interieur ? 60 : r.avance;
+  const apres = r.apres;
   const aller = dureeSelonHeure(minutesTrajet, v.date, v.heure, t);
   const arrivee = prise + aller.minutes;
   const retour = dureeSelonHeure(minutesTrajet, v.date, enHeure(arrivee), t);

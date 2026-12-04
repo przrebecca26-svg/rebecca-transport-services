@@ -214,12 +214,14 @@ export const FORMULAIRES = {
   aeroport: [
     { name: "direction", label: "Que souhaitez-vous ?", type: "choix", required: true, options: [{ v: "vers", l: "Aller à l'aéroport" }, { v: "depuis", l: "Arriver à l'aéroport" }], defaut: "vers" },
     { name: "adresse", label: (v) => (v.direction === "depuis" ? "Adresse de destination" : "Adresse de prise en charge"), type: "adresse", required: true },
-    { name: "numeroVol", label: "Numéro de vol", type: "text", required: true, placeholder: "ex. LY001" },
+    // 4 déc. 2026 (Rebecca) : souvent le client ne l'a pas → facultatif ; l'heure du vol suffit
+    { name: "numeroVol", label: "Numéro de vol (si vous l'avez)", type: "text", placeholder: "ex. LY001" },
     // 17 nov. 2026 : ville du vol (Paris, Lyon...) ; laissee vide, elle vient toute seule du tableau de l'aeroport
     { name: "villeVol", label: (v) => (v.direction === "depuis" ? "Ville de provenance" : "Ville de destination"), type: "text", placeholder: "ex. Paris", indice: "Facultatif : laissée vide, elle se remplit toute seule d'après le numéro de vol." },
     { name: "compagnie", label: "Compagnie aérienne", type: "text" },
     { name: "terminal", label: "Terminal", type: "select", defaut: "", options: [{ v: "", l: "Je ne sais pas" }, { v: "1", l: "Terminal 1" }, { v: "3", l: "Terminal 3" }] },
     { name: "heureVol", label: (v) => (v.direction === "depuis" ? "Heure d'atterrissage" : "Heure du vol"), type: "time", required: true },
+    { name: "volInterieur", label: "Vol intérieur (Eilat…) : 1 h avant suffit", type: "case" },
     ...quand(" souhaitée"),
     ...partageChamps("passager"),
     { name: "valises", label: (v) => (v.typeTrajet === "ar" ? "Bagages en soute à l'aller (grandes valises)" : "Bagages en soute (grandes valises)"), type: "nombre", min: 0, max: 10, defaut: "0", get indice() { return TARIFS.bagages.supplementParSoute > 0 ? `Petit sac et valise cabine : gratuits. ${TARIFS.bagages.supplementParSoute} ₪ par bagage en soute.` : "Bagages inclus dans le prix (pour prévoir la place dans la voiture)."; } },

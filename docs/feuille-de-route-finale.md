@@ -238,3 +238,9 @@ Ce réglage évite d'indexer inutilement le contenu des fichiers. Il ne change r
   - Contrat à signer en ligne (#/signer/CODE) : signature au doigt dans une seule case, notification, PDF signé dans la fiche. **Nécessite les règles v47 (à publier par Rebecca)** — testées à l'émulateur 15/15.
   - Galerie : chaque photo a un type (réalisation, avant/après, promotion, tarifs, publicité) ; rangement par rubrique sur la page, affiches jamais recadrées.
 - Tests 1739/1739.
+
+### 4 déc. 2026, 14 h 20 — Statistiques des partenaires (PR #331, déployé et vérifié 6b12afa9)
+- Règles v47 publiées par Rebecca à 14 h 15 → signature des contrats en ligne active.
+- Onglet « 📊 Statistiques des partenaires » : vues et clics (WhatsApp, appel, rendez-vous, réseaux, catalogue, itinéraire, partage) de l'annuaire et des vitrines ; provenance (Instagram, Facebook, TikTok, Google, WhatsApp, lien perso du pro, partage, QR code, annuaire, direct) ; par catégorie et par partenaire ; bilan prêt à envoyer au pro (WhatsApp, envoyé par Rebecca) ; liens suivis (?s=insta…) pour les pubs et le lien perso.
+- Les visites de Rebecca (téléphone connecté à l'admin) ne comptent pas.
+- **Règles v48 à publier par Rebecca** (statsEvenements) — testées à l'émulateur 12/12. Tant qu'elles ne sont pas publiées, rien n'est compté (aucune erreur visible).

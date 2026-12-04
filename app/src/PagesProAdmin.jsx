@@ -21,6 +21,7 @@ import {
 import { SITE_OFFICIEL } from "./site.js";
 import { DUREES_CALCUL, coutSurDuree, messageProposition, propositionDepuisCalcul, propositionPdf } from "./pricing/propositionCommerciale.js";
 import { partagerPdf } from "./pricing/pdfSimple.js";
+import { contratProPdf, echeancierCreation, messageContrat, numeroContrat } from "./pricing/contratPro.js";
 import { lienWhatsApp } from "./pricing/navigation.js";
 import { addDoc, collection, doc as docRef, onSnapshot as ecouter, setDoc as ecrireDoc, serverTimestamp as horodatage } from "firebase/firestore";
 import { MAX_MES_MODELES, ajouterMonModele, appliquerMonModele, commeModeleSite, lireMesModeles, modeleDepuisPage } from "./pricing/mesModeles.js";
@@ -614,6 +615,7 @@ function Forfait({ page, setPage, dossier, grille, majDossier }) {
       </div>
       <TarifClient page={page} setPage={setPage} grille={grille} formule={dossier.formule} modules={dossier.modules}
         contact={{ prenom: dossier.prenom, telephone: dossier.whatsapp || dossier.telephone, proId: dossier.id }}
+        client={{ nomCommercial: dossier.nomCommercial, nom: [dossier.prenom, dossier.nom].filter(Boolean).join(" "), prenom: dossier.prenom, telephone: dossier.whatsapp || dossier.telephone, email: dossier.email, osek: dossier.osek }}
         suivi={ab.actif ? `Abonnement suivi : ${shekels(dossier.abonnement.mensuel)}/mois · ${ab.payes} mois payés · ${ab.retard > 0 ? `${ab.retard} mois en retard` : "à jour"}${ab.prochaine ? ` · prochaine échéance ${ab.prochaine.split("-").reverse().join("/")}` : ""}` : ""}
         appliquerAbonnement={(k) => majDossier({ abonnement: abonnementDepuisContrat(k, dossier.abonnement) }, `Abonnement : ${shekels(k.totalMensuel)}/mois à partir du ${k.premierMoisPaye || k.debut || "?"}`)} />
     </>
@@ -621,8 +623,11 @@ function Forfait({ page, setPage, dossier, grille, majDossier }) {
 }
 
 // Tarif du client et historique des tarifs acceptés (commun aux pros et aux restaurants)
-function TarifClient({ page, setPage, grille, formule, modules, suivi = "", appliquerAbonnement = null, nomFormule = "", contact = null }) {
+function TarifClient({ page, setPage, grille, formule, modules, suivi = "", appliquerAbonnement = null, nomFormule = "", contact = null, client = null }) {
   const [info, setInfo] = useState("");
+  // 4 déc. 2026 : liens de paiement (Réglages › Paiements) pour le message qui accompagne le contrat
+  const [liensPaiement, setLiensPaiement] = useState({});
+  useEffect(() => ecouter(docRef(db, "reglages", "paiement"), (x) => setLiensPaiement(x.exists() ? x.data() : {}), () => {}), []);
   const [appliquer, setAppliquer] = useState(true);
   const t = page.tarif;
   const c = calculTarif(t, grille, formule, modules);
@@ -669,8 +674,12 @@ function TarifClient({ page, setPage, grille, formule, modules, suivi = "", appl
           <Champ label="Remise en ₪ par mois"><input type="number" min="0" inputMode="decimal" value={t.remiseMoisShekels || ""} onChange={(e) => majT({ remiseMoisShekels: Number(e.target.value) })} /></Champ>
           <Champ label="Mois d'abonnement offerts"><input type="number" min="0" max="36" inputMode="numeric" value={t.moisOfferts || ""} onChange={(e) => majT({ moisOfferts: Number(e.target.value) })} /></Champ>
           <Champ label="Début de l'abonnement"><input type="date" value={t.debutAbonnement} onChange={(e) => majT({ debutAbonnement: e.target.value })} /></Champ>
+          <Champ label="Création payée en (fois)"><select value={t.versements || 1} onChange={(e) => majT({ versements: Number(e.target.value) })}>{[1, 2, 3, 4, 5, 6, 8, 10, 12].map((n) => <option key={n} value={n}>{n === 1 ? "1 fois" : `${n} fois`}</option>)}</select></Champ>
+          <Champ label="Premier versement le"><input type="date" value={t.premierVersement || ""} onChange={(e) => majT({ premierVersement: e.target.value })} /></Champ>
         </div>
+        {(t.versements || 1) > 1 && c.totalCreation > 0 && <p className="tb-note">Échéancier : {echeancierCreation(c.totalCreation, t.versements, t.premierVersement).map((e) => `${shekels(e.montant)}${e.date ? ` le ${e.date.split("-").reverse().join("/")}` : ""}`).join(" · ")}</p>}
         <label className="pg-case"><input type="checkbox" checked={t.creationOfferte} onChange={(e) => majT({ creationOfferte: e.target.checked })} /> Création offerte</label>
+        <label className="pg-case"><input type="checkbox" checked={!!t.sansEngagement} onChange={(e) => majT({ sansEngagement: e.target.checked })} /> Abonnement sans engagement (arrêt à tout moment)</label>
         <label className="pg-case"><input type="checkbox" checked={t.preferentiel} onChange={(e) => majT({ preferentiel: e.target.checked })} /> Tarif préférentiel permanent</label>
         <Texte label="Note sur ce tarif (privée)" long valeur={t.note} max={300} onChange={(v) => majT({ note: v })} />
         <div className="pg-total">
@@ -690,12 +699,34 @@ function TarifClient({ page, setPage, grille, formule, modules, suivi = "", appl
         {(page.contrats || []).map((k, i) => (
           <div key={k.leMs} className="pg-contrat">
             <b>{i === 0 ? "En vigueur · " : ""}{fmt(k.leMs)}</b>{k.formule !== "vitrine" || !nomFormule ? ` · ${nomFormule || libelleFormule(k.formule)}` : ` · ${nomFormule}`}{(k.modules || []).length ? ` + ${k.modules.length} option(s)` : ""}
-            <br />Création {shekels(k.totalCreation)}{k.creationOfferte ? " (offerte)" : ""} · {shekels(k.totalMensuel)}/mois{k.moisOfferts ? ` · ${k.moisOfferts} mois offerts` : ""}{k.preferentiel ? " · tarif préférentiel" : ""}{k.note ? ` · ${k.note}` : ""}
+            <br />Création {shekels(k.totalCreation)}{k.creationOfferte ? " (offerte)" : ""}{(k.echeancier || []).length > 1 ? ` en ${k.echeancier.length} fois` : ""} · {shekels(k.totalMensuel)}/mois{k.moisOfferts ? ` · ${k.moisOfferts} mois offerts` : ""}{k.preferentiel ? " · tarif préférentiel" : ""}{k.note ? ` · ${k.note}` : ""}
+            {i === 0 && client && <ContratBoutons k={k} client={client} grille={grille} formule={nomFormule || libelleFormule(k.formule)} liensPaiement={liensPaiement} />}
           </div>
         ))}
         {contrat && appliquerAbonnement && <p className="tb-note">Les encaissements de l'abonnement se notent dans le dossier du pro (Annuaire des professionnels). Le tableau de bord Digital complet arrive au lot 3.</p>}
       </div>
     </>
+  );
+}
+
+// 4 déc. 2026 (Rebecca : « elle a dit OK, comment j'ai le contrat pour lui envoyer ? ») : le contrat part du tarif
+// accepté (figé). Un appui : le PDF ; un autre : le message WhatsApp avec le premier versement et les liens de paiement.
+function ContratBoutons({ k, client, grille, formule, liensPaiement }) {
+  const [info, setInfo] = useState("");
+  const date = aujourdhuiIsrael();
+  const nomFichier = `Contrat-${numeroContrat(k, client.nomCommercial)}.pdf`;
+  const pdf = async () => {
+    const r = await partagerPdf(contratProPdf({ k, client, grille, formule, date }), nomFichier, "Contrat Rebecca Services");
+    setInfo(r === "annule" ? "" : "📄 Contrat prêt : envoie-le sur WhatsApp, puis le message ci-dessous.");
+  };
+  const message = messageContrat({ k, client, formule, liensPaiement });
+  return (
+    <div className="tb-actions" style={{ marginTop: 6 }}>
+      <button type="button" className="bouton-secondaire" onClick={pdf}>📄 Contrat en PDF</button>
+      {client.telephone ? <a className="bouton-secondaire" href={lienWhatsApp(client.telephone, message)} target="_blank" rel="noopener noreferrer">💬 Message + premier versement</a>
+        : <button type="button" className="bouton-secondaire" onClick={() => { try { navigator.clipboard.writeText(message); setInfo("Message copié."); } catch (x) { setInfo("Copie impossible."); } }}>📋 Copier le message</button>}
+      {info && <small className="tb-note">{info}</small>}
+    </div>
   );
 }
 

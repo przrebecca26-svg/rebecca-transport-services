@@ -1,3 +1,4 @@
+import { echeancierCreation } from "./contratPro.js";
 // GENERATEUR DE PAGES PROFESSIONNELLES - lot 1 (27 nov. 2026) - Rebecca Services
 // Logique pure (sans Firebase), testee dans tests/pagesPro.test.mjs. Cahier des charges : section 9.
 // Principe (Rebecca, 27 nov.) : elle cree elle-meme, depuis son iPhone, les pages de ses clients (Referencement,
@@ -264,7 +265,7 @@ export function prixDeDepart(grille, formule, modules = [], extras = []) {
 }
 export const tarifVide = () => ({
   creation: null, mensuel: null, options: {}, remisePct: 0, remiseCreationShekels: 0, remiseMoisShekels: 0,
-  creationOfferte: false, moisOfferts: 0, preferentiel: false, debutAbonnement: "", note: "", extras: [],
+  creationOfferte: false, moisOfferts: 0, preferentiel: false, debutAbonnement: "", note: "", extras: [], versements: 1, premierVersement: "", sansEngagement: false,
 });
 export function normaliserTarif(t) {
   const v = { ...tarifVide(), ...(t && typeof t === "object" ? t : {}) };
@@ -285,6 +286,11 @@ export function normaliserTarif(t) {
     preferentiel: v.preferentiel === true,
     debutAbonnement: DATE_OK.test(v.debutAbonnement || "") ? v.debutAbonnement : "",
     note: txt(v.note, 300),
+    // 4 déc. 2026 : création payable en plusieurs fois (1 à 12 versements mensuels), date du premier versement
+    versements: Math.max(1, Math.min(12, Math.round(Number(v.versements) || 1))),
+    premierVersement: DATE_OK.test(v.premierVersement || "") ? v.premierVersement : "",
+    // 4 déc. 2026, 13 h 10 (Rebecca) : abonnement sans engagement pour ce client (arrêt à tout moment)
+    sansEngagement: v.sansEngagement === true,
     extras: Array.isArray(v.extras) ? [...new Set(v.extras.filter((x) => /^[a-z0-9_-]{1,30}$/i.test(x)))].slice(0, 10) : [],
   };
 }
@@ -326,6 +332,7 @@ export function contratDepuisTarif(tarif, grille, formule, modules, quandMs = Da
     totalCreation: c.totalCreation, totalMensuel: c.totalMensuel, grilleCreation: c.grilleCreation, grilleMensuel: c.grilleMensuel,
     moisOfferts: c.moisOfferts, debut: c.debut, premierMoisPaye: c.premierMoisPaye, preferentiel: c.preferentiel, creationOfferte: c.creationOfferte, note: c.note,
     tarif: normaliserTarif(tarif),
+    echeancier: echeancierCreation(c.creationOfferte ? 0 : c.totalCreation, normaliserTarif(tarif).versements, normaliserTarif(tarif).premierVersement),
   };
 }
 export const contratEnVigueur = (page) => (Array.isArray(page.contrats) && page.contrats.length ? page.contrats[0] : null);

@@ -611,3 +611,10 @@ Construit sur l'existant (audit du 3 déc. ; formules longue distance côté cli
 - **Inchangé** : l'osek reste demandé pour le badge « Partenaire vérifié » (non concerné par la demande) ; les coursiers partenaires gardent l'osek obligatoire (ils travaillent pour Rebecca).
 - Modifié : formulaire d'inscription des pros (« Numéro d'osek (facultatif) »), conditions des grilles et catalogues générés, textes de la Prospection, tests. Un osek tapé doit toujours compter 6 à 10 chiffres.
 - Les PDF du kit déjà importés qui mentionnent « osek obligatoire pour une formule payante » sont à remplacer par les grilles générées par le site (Mes supports commerciaux), qui sont à jour.
+
+### 12 trevicies. 4 déc. 2026, 13 h 08-13 h 10 — contrat Digital des pros, création en plusieurs fois, sans engagement (PR #323)
+
+- **Demande** : « Elle a dit OK pour le tarif, j'attends le premier versement : comment j'ai le contrat pour lui envoyer ? » ; vitrine payée en 4 fois (création ÷ 4 + abonnement les 4 premiers mois, puis 59 ₪) ; abonnement arrêtable à tout moment ; s'il s'arrête, la vitrine disparaît du site.
+- **Fait** : Pages des pros › une page › « Forfait et tarif » : « Création payée en (fois) » (1 à 12), « Premier versement le », échéancier affiché ; case « Abonnement sans engagement (arrêt à tout moment) ». Une fois « ✓ Le client accepte ce tarif » appuyé, le tarif accepté porte deux boutons : **📄 Contrat en PDF** (parties, formule, prix, échéancier daté, engagement ou sans engagement, « si l'abonnement s'arrête, la vitrine n'apparaît plus sur le site », conditions des pros déjà validées, accord « Bon pour accord » ou signature) et **💬 Message + premier versement** (récapitulatif, montant du 1er versement, liens Bit / PayBox / Revolut / PayPal de Réglages › Paiements).
+- ⏸ **À préciser par Rebecca** : si la cliente arrête l'abonnement pendant les 4 premiers mois, les versements de création restants sont-ils dus ? (le contrat n'en dit rien pour l'instant). Texte du contrat à relire au premier envoi.
+- Tests : `tests/contratPro.test.mjs` ; 1725/1725.

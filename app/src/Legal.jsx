@@ -34,6 +34,7 @@ export default function Legal({ onRetour }) {
       <header className="titre-service">
         <span aria-hidden="true">📄</span>
         <h2>Confidentialité et conditions</h2>
+        <p className="seulement-he tb-note">Le texte qui fait foi est la version française ; la traduction en hébreu viendra après relecture juridique.</p>
       </header>
       {!texte.verifie && <p className="compte-info">Version provisoire, en cours de validation.</p>}
 

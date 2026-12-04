@@ -395,7 +395,7 @@ export default function Admin() {
   const aTraiter = useTransfertsATraiter(role === "admin" || role === "equipe", moiId);
   // 15 nov. 2026 : nombre de choses a traiter a cote de chaque rubrique du menu
   const commandesResto = useCompteurCommandesResto(role === "admin");
-  const compteurs = { ...useCompteurs(role), transferts: aTraiter, "commandes-resto": commandesResto };
+  const compteurs = { ...useCompteurs(role, equipe.fiche, moiId), transferts: aTraiter, "commandes-resto": commandesResto };
   const totalATraiter = Object.values(compteurs).reduce((n, x) => n + (x || 0), 0);
   // 19 nov. 2026, 15h42 : appli ouverte -> 3 clochettes (au choix) quand une nouvelle chose à traiter arrive
   const stylesNotif = useStylesNotif(role === "admin");

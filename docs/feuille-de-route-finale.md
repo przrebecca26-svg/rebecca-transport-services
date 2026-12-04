@@ -1,5 +1,7 @@
 # Rebecca Services — Feuille de route jusqu'à la finalisation
 
+> **Mise à jour du 4 déc., 14 h 30 (PR #306)** — **point 15 terminé** : audit de sécurité, sauvegardes complétées + récupération des fiches disparues (règles **v45 à publier**), plan du site automatique, QR codes, guide administrateur et documentation technique. **Reste** : 16. Version hébraïque (en dernier).
+
 > **Mise à jour du 4 déc., 12 h 30 (PR #304)** — **point 14 terminé** : rubrique « Tournées groupées » (regroupement par secteur, rentabilité de la tournée entière, validation manuelle, livré / non livré / à repasser / Express, bilan, suivi client, messages WhatsApp), sans nouvelles règles Firebase. **Suite** : 15. Fin du projet · 16. Hébreu (en dernier).
 
 > **Mise à jour du 4 déc., 11 h (PR #302)** — **point 13 terminé** : Finances auditées ; les ventes Epoxy livrées comptent enfin (chiffre d'affaires, bénéfice, plafond, Mon mois, exports) ; séparation avec Jérémy vérifiée. 5 articles Epoxy « logo / sac » gardés (décision 9 h 10). **Suite** : 14. Tournées groupées · 15. Fin du projet · 16. Hébreu (en dernier).
@@ -135,12 +137,12 @@ Les décisions déjà validées ne sont pas reprises : elles sont dans `claude/r
 - ✅ Séparation des finances vérifiée (Jérémy ne voit ni la comptabilité ni les ventes Epoxy de Rebecca, PR #302).
 - ✅ Finances : chiffre d'affaires, bénéfice, Wolt, coûts kilométriques, exports ; ventes Epoxy ajoutées (PR #302).
 - ✅ Parcours client complet testé, 17 sujets d'assistance relus (PR #298).
-- ⬜ Audit des règles publiées (v43), sauvegardes et restauration, nettoyage des données de démonstration.
+- ✅ Audit des règles publiées (v44), sauvegardes complétées et récupération (v45), données de démonstration vérifiées (PR #306).
 
 ### 21 à 25. Fin du projet
-- ⬜ Référencement Google, aperçus de partage, QR codes.
+- ✅ Référencement Google, aperçus de partage, plan du site automatique, QR codes (PR #306).
 - ⬜ Version hébraïque complète (en dernier).
-- ⬜ Recette finale, sauvegarde finale, guide administrateur, documentation technique.
+- ✅ Recette finale, guide administrateur, documentation technique (PR #306) ; sauvegarde finale : celle du dimanche.
 
 ---
 

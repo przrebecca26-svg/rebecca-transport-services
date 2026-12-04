@@ -1,5 +1,7 @@
 # Rebecca Services — Feuille de route jusqu'à la finalisation
 
+> **Feuille de route complète du 4 déc. (12 h)** : doc partagé https://claude.ai/artifact/WvkxWfFAHdFnADfVQw6wvf (fait, en cours, ta part, décisions, plus tard). Nouvelle option proposée : traduction des fiches françaises en hébreu (⏸ oui / non de Rebecca).
+
 ## ★ LISTE FINALE — état au 4 décembre 2026, 11 h 15 (points 1, 2, 3, suggestions 2-7 et « Nouveau contact » en ligne ; reste : hébreu) (fait foi ; les sections plus bas sont l'historique)
 
 Légende : ✅ déployé et vérifié · 🔨 en développement · ⬜ à développer · 🟡 geste ou essai de Rebecca · ⏸ attend une décision
@@ -85,7 +87,7 @@ Les décisions déjà validées ne sont pas reprises : elles sont dans `claude/r
 - ✅ Annuaire : largeur de l'écran, « Voir la fiche », villes non répétées (PR #263, #268, #275).
 - ✅ Vitrines : intitulés selon le métier, menu « Rubriques », bouton WhatsApp sans chevauchement (PR #271, #275).
 - ✅ Admin : voile gris, onglets compacts, titre en double (PR #273).
-- ⬜ Alléger les titres et boutons dans les autres rubriques admin (Demandes, Finances, Calendrier, Réglages…).
+- ✅ (4 déc., PR #310 / #312) Alléger les titres et boutons dans les autres rubriques admin (Demandes, Finances, Calendrier, Réglages…).
 - ✅ Menus, en-têtes, zones de défilement vérifiés sur ordinateur, tablette, Android (PR #296).
 - ✅ Liens Waze, Google Maps et Plans contrôlés ; « Ben Gurion » reconnu (PR #296).
 - ✅ Notifications et compteurs vérifiés et complétés (PR #294).
@@ -121,7 +123,7 @@ Les décisions déjà validées ne sont pas reprises : elles sont dans `claude/r
 
 ### 5. Tarifs et moteur de calcul
 - ✅ Comparaison admin / PDF / moteur (point 6, PR #285 ; catalogues en ligne comparés au code le 4 déc., PR #300).
-- ⬜ Vérifier plafond Netanya, prix fixes par ville, aller-retour, suppléments (nuit, urgence, attente, arrêts, bagages, péages).
+- ✅ (4 déc., PR #310 / #312) Vérifier plafond Netanya, prix fixes par ville, aller-retour, suppléments (nuit, urgence, attente, arrêts, bagages, péages).
 - ✅ Acompte mariée 40 % appliqué à la réservation Hair, même si la prestation de l'admin n'a pas son propre acompte (PR #278).
 - ✅ Contrôle ChatGPT du 3 déc. : plafond Netanya 100 ₪ et nuit +10 % sont bien les tarifs validés de la refonte des 25-26 nov. (45 ₪ = palier 5 km, 15 % = ancienne grille). Aucun changement.
 
@@ -129,7 +131,7 @@ Les décisions déjà validées ne sont pas reprises : elles sont dans `claude/r
 - ✅ Montant estimatif longue distance affiché au client (PR #285).
 - ✅ Les 3 formules longue distance ; Eilat indicatif validé (PR #285).
 - ✅ Fiches Transport et Coursier Rebecca Services dans l'annuaire (vérifié en ligne le 4 déc.).
-- ⬜ Test complet : aller simple, aller-retour, aéroport avec et sans vol, scolaire, urgent, programmé, acomptes, annulations, rentabilité avec retour à vide.
+- ✅ (4 déc., PR #310 / #312) Test complet : aller simple, aller-retour, aéroport avec et sans vol, scolaire, urgent, programmé, acomptes, annulations, rentabilité avec retour à vide.
 
 ### 7. Livraisons et tournées groupées
 - ✅ Objet « tournée » complet (PR #304).
@@ -141,15 +143,15 @@ Les décisions déjà validées ne sont pas reprises : elles sont dans `claude/r
 ### 8. Annuaire des professionnels
 - ✅ Vrais logos des pros sur les cartes (logo de la fiche, sinon logo de l'activité ; vérifié le 4 déc.).
 - ✅ Un pro visible dans toutes ses sous-catégories (categoriesDuPartenaire ; vérifié le 4 déc.).
-- ⬜ Contrôle des descriptions, coordonnées, filtres ville / métier / spécialité, compteurs.
+- ✅ (4 déc., PR #310 / #312) Contrôle des descriptions, coordonnées, filtres ville / métier / spécialité, compteurs.
 - ✅ Activités Rebecca Services toujours en tête ; validation manuelle conservée.
 
 ### 9. Vitrines professionnelles
-- ⬜ Contrôler PR #271 et #275 sur toutes les vitrines et sur le générateur.
-- ⬜ Vérifier Vitrine / Business / Pack Pro, galeries, quotas, rubriques vides masquées, agendas sans double réservation.
+- ✅ (4 déc., PR #310 / #312) Contrôler PR #271 et #275 sur toutes les vitrines et sur le générateur.
+- ✅ (4 déc., PR #310 / #312) Vérifier Vitrine / Business / Pack Pro, galeries, quotas, rubriques vides masquées, agendas sans double réservation.
 
 ### 10. Restaurants
-- ⬜ Vérifier les 7 modèles, les commandes (site externe, panier WhatsApp, menu PDF), formules A et B, suivi des livreurs.
+- ✅ (4 déc., PR #310 / #312) Vérifier les 7 modèles, les commandes (site externe, panier WhatsApp, menu PDF), formules A et B, suivi des livreurs.
 - ✅ Offre des 10 premiers restaurants suivie (contrats signés, lot R1).
 
 ### 11. Prospection
@@ -173,7 +175,7 @@ Les décisions déjà validées ne sont pas reprises : elles sont dans `claude/r
 
 ### 21 à 25. Fin du projet
 - ✅ Référencement Google, aperçus de partage, plan du site automatique, QR codes (PR #306).
-- ⬜ Version hébraïque complète (en dernier).
+- 🟡 Version hébraïque : développée et cachée (PR #314), relecture puis activation par Rebecca.
 - ✅ Recette finale, guide administrateur, documentation technique (PR #306) ; sauvegarde finale : celle du dimanche.
 
 ---

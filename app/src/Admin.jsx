@@ -23,6 +23,7 @@ import Partenaires from "./Partenaires.jsx";
 import ProsAdmin from "./ProsAdmin.jsx";
 import ProspectionAdmin from "./ProspectionAdmin.jsx";
 import SupportsCommerciaux from "./SupportsCommerciaux.jsx";
+import StatsAdmin from "./StatsAdmin.jsx"; // 4 déc. 2026 : statistiques des partenaires (vues, clics, provenance)
 import PagesProAdmin from "./PagesProAdmin.jsx"; // 27 nov. 2026 : generateur de pages professionnelles (lot 1)
 import AccueilV2Admin from "./AccueilV2Admin.jsx"; // 27 nov. 2026 : nouvel accueil (lot P1, version cachée)
 import EspacePro from "./EspacePro.jsx";
@@ -150,6 +151,7 @@ const RUBRIQUES = [
   { id: "pages-restos", label: "Pages des restaurants", adminOnly: true, section: "restos" }, // 27 nov. 2026 : lot R1 // 17 nov. 2026 : inscriptions des futurs coursiers
   { id: "pros", label: "Annuaire des professionnels", adminOnly: true, section: "pros" }, // 25 nov. 2026 : réseau de professionnels partenaires
   { id: "pages-pros", label: "Pages des pros (Digital)", adminOnly: true, section: "pros" }, // 27 nov. 2026 : generateur de pages (lot 1)
+  { id: "stats-pros", label: "📊 Statistiques des partenaires", adminOnly: true, section: "pros" }, // 4 déc. 2026 : vues, clics et provenance par partenaire
   { id: "prospection", label: "Prospection commerciale", adminOnly: true, section: "pros" }, // 3 déc. 2026 : prospects, relances J+3/J+10 hors Chabbat, inscrits gratuits (règles v43)
   { id: "supports", label: "Mes supports commerciaux", adminOnly: true, section: "pros" },
   { id: "offres", label: "Annuaire et offres", section: "pros" }, // 3 déc. 2026 : espace commercial d'un membre (Jérémy), selon ses droits // 3 déc. 2026 : grilles exportées depuis les vrais tarifs, documents classés (règles v43)
@@ -324,6 +326,8 @@ export default function Admin() {
     window.scrollTo(0, 0);
   };
   const cibleDe = (o) => (cible.onglet === o ? cible.id : null);
+  // 4 déc. 2026 : les visites de Rebecca sur son propre site ne comptent pas dans les statistiques
+  useEffect(() => { try { localStorage.setItem("rs-ne-pas-compter", "1"); } catch { /* indisponible */ } }, []);
   // 4 déc. 2026 : une rubrique peut en ouvrir une autre (fiche d'un pro → Pages des pros)
   useEffect(() => {
     const f = (e) => { if (e && typeof e.detail === "string") aller(e.detail); };
@@ -440,6 +444,7 @@ export default function Admin() {
     else if (onglet === "partenaires" && estAdmin) contenu = <Partenaires aller={aller} />;
     else if (onglet === "pros" && estAdmin) contenu = <ProsAdmin />;
     else if (onglet === "pages-pros" && estAdmin) contenu = <PagesProAdmin />;
+    else if (onglet === "stats-pros" && estAdmin) contenu = <StatsAdmin />;
     else if (onglet === "prospection" && estAdmin) contenu = <ProspectionAdmin />;
     else if (onglet === "supports" && estAdmin) contenu = <SupportsCommerciaux />;
     // 3 déc. 2026 : outils commerciaux d'un membre (Jérémy), selon les droits que Rebecca lui donne (règles v44)

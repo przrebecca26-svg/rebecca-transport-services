@@ -20,7 +20,7 @@ function Contenu({ page, apercu }) {
   return (
     <>
       {apercu && <div style={{ position: "sticky", top: 0, zIndex: 50, background: "#191518", color: "#F1AEB7", textAlign: "center", padding: "8px 12px", fontSize: 14, fontFamily: "Inter, Arial, sans-serif" }}>Aperçu privé — cette page n'est pas encore publiée</div>}
-      <PageProVue page={page} />
+      <PageProVue page={page} compter={!apercu} />
     </>
   );
 }

@@ -32,8 +32,9 @@ idx="".join(f'<li><a href="/services/{s}/">{html.escape(t)}</a></li>' for s,t,_,
 os.makedirs(f"{pub}/services",exist_ok=True)
 open(f"{pub}/services/index.html","w").write(f'<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Nos services à Netanya | Rebecca Services</title><meta name="description" content="Tous les services de Rebecca Services à Netanya : coursier, transport, beauté, résine, création de sites."><link rel="canonical" href="{BASE}/services/"><style>{CSS}</style><script type="application/ld+json">{json.dumps(ORG,ensure_ascii=False)}</script></head><body><main><p class="m">Rebecca Services · Netanya</p><h1>Nos services</h1><ul>{idx}</ul><p><a class="b" href="/">Aller sur le site</a></p></main></body></html>')
 urls=[BASE+"/",BASE+"/services/"]+[f"{BASE}/services/{s}/" for s,*_ in P]
-open(f"{pub}/sitemap.xml","w").write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+"".join(f"  <url><loc>{u}</loc><lastmod>2026-11-26</lastmod></url>\n" for u in urls)+"</urlset>\n")
-open(f"{pub}/robots.txt","w").write("User-agent: *\nDisallow: /admin\nAllow: /\n\nSitemap: https://rebeccaservices.com/sitemap.xml\n")
+# 4 déc. 2026 : plan fixe ; /sitemap.xml = fonction Netlify qui ajoute les vitrines publiées
+open(f"{pub}/sitemap-base.xml","w").write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+"".join(f"  <url><loc>{u}</loc><lastmod>2026-11-26</lastmod></url>\n" for u in urls)+"</urlset>\n")
+open(f"{pub}/robots.txt","w").write("User-agent: *\nDisallow: /admin\nDisallow: /brand/kit/\nAllow: /\n\nSitemap: https://rebeccaservices.com/sitemap.xml\n")
 print(json.dumps(ORG,ensure_ascii=False))
 
 # ---- Version hébreu (26 nov. 2026) ----
@@ -74,4 +75,4 @@ idx="".join(f'<li><a href="/he/services/{s}/">{html.escape(HE[s][0])}</a></li>' 
 os.makedirs(f"{pub}/he/services",exist_ok=True)
 open(f"{pub}/he/services/index.html","w").write(f'<!doctype html><html lang="he" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>השירותים שלנו בנתניה | Rebecca Services</title><meta name="description" content="כל השירותים של Rebecca Services בנתניה: שליחויות, הסעות, יופי, אפוקסי ובניית אתרים."><link rel="canonical" href="{BASE}/he/services/"><link rel="alternate" hreflang="fr" href="{BASE}/services/"><style>{CSS_HE}</style><script type="application/ld+json">{json.dumps(ORG,ensure_ascii=False)}</script></head><body><main><p class="m">Rebecca Services · נתניה</p><h1>השירותים שלנו</h1><ul>{idx}</ul><p><a class="b" href="/">לאתר</a></p></main></body></html>')
 urls += [BASE+"/he/services/"]+[f"{BASE}/he/services/{s}/" for s,*_ in P]
-open(f"{pub}/sitemap.xml","w").write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+"".join(f"  <url><loc>{u}</loc><lastmod>2026-11-26</lastmod></url>\n" for u in urls)+"</urlset>\n")
+open(f"{pub}/sitemap-base.xml","w").write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+"".join(f"  <url><loc>{u}</loc><lastmod>2026-11-26</lastmod></url>\n" for u in urls)+"</urlset>\n")

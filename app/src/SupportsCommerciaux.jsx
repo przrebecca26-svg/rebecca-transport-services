@@ -1,3 +1,4 @@
+import QrCodesSite from "./components/QrCodesSite.jsx";
 // MES SUPPORTS COMMERCIAUX v3 (admin, Rebecca seule) — 3 décembre 2026, 13 h.
 import { useReglagesClub } from "./clubBase.js";
 import { presentationClub } from "./pricing/club.js";
@@ -639,6 +640,7 @@ export default function SupportsCommerciaux({ filtreProspect = null, lecture = f
 
       {!rubrique && (
         <>
+          <QrCodesSite />
           <div className="sc-rubriques">
             {RUBRIQUES.map((x) => {
               const n = x.v === "grilles" ? (grilles ? grilles.length : 0) : filtrerSupports(tous, { rubrique: x.v }).length;

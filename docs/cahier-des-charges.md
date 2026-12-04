@@ -484,3 +484,4 @@ Décisions de Rebecca (texte du 3 déc., 17 h 48), mises en œuvre sans toucher 
   Aucune erreur de page.
 - **Question pour Rebecca (rien changé)** : la tuile « Ramassage scolaire » affiche « dès 35 ₪ / trajet » (prix occasionnel). Le trajet régulier est à 25 ₪ (1 enfant). Garder « dès 35 ₪ » ou afficher « dès 25 ₪ » ?
 - **Tests** : 1 649 / 1 649 ; compilation OK.
+- **Mise en ligne** : PR #298 (8f4982b), déploiement 6b125dfb8e97277cff02a9d4 prêt ; vérifié sur le site : la réponse « paiement » cite le virement, aucune erreur.

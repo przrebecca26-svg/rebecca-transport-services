@@ -207,7 +207,7 @@ export default function ProsAnnuaire({ onAccueil, apercu = false, fichesApercu =
   const categories = useCategoriesPros();
   const [filtre, setFiltre] = useState({ categorie: "", ville: "", texte: "" });
   const [langue, setLangue] = useState(langueDepart);
-  const hebreu = useHebreuPros(); // 26 nov. 2026 : hébreu caché tant que Rebecca ne l'active pas
+  const hebreu = useHebreuPros() || document.documentElement.lang === "he"; // 4 déc. : ou site entier en hébreu ; 26 nov. 2026 : hébreu caché tant que Rebecca ne l'active pas
   const langueVue = hebreu ? langue : "fr";
   const t = traduction(langueVue);
   const changerLangue = (l) => {

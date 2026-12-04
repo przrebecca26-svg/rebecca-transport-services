@@ -219,7 +219,7 @@ export function prospectDepuisInscrit(d, quandMs = Date.now()) {
 
 /* ---------- Conversion en partenaire (sans ressaisie) ---------- */
 // Prospect signé sans fiche dans l'annuaire : un dossier « Brouillon » est créé avec ses informations (jamais publié tout seul :
-// Rebecca le complète, vérifie l'osek pour une formule payante et l'accepte elle-même).
+// Rebecca le complète, le vérifie et l'accepte elle-même).
 export function dossierDepuisProspect(p, quandMs = Date.now()) {
   return normaliserDossier({
     id: nouvelIdPro(),
@@ -351,7 +351,7 @@ export function etapesProspect(p, { contrat = null, fiche = null } = {}) {
       : { v: "partenaire", l: "Dossier partenaire", fait: !!(p.dossierCree || p.proId), action: "Rebecca convertit le prospect en partenaire (bouton « Convertir en partenaire »)." },
   ];
   if (!resto) etapes.push({ v: "en_ligne", l: "Fiche en ligne", fait: !!fiche && fiche.statut === "accepte",
-    action: "Rebecca complète le dossier (osek pour une formule payante, photos) dans l'Annuaire des professionnels puis l'accepte." });
+    action: "Rebecca complète le dossier (photos, osek s'il en a un) dans l'Annuaire des professionnels puis l'accepte." });
   const prochaine = r < 0 ? null : etapes.find((e) => !e.fait && !e.optionnel) || null;
   return { etapes, prochaine, faites: etapes.filter((e) => e.fait).length, total: etapes.length, perdu: r < 0,
     signerAuto: resto && !!contrat && r < 4 && r >= 0 };

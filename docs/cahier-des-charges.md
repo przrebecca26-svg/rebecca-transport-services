@@ -604,3 +604,10 @@ Construit sur l'existant (audit du 3 déc. ; formules longue distance côté cli
 - **Où** : page Digital (« Pas encore de logo ? ») ; Admin › Pages des pros › une page › « Forfait et tarif » › « Options ponctuelles » (case à cocher ; prix modifiable à la main, remise en % ou en ₪, « Option offerte » comme les autres lignes ; figé dans le tarif accepté ; compté dans la création, donc dans le paiement échelonné) ; Réglages Digital › « Espace pro : mes prix » (les deux prix modifiables) ; grille des pros dans Mes supports commerciaux ; catalogue Digital (Options) pour les devis de Projets Digital.
 - 🟡 **Geste de Rebecca** : Réglages › Catalogue › Digital › « Enregistrer ce qui manque » pour publier les deux lignes dans le catalogue (comme le Drainage). Le reste marche sans geste.
 - Tests : `tests/logoDigital.test.mjs` (8) ; 1721/1721.
+
+### 12 duovicies. 4 déc. 2026, 13 h 01 — osek facultatif pour toutes les formules (décision de Rebecca) (PR #321)
+
+- **Décision** (remplace celle du 3 déc., PR #250) : le numéro d'osek est **facultatif pour toutes les formules**, gratuites ou payantes (Vitrine, Business, Pack Pro, création, logo). Raison : le pro encaisse lui-même ses clientes ; Rebecca déclare ce qu'elle facture ; sans osek, pas de facture au pro.
+- **Inchangé** : l'osek reste demandé pour le badge « Partenaire vérifié » (non concerné par la demande) ; les coursiers partenaires gardent l'osek obligatoire (ils travaillent pour Rebecca).
+- Modifié : formulaire d'inscription des pros (« Numéro d'osek (facultatif) »), conditions des grilles et catalogues générés, textes de la Prospection, tests. Un osek tapé doit toujours compter 6 à 10 chiffres.
+- Les PDF du kit déjà importés qui mentionnent « osek obligatoire pour une formule payante » sont à remplacer par les grilles générées par le site (Mes supports commerciaux), qui sont à jour.

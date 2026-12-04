@@ -165,7 +165,7 @@ export function conditionsPros(g) {
       l("Pack Pro", `la Vitrine + ${(g && g.packPro && g.packPro.contenu) || "agenda, fichier clients, rappels et statistiques"}`),
     ], [
       `Engagement ${(g && g.engagementMois) || 6} mois pour les formules payantes, une petite modification par mois incluse.`,
-      "N° d'osek obligatoire pour une formule payante et pour le badge « Partenaire vérifié ».",
+      "N° d'osek facultatif, pour toutes les formules ; demandé seulement pour le badge « Partenaire vérifié ».",
       "Le partenaire réalise lui-même ses prestations (prestataire indépendant) ; Rebecca Services n'encaisse pas ses ventes.",
       "Factures : à relier au logiciel agréé du professionnel.",
     ]),

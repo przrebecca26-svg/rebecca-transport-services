@@ -1,5 +1,7 @@
 # Rebecca Services — Feuille de route jusqu'à la finalisation
 
+> **Mise à jour du 4 déc. (PR #296, en ligne)** — **point 10 terminé** : pages publiques et 26 rubriques admin contrôlées sur ordinateur, tablette et Android ; 4 corrections. **Suite** : 11. Parcours client et 17 sujets d'assistance · 12 · 13 · 14 · 15 · 16 (hébreu en dernier).
+
 > **Mise à jour du 4 déc., matin (PR #294, en ligne)** — **point 9 bis terminé** : compteurs Prospection, incidents coursiers, Club ; notification « vitrine modifiée ». **Suite** : 10. Ordinateur, tablette, Android · 11 · 12 · 13 · 14 · 15 · 16 (hébreu en dernier).
 
 > **Mise à jour du 4 déc., 1 h 30 (PR #291, #292, en ligne et vérifiées)** — règles v44 publiées ; Pack Pro modifie sa vitrine ; conditions coursiers validées sans relecture ; **point 8 terminé** (parcours complet de la prospection, contrats). Aucune décision en attente.
@@ -42,8 +44,8 @@ Les décisions déjà validées ne sont pas reprises : elles sont dans `claude/r
 - ✅ Vitrines : intitulés selon le métier, menu « Rubriques », bouton WhatsApp sans chevauchement (PR #271, #275).
 - ✅ Admin : voile gris, onglets compacts, titre en double (PR #273).
 - ⬜ Alléger les titres et boutons dans les autres rubriques admin (Demandes, Finances, Calendrier, Réglages…).
-- ⬜ Vérifier menus, en-têtes, pieds de page, zones de défilement : ordinateur, tablette, Android.
-- ⬜ Contrôler les liens Waze, Google Maps et Plans (terminaux de l'aéroport).
+- ✅ Menus, en-têtes, zones de défilement vérifiés sur ordinateur, tablette, Android (PR #296).
+- ✅ Liens Waze, Google Maps et Plans contrôlés ; « Ben Gurion » reconnu (PR #296).
 - ✅ Notifications et compteurs vérifiés et complétés (PR #294).
 
 ### 2. Mes supports commerciaux (PR #261, #269, #276, #278)

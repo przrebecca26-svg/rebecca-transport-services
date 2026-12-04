@@ -244,3 +244,16 @@ Ce réglage évite d'indexer inutilement le contenu des fichiers. Il ne change r
 - Onglet « 📊 Statistiques des partenaires » : vues et clics (WhatsApp, appel, rendez-vous, réseaux, catalogue, itinéraire, partage) de l'annuaire et des vitrines ; provenance (Instagram, Facebook, TikTok, Google, WhatsApp, lien perso du pro, partage, QR code, annuaire, direct) ; par catégorie et par partenaire ; bilan prêt à envoyer au pro (WhatsApp, envoyé par Rebecca) ; liens suivis (?s=insta…) pour les pubs et le lien perso.
 - Les visites de Rebecca (téléphone connecté à l'admin) ne comptent pas.
 - **Règles v48 à publier par Rebecca** (statsEvenements) — testées à l'émulateur 12/12. Tant qu'elles ne sont pas publiées, rien n'est compté (aucune erreur visible).
+
+### 4 déc. 2026, 14 h 45 — Vitrines payantes : corrections demandées par Rebecca (14 h 29 → 14 h 41)
+Déployé et vérifié (PR #333 code couleur, #334 corrections, #335 contrat clair ; déploiement 6b12b50e) :
+- Règles v48 publiées par Rebecca (14 h 27) : statistiques actives.
+- Démonstration : bandeau « ✓ C'est une vraie cliente » quand une page « démonstration » appartient à une cliente acceptée en formule payante (la vitrine reste en création, rien n'est publié) ; bouton « 📅 Créer l'échéancier depuis le tarif en vigueur » (pas besoin de refaire le tarif) ; ouverture depuis la fiche sans créer de doublon.
+- Facilité de paiement générique : « Les deux en un seul paiement » suit l'échéancier (181,50 = 59 + 122,50) ; paiement déjà noté → « Répartir selon l'échéancier » (même date, moyen et preuve, aucun 2e encaissement) ; bilan « x mensualités réglées sur N · reste … · abonnement encaissé … · ensuite 59 €/mois » ; retour automatique à l'abonnement seul après le dernier versement.
+- Forfait et tarif : mensualités affichées (4 × 181,50 puis 59/mois) et « À payer aujourd'hui » ; échéancier et paiement du jour (Reçu, moyen, preuve) directement sous le tarif ; montants au centime partout (122,50).
+- Contrat : « 👁 Lire le contrat avant de l'envoyer » ; tableau mois par mois ; clause d'engagement en 4 points (engagement jusqu'au dernier versement, versements dus en cas d'arrêt anticipé, puis abonnement résiliable à tout moment, vitrine retirée à l'arrêt) ; un seul contrat en attente par pro (l'ancien est retiré, jamais un contrat signé) ; « 👁 Voir sa page de signature ».
+- Annuaire → vitrine : « ⇄ Reprendre ces infos de sa fiche » (cases vides seulement, rien de privé) ; textes des boutons selon le métier (« Prendre rendez-vous sur WhatsApp », « Découvrir mes réalisations ») ; titres de sections personnalisables ; section vide jamais affichée.
+- Parcours du client (10 étapes, automatiques ou cochées à la main) dans Forfait et tarif.
+- Bouton rose sans texte (rose sur rose) corrigé dans tout l'admin.
+- Tests 1750/1750.
+À décider : vidéos dans la galerie (stockage de fichiers non activé — voir options données à Rebecca).

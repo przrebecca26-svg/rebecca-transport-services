@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import "../pages-pro.css";
 import {
-  lienPolices, lienReseauPage, lienWhatsAppPage, messageParDefaut, messageProduit, nomSection, intituleSection, nomInsecable, police,, groupesGalerie } from "../pricing/pagesPro.js";
+  lienPolices, lienReseauPage, lienWhatsAppPage, messageParDefaut, messageProduit, nomSection, intituleSection, nomInsecable, police, groupesGalerie } from "../pricing/pagesPro.js";
 import { useMenuFicheResto, usePhoto } from "../pagesProBase.js";
 import { Panier } from "./RestosVitrine.jsx";
 import { lireCarte } from "../pricing/carteResto.js";

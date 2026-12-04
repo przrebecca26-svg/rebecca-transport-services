@@ -364,8 +364,8 @@ function Ajout({ rubrique, index, config, setInfo, auj }) {
     setTexte({ nom: "", texte: "" }); setInfo("✓ Texte ajouté.");
   };
   return (
-    <details className="sc-bloc sc-ajout">
-      <summary>➕ Ajouter dans cette rubrique</summary>
+    <details className="sc-bloc sc-ajout" id="sc-ajout">
+      <summary>➕ Ajouter dans cette rubrique (importer un fichier ou écrire un texte)</summary>
       <label className="sc-case"><input type="checkbox" checked={auto} onChange={(e) => setAuto(e.target.checked)} /> Classer automatiquement selon le nom du fichier (rubrique, catégorie, interne, brouillon)</label>
       {!auto && (
         <>
@@ -714,6 +714,10 @@ export default function SupportsCommerciaux({ filtreProspect = null, lecture = f
                 <input placeholder="Activité (ex. coiffure)" value={perso.activite} onChange={(e) => setPerso({ ...perso, activite: e.target.value })} aria-label="Activité" className="pleine" />
               </div>
             </div>
+          )}
+          {/* 4 déc. 2026, 18 h 17 (Rebecca : « y a pas importer ») : le bloc d'ajout est tout en bas, après la liste ; ce bouton y mène */}
+          {!lecture && rubrique !== "archives" && (
+            <button type="button" className="pp-bouton" style={{ margin: "0 0 8px" }} onClick={() => { const el = document.getElementById("sc-ajout"); if (el) { el.open = true; el.scrollIntoView({ behavior: "smooth", block: "start" }); } }}>➕ Ajouter un fichier ou un texte (importer)</button>
           )}
           <div className="sc-bloc sc-filtres">
             <input type="search" placeholder="Rechercher…" value={filtre.texte} onChange={(e) => setFiltre({ ...filtre, texte: e.target.value })} aria-label="Rechercher" />

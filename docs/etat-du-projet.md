@@ -1,3 +1,5 @@
+> **4 déc. 2026, 18 h 15** — en ligne et vérifié jusqu'à la PR #350 (déploiement 6b12e3a0) : vidéos des vitrines par lien, paiements des pros visibles dans le Calendrier, aperçu hébreu avec retour à l'admin (#348). Tests 1767/1767. Retours de Rebecca : `docs/cahier-des-charges.md` § 12 quinvicies.
+
 > **4 déc. 2026, 17 h 40** — en ligne et vérifié jusqu'à la PR #346 (déploiement 6b12d743, main 76efc73) ; règles v46 à v49 publiées par Rebecca ; tests 1762/1762. Détail : `docs/cahier-des-charges.md` § 12 quattuorvicies. Reste : voir la feuille de route à cocher du 4 déc. au soir.
 
 > **4 déc. 2026, 11 h 15** — en ligne et vérifié : traduction FR des fiches en hébreu, admin allégé, Prospection « Nouveau contact » (PR #310) ; suggestions 2 à 7 (PR #311) ; contrôles complets et recherche corrigée (PR #312) ; règles v46 publiées. Reste : version hébraïque (dernier lot).

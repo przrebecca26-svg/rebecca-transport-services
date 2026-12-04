@@ -637,3 +637,23 @@ Détail jour par jour : `docs/feuille-de-route-finale.md` (sections du 4 déc. 1
 - **Paiements des pros dans le tableau de bord et le Calendrier** (#346, demande de 16 h 59) : les paiements notés dans les dossiers des pros (création + abonnement) comptent dans « Chiffre d'affaires digital », « Total », « Total encaissé », la tuile Digital & Applications et Activités › Digital ; le Calendrier montre 💰 le paiement reçu et 📅 les échéances à encaisser (repère dans la vue Mois). Démonstrations exclues ; Rebecca seule. Tests 1762/1762. 🟡 Rebecca vérifie l'affichage (Beauty Lashes by Lola, 181,50 ₪ le 4 déc.).
 - **À surveiller / à décider** : aéroport → ville hors Netanya (le trajet à vide Netanya → aéroport est compté, ex. ≈ 375 ₪ ; prix modifiable à la main) ; vidéos dans la galerie (stockage de fichiers non activé).
 - **Aperçu hébreu : retour à l'admin** (#348, demande de 17 h 45, déployé 6b12e0c1 et vérifié en ligne) : pendant l'aperçu, bandeau en français « ← Mon admin » / « Quitter l'aperçu » (retour au français et à l'admin) ; le lien d'aperçu s'ouvre dans l'appli (connexion gardée) ; « Fermé » et « Chabbat · Reprise … » traduits. Tests 1763/1763.
+
+### 12 quinvicies. 4 déc. 2026, 17 h 52 → 18 h 15 — retours de Rebecca sur la feuille de route à cocher (PR #350, déployée 6b12e3a0 et vérifiée en ligne)
+
+**Faits et cochés par Rebecca (4 déc.)** : tableau de bord Digital vérifié (181,50 ₪) · police et couleurs des vitrines (#343) · planning à plusieurs adresses (#345) · Drainage Slim & Lift publié (« Enregistrer ce qui manque ») · Logo 290 ₪ / Logo + déclinaisons 490 ₪ publiés · Coupe enfant 60 ₪ · Jérémy « Développement commercial » · ménage des données de test (« normalement tout fait ») · Mode & Tendances 26 récupérée · jeton GitHub « claude-rebecca » supprimé.
+
+**Décisions de Rebecca** :
+- Stockage payant Firebase : **non**, on reste sur le gratuit tant que c'est possible.
+- Vidéos dans la galerie : **oui, toutes les options gratuites** → fait (ci-dessous).
+- Aéroport → ville hors Netanya : réponse « Netanya → aéroport, aéroport → Tel-Aviv, puis le retour à vide Tel-Aviv → Netanya ». ⏸ Question posée : ce retour à vide s'ajoute-t-il au prix, ou est-il déjà compris comme pour un aller simple ? **Aucun prix changé** en attendant.
+
+**Reportés par Rebecca** : Boîte de rangement Epoxy (« pas pressé, pas encore toutes les photos ») ; « 📦 Livrée » sur les commandes Epoxy au fur et à mesure des livraisons.
+
+**Fait (PR #350)** :
+- **Vidéos dans la galerie des vitrines**, gratuites : lien YouTube (Shorts compris), Instagram (reel, post), TikTok, Facebook ou Vimeo ; 6 au plus, avec légende et ordre ; lues directement sur la vitrine (lecteur de la plateforme, YouTube sans cookies), bouton « ▶ Voir sur … » toujours présent ; rien n'est stocké chez nous. Ajout par Rebecca (Pages des pros › Photos) et par le pro Business (sa vitrine) ; même règle que les photos selon la formule (sans galerie dans la formule = pas de vidéo). Tests `tests/videosVitrine.test.mjs` ; essai émulateur : vitrine avec 2 vidéos, 2 lecteurs affichés.
+- **Calendrier** : paiements des pros en carte bien visible (vert « 💰 Paiement reçu · Digital », rose « 📅 Paiement à encaisser », rouge si en retard) — Rebecca ne voyait rien : la ligne était petite et grise. Essai émulateur : carte affichée le 4 déc.
+- Pages des pros : la phrase « tableau de bord Digital au lot 3 » est remplacée (les encaissements comptent déjà dans le tableau de bord et le Calendrier).
+
+**À éclaircir** : photo du Drainage « disparue » — aucune image n'est prévue pour le Drainage dans le site ; Rebecca dit où elle l'avait vue, sinon elle l'ajoute avec le bouton photo de l'article. Ménage des tests : le bloc « Faire le ménage » de Demandes n'apparaît que s'il reste une demande test, refusée ou annulée.
+
+Tests 1767/1767.

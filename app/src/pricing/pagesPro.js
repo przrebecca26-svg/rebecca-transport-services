@@ -242,19 +242,29 @@ export const modifsNonPubliees = (page) => enLigne(page) && Number(page.majLeMs)
 const montant = (x) => Math.max(0, Math.min(1000000, Math.round((Number(x) || 0) * 100) / 100));
 const montantOuVide = (x) => (x === "" || x === null || x === undefined || !Number.isFinite(Number(x)) ? null : montant(x));
 // Prix de depart de la grille Digital pour la formule et les options cochees
-export function prixDeDepart(grille, formule, modules = []) {
+// 4 déc. 2026 : extras = options ponctuelles choisies pour ce client (logo…), avec toute formule, création seulement
+export const EXTRAS_DEFAUT = [
+  { id: "logo", nom: "Création de logo", creation: 290 },
+  { id: "logoplus", nom: "Logo + déclinaisons", creation: 490 },
+];
+export function prixDeDepart(grille, formule, modules = [], extras = []) {
   const g = grille || {};
   const base = formule === "vitrine" ? g.vitrine : formule === "business" ? g.business : formule === "packpro" ? g.packPro : null;
   const mods = formule === "business" ? (g.modules || []).filter((m) => (modules || []).includes(m.id)) : [];
+  const grilleExtras = Array.isArray(g.extras) && g.extras.length ? g.extras : EXTRAS_DEFAUT;
+  const ext = grilleExtras.filter((x) => (extras || []).includes(x.id));
   return {
     creation: Number((base || {}).creation) || 0,
     mensuel: Number((base || {}).mois) || 0,
-    options: mods.map((m) => ({ id: m.id, nom: m.nom, creation: Number(m.creation) || 0, mensuel: Number(m.mois) || 0 })),
+    options: [
+      ...mods.map((m) => ({ id: m.id, nom: m.nom, creation: Number(m.creation) || 0, mensuel: Number(m.mois) || 0 })),
+      ...ext.map((x) => ({ id: x.id, nom: x.nom, creation: Number(x.creation) || 0, mensuel: 0, ponctuelle: true })),
+    ],
   };
 }
 export const tarifVide = () => ({
   creation: null, mensuel: null, options: {}, remisePct: 0, remiseCreationShekels: 0, remiseMoisShekels: 0,
-  creationOfferte: false, moisOfferts: 0, preferentiel: false, debutAbonnement: "", note: "",
+  creationOfferte: false, moisOfferts: 0, preferentiel: false, debutAbonnement: "", note: "", extras: [],
 });
 export function normaliserTarif(t) {
   const v = { ...tarifVide(), ...(t && typeof t === "object" ? t : {}) };
@@ -275,6 +285,7 @@ export function normaliserTarif(t) {
     preferentiel: v.preferentiel === true,
     debutAbonnement: DATE_OK.test(v.debutAbonnement || "") ? v.debutAbonnement : "",
     note: txt(v.note, 300),
+    extras: Array.isArray(v.extras) ? [...new Set(v.extras.filter((x) => /^[a-z0-9_-]{1,30}$/i.test(x)))].slice(0, 10) : [],
   };
 }
 const moisPlus = (iso, n) => {
@@ -286,14 +297,14 @@ const moisPlus = (iso, n) => {
 // Calcul du tarif du client : grille (prix de depart) + ce que Rebecca a change pour lui
 export function calculTarif(tarif, grille, formule, modules) {
   const t = normaliserTarif(tarif);
-  const depart = prixDeDepart(grille, formule, modules);
+  const depart = prixDeDepart(grille, formule, modules, t.extras);
   const lignes = [];
   const baseCreation = t.creation ?? depart.creation;
   const baseMensuel = t.mensuel ?? depart.mensuel;
   lignes.push({ nom: `Formule ${libelleFormuleCourt(formule)}`, creation: baseCreation, mensuel: baseMensuel, grilleCreation: depart.creation, grilleMensuel: depart.mensuel, offerte: false });
   for (const o of depart.options) {
     const p = t.options[o.id] || {};
-    lignes.push({ id: o.id, nom: o.nom, creation: p.offerte ? 0 : p.creation ?? o.creation, mensuel: p.offerte ? 0 : p.mensuel ?? o.mensuel, grilleCreation: o.creation, grilleMensuel: o.mensuel, offerte: p.offerte === true });
+    lignes.push({ id: o.id, nom: o.nom, creation: p.offerte ? 0 : p.creation ?? o.creation, mensuel: o.ponctuelle ? 0 : p.offerte ? 0 : p.mensuel ?? o.mensuel, grilleCreation: o.creation, grilleMensuel: o.mensuel, offerte: p.offerte === true, ponctuelle: o.ponctuelle === true });
   }
   const brutCreation = lignes.reduce((s, l) => s + l.creation, 0);
   const brutMensuel = lignes.reduce((s, l) => s + l.mensuel, 0);
@@ -310,7 +321,7 @@ const libelleFormuleCourt = (f) => ({ referencement: "Référencement", vitrine:
 export function contratDepuisTarif(tarif, grille, formule, modules, quandMs = Date.now()) {
   const c = calculTarif(tarif, grille, formule, modules);
   return {
-    leMs: quandMs, formule, modules: [...(modules || [])].slice(0, 12),
+    leMs: quandMs, formule, modules: [...(modules || [])].slice(0, 12), extras: normaliserTarif(tarif).extras,
     lignes: c.lignes.map((l) => ({ nom: l.nom, creation: l.creation, mensuel: l.mensuel, offerte: l.offerte })),
     totalCreation: c.totalCreation, totalMensuel: c.totalMensuel, grilleCreation: c.grilleCreation, grilleMensuel: c.grilleMensuel,
     moisOfferts: c.moisOfferts, debut: c.debut, premierMoisPaye: c.premierMoisPaye, preferentiel: c.preferentiel, creationOfferte: c.creationOfferte, note: c.note,

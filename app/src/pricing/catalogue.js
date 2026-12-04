@@ -184,6 +184,9 @@ export const CATALOGUE_DEPART = [
   p("digital", "Options", "Statistiques avancées", 1200, null, { typePrix: "apartir", description: "Tableaux de bord et indicateurs personnalisés." }),
   p("digital", "Options", "Langue supplémentaire", 700, null, { typePrix: "apartir", description: "Interface traduite dans une nouvelle langue." }),
   p("digital", "Options", "Refonte graphique", 1500, null, { typePrix: "apartir", description: "Modernisation de l'apparence d'un site existant." }),
+  // 4 déc. 2026, 12 h 27 (Rebecca) : logo pour les clients qui n'en ont pas (prix modifiable, remise ou offert dans chaque devis)
+  p("digital", "Options", "Création de logo", 290, null, { description: "2 propositions, 2 séries de corrections, fichiers PNG (fond transparent) et JPG. Le logo vous appartient une fois payé." }),
+  p("digital", "Options", "Logo + déclinaisons", 490, null, { description: "Le logo, plus une version ronde pour Instagram et WhatsApp, une version noir et blanc, vos couleurs et polices notées." }),
 ];
 // 3 déc. 2026 (décision de Rebecca, 17 h 48) : Slim & Lift, drainage 250 ₪, 60 minutes. Ajouté APRÈS la liste avec un
 // identifiant fixe : les identifiants des articles déjà enregistrés ne changent pas. Prix et durée modifiables dans l'admin.

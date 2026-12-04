@@ -1779,6 +1779,11 @@ export const HE = {
   "📤 Enregistrer / partager l'image": "📤 לשמור / לשתף את התמונה",
   "💬 Texte WhatsApp": "💬 טקסט לוואטסאפ",
   "Sur iPhone : « Enregistrer l'image » la met dans tes photos. Ton lien :": "באייפון: «שמירת תמונה» שומרת אותה בתמונות. הקישור שלכם:",
+  "Création de logo": "עיצוב לוגו",
+  "Logo + déclinaisons": "לוגו + גרסאות",
+  "Pas encore de logo ?": "עדיין אין לכם לוגו?",
+  "2 propositions, 2 séries de corrections, fichiers PNG (fond transparent) et JPG. Le logo vous appartient une fois payé.": "2 הצעות, 2 סבבי תיקונים, קבצי PNG (רקע שקוף) ו-JPG. הלוגו שלכם אחרי התשלום.",
+  "Le logo, plus une version ronde pour Instagram et WhatsApp, une version noir et blanc, vos couleurs et polices notées.": "הלוגו, ובנוסף גרסה עגולה לאינסטגרם ולוואטסאפ, גרסה בשחור־לבן, והצבעים והגופנים שלכם מתועדים.",
 };
 
 // Textes avec une partie qui change (nombres, prénoms, dates) : [motif, traduction]

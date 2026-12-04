@@ -597,3 +597,10 @@ Construit sur l'existant (audit du 3 déc. ; formules longue distance côté cli
 - **Textes juridiques** (Confidentialité et conditions, contrat restaurant) : non traduits volontairement ; en hébreu, une phrase précise que le texte qui fait foi est la version française, en attendant une traduction relue par un juriste.
 - Vitrines des pros (/p/…) : contenu écrit par chaque pro, non traduit.
 - Toujours caché aux clientes jusqu'à la relecture et l'activation par Rebecca. Tests 1713/1713.
+
+### 12 unvicies. 4 déc. 2026, 12 h 27 — option « logo » du Digital (validée par Rebecca) (PR #319)
+
+- **Tarifs validés** : Création de logo **290 ₪** (2 propositions, 2 séries de corrections, PNG fond transparent et JPG, le logo appartient au client une fois payé) ; Logo + déclinaisons **490 ₪** (le logo + version ronde Instagram/WhatsApp, version noir et blanc, couleurs et polices notées). Une seule fois, avec n'importe quelle formule.
+- **Où** : page Digital (« Pas encore de logo ? ») ; Admin › Pages des pros › une page › « Forfait et tarif » › « Options ponctuelles » (case à cocher ; prix modifiable à la main, remise en % ou en ₪, « Option offerte » comme les autres lignes ; figé dans le tarif accepté ; compté dans la création, donc dans le paiement échelonné) ; Réglages Digital › « Espace pro : mes prix » (les deux prix modifiables) ; grille des pros dans Mes supports commerciaux ; catalogue Digital (Options) pour les devis de Projets Digital.
+- 🟡 **Geste de Rebecca** : Réglages › Catalogue › Digital › « Enregistrer ce qui manque » pour publier les deux lignes dans le catalogue (comme le Drainage). Le reste marche sans geste.
+- Tests : `tests/logoDigital.test.mjs` (8) ; 1721/1721.

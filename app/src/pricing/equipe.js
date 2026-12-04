@@ -251,7 +251,7 @@ export const coursesDe = (demandes = [], membreId) => demandes.filter((d) => (d.
 // Synthese annuelle d'un membre, comparee a SON plafond (chacun son osek patur)
 // J4a : l'argent garde apres annulation compte pour celui a qui la course etait attribuee (meme si l'autre l'a encaisse) ;
 // le credit prepaye (recharges, bonus) reste dans les chiffres de Rebecca, qui garde l'argent du credit.
-export function syntheseMembre(membreId, { annee, demandes = [], mouvements = [], depenses = [], autresRevenus = [], avis = [], recharges = [], creditMouvements = [], plafond = PLAFOND_DEFAUT, jourDeLAnnee = null }) {
+export function syntheseMembre(membreId, { annee, demandes = [], mouvements = [], depenses = [], autresRevenus = [], avis = [], recharges = [], creditMouvements = [], commandes = [], plafond = PLAFOND_DEFAUT, jourDeLAnnee = null }) {
   const courses = coursesDe(demandes, membreId);
   const ids = new Set(courses.map((d) => d.id));
   const s = syntheseAnnee({
@@ -263,6 +263,7 @@ export function syntheseMembre(membreId, { annee, demandes = [], mouvements = []
     avis: avis.filter((a) => ids.has(a.id)),
     recharges: estAdminId(membreId) ? recharges : [],
     creditMouvements: estAdminId(membreId) ? creditMouvements : [],
+    commandes: estAdminId(membreId) ? commandes : [], // 4 déc. 2026 : la Boutique Epoxy est l'activité de Rebecca
   });
   return { ...s, plafond: etatPlafond(s.cumulPlafond, plafond, jourDeLAnnee) };
 }

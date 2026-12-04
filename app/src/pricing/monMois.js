@@ -8,6 +8,7 @@
 import { SERVICES } from "../services.js";
 import { faitDansPeriode, montantFait } from "./parts.js";
 import { avecCarburant, essenceDuMois, estCarburant } from "./essence.js";
+import { ventesEpoxy } from "./ventesEpoxy.js";
 
 const cents = (x) => Math.round(x * 100) / 100;
 const nb = (x) => (Number.isFinite(Number(x)) ? Number(x) : 0);
@@ -27,7 +28,7 @@ export function groupeDe(service) {
   return "autre";
 }
 
-export function monMois(mois, { demandes = [], mouvements = [], depenses = [], autresRevenus = [], essence = null, reel = null }) {
+export function monMois(mois, { demandes = [], mouvements = [], depenses = [], autresRevenus = [], essence = null, reel = null, commandes = [] }) {
   const parId = new Map(demandes.map((d) => [d.id, d]));
   const gagne = Object.fromEntries(GROUPES.map((g) => [g.id, 0]));
   const idsParGroupe = Object.fromEntries(GROUPES.map((g) => [g.id, new Set()]));
@@ -43,6 +44,9 @@ export function monMois(mois, { demandes = [], mouvements = [], depenses = [], a
       idsParGroupe[groupeDe(d.service)].add(d.id);
     }
   }
+  // 4 déc. 2026 : ventes Epoxy livrées ce mois-ci (groupe « Epoxy, Digital et autres »)
+  const ventes = ventesEpoxy(commandes).filter((v) => v.date.slice(0, 7) === mois);
+  for (const v of ventes) gagne.autre += v.montant;
   const wolt = autresRevenus.filter((r) => !r.operateur && String(r.debut || "").slice(0, 7) === mois).reduce((s, r) => s + nb(r.revenu), 0);
   const idsReste = [];
   const pMois = { debut: `${mois}-01`, fin: `${mois}-31` };
@@ -74,6 +78,7 @@ export function monMois(mois, { demandes = [], mouvements = [], depenses = [], a
     // pour le detail (13 nov. 2026, 09h43) : quelles courses, quelles lignes
     idsParGroupe: Object.fromEntries(Object.entries(idsParGroupe).map(([k, v]) => [k, [...v]])),
     idsReste,
+    ventesEpoxy: ventes,
     lignesDepenses: dep,
     lignesWolt: autresRevenus.filter((r) => !r.operateur && String(r.debut || "").slice(0, 7) === mois),
     // 19 nov. 2026 : retenue à la source (impôt déjà payé) et caution du sac, déjà comptées dans le revenu Wolt

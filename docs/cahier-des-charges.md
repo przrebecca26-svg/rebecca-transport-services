@@ -495,3 +495,16 @@ Décisions de Rebecca (texte du 3 déc., 17 h 48), mises en œuvre sans toucher 
 - **Digital** — « Sans engagement » ajouté sur la page publique, sous les forfaits de maintenance (conditions validées le 3 déc. : arrêt sans frais, effectif fin du mois payé, changement de formule possible, le site n'est pas fermé, hébergement / domaine / services externes à part). Demande de devis testée : coordonnées préremplies, 3 étapes, message 48 h ouvrées hors Chabbat, lien de suivi, compteur « Projets Digital 1 ».
 - **Tests** : 1 650 / 1 650 (nouveau test : note interne jamais affichée).
 - **Mise en ligne** : PR #300 (52da2e4), déploiement 6b1265b2553cf53801d81864 prêt ; vérifié sur le site : tuile « dès 25 ₪ / trajet », note interne Epoxy absente (articles toujours listés, en attente de la décision de Rebecca), « Sans engagement » sur la page Digital, aucune erreur.
+
+### 12 duodecies. 4 déc. 2026, 10 h 15 – 11 h — point 13 : Finances (PR #302)
+
+- **Décision de Rebecca (9 h 10)** : les 5 articles Epoxy « logo / sac » restent en vente (note interne masquée depuis la PR #300).
+- **Audit** : chiffre d'affaires, bénéfice, encaissé / reste à encaisser, Wolt (retenue, versement), carburant, coûts par véhicule, plafond de l'osek patur, exports. Ce qui existait est juste (tests de référence inchangés), **sauf un manque** : les **ventes de la Boutique Epoxy** (collection « commandes », séparée des demandes) n'entraient **nulle part** : ni chiffre d'affaires, ni bénéfice, ni cumul du plafond, ni « Mon mois », ni export comptable. Le Digital (échéances = demandes) et la Beauté (demandes) étaient bien comptés.
+- **Corrigé** (nouveau `pricing/ventesEpoxy.js`) : une commande Epoxy compte quand elle est **livrée** (statut « terminée », date de livraison) ; montant = prix final s'il existe, sinon prix unitaire × quantité ; une commande sur devis sans prix compte 0 ₪ et est signalée.
+  - Finances › Année : ligne « Boutique Epoxy (n commandes livrées) » dans le chiffre d'affaires ; compte dans le bénéfice et le cumul du plafond de Rebecca (jamais chez un coéquipier) ; encaissée le jour de la livraison.
+  - Finances › Mon mois : dans « Epoxy, Digital et autres », avec le détail (date, article, montant).
+  - Rapports et exports : bouton « Epoxy » et bloc « BOUTIQUE EPOXY » dans « Tout pour le comptable » (seulement s'il y a des ventes dans la période).
+  - Commandes Epoxy : affichage du total quand la quantité dépasse 1 (« 125 ₪ × 2 = 250 ₪ »).
+- **Séparation des finances** : Jérémy ne lit jamais les commandes ni la comptabilité de Rebecca ; ses Finances et ses exports s'ouvrent sans erreur, sans Epoxy (vérifié sur l'émulateur).
+- **Tests** : 1 657 / 1 657 (7 nouveaux). Empreinte de référence « financesAnnee » mise à jour après vérification : sans les nouveaux champs, elle est identique à l'ancienne (aucun calcul existant modifié).
+- **Essai émulateur** : course 30 ₪ + Cendrier Moyen × 2 livré → Mon mois « J'ai encaissé · 280 ₪ », détail Epoxy 250 ₪ ; Année « Boutique Epoxy (1 commande livrée) » ; fichier comptable avec la ligne Epoxy.

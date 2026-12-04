@@ -7,6 +7,7 @@
 import { faitDansPeriode, montantFait } from "./parts.js";
 import { periodeDe, decaler } from "./bilan.js";
 import { activiteDe } from "./financesAnnee.js";
+import { ventesEpoxy } from "./ventesEpoxy.js";
 
 const ADMIN_ID = "rebecca";
 const cents = (x) => Math.round(x * 100) / 100;
@@ -165,6 +166,14 @@ export function csvWolt(p, { autresRevenus = [], personne = "tous" } = {}) {
   return versCsv(["Source", "Du", "Au", "Livraisons", "Revenu (₪)", "Pourboires (₪)", "Détail"], lignes);
 }
 
+// 4 déc. 2026 (point 13) : ventes de la Boutique Epoxy (commandes livrées), activité de Rebecca
+export function csvEpoxy(p, { commandes = [], personne = "tous" } = {}) {
+  const lignes = personne === "tous" || personne === ADMIN_ID
+    ? ventesEpoxy(commandes).filter((v) => dans(v.date, p)).sort((x, y) => x.date.localeCompare(y.date)).map((v) => [v.date, v.libelle, montant(v.montant), v.sansPrix ? "sans prix noté" : ""])
+    : [];
+  return versCsv(["Date de livraison", "Article", "Montant (₪)", "Remarque"], lignes);
+}
+
 export const nomRapport = (sujet, p) => `rebecca-services-${sujet}-${p.debut}_${p.fin}.csv`;
 
 // 18 nov. 2026 (suggestion validée) : export du mois pour le comptable, en UN fichier (4 tableaux à la suite)
@@ -177,6 +186,8 @@ export function csvComptable(p, opts = {}) {
     bloc("ENCAISSEMENTS", csvEncaissements(p, opts)),
     bloc("DÉPENSES", csvDepenses(p, opts)),
     bloc("WOLT ET AUTRES REVENUS", csvWolt(p, opts)),
+    // 4 déc. 2026 : seulement s'il y a des ventes Epoxy dans la période (sinon le fichier reste identique)
+    ...(Array.isArray(opts.commandes) && ventesEpoxy(opts.commandes).some((v) => dans(v.date, p)) && (!opts.personne || opts.personne === "tous" || opts.personne === ADMIN_ID) ? [bloc("BOUTIQUE EPOXY (ventes livrées)", csvEpoxy(p, opts))] : []),
   ].join("\r\n\r\n");
 }
 

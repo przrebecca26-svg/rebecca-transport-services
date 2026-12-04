@@ -23,6 +23,7 @@ export const ACTIVITES = [
 const ACTIVITE_DE = Object.fromEntries(SERVICES.map((s) => [s.id, s.activite]));
 export const activiteDe = (service) => ACTIVITE_DE[service] || "autre";
 
+import { ventesEpoxy } from "./ventesEpoxy.js";
 const cents = (x) => Math.round(x * 100) / 100;
 const nb = (x) => {
   const n = Number(x);
@@ -33,10 +34,10 @@ const anneeDe = (d) => (DATE_OK.test(d || "") ? Number(d.slice(0, 4)) : null);
 const moisDe = (d) => (DATE_OK.test(d || "") ? Number(d.slice(5, 7)) - 1 : null);
 const prixDe = (d) => (typeof d.prixFinal === "number" ? d.prixFinal : typeof d.prixEstime === "number" ? d.prixEstime : 0);
 
-const moisVide = () => ({ coursier: 0, transport: 0, autre: 0, annulations: 0, ca: 0, wolt: 0, pourboires: 0, depenses: 0, benefice: 0, courses: 0 });
+const moisVide = () => ({ coursier: 0, transport: 0, autre: 0, epoxy: 0, annulations: 0, ca: 0, wolt: 0, pourboires: 0, depenses: 0, benefice: 0, courses: 0 });
 
 // Synthese d'une annee civile
-export function syntheseAnnee({ annee, demandes = [], mouvements = [], depenses = [], autresRevenus = [], avis = [], recharges = [], creditMouvements = [] }) {
+export function syntheseAnnee({ annee, demandes = [], mouvements = [], depenses = [], autresRevenus = [], avis = [], recharges = [], creditMouvements = [], commandes = [] }) {
   const mois = Array.from({ length: 12 }, moisVide);
   const parId = new Map(demandes.map((d) => [d.id, d]));
 
@@ -63,6 +64,15 @@ export function syntheseAnnee({ annee, demandes = [], mouvements = [], depenses 
     if (!d || anneeDe(d.date) !== annee || nb(a.pourboire) <= 0) continue;
     mois[moisDe(d.date)].pourboires += nb(a.pourboire);
   }
+  // 4 déc. 2026 : ventes de la Boutique Epoxy (commandes livrées)
+  let commandesEpoxy = 0;
+  let epoxySansPrix = 0;
+  for (const v of ventesEpoxy(commandes)) {
+    if (anneeDe(v.date) !== annee) continue;
+    mois[moisDe(v.date)].epoxy += v.montant;
+    commandesEpoxy += 1;
+    if (v.sansPrix) epoxySansPrix += 1;
+  }
   // Depenses
   for (const x of depenses) {
     if (anneeDe(x.date) !== annee) continue;
@@ -83,7 +93,7 @@ export function syntheseAnnee({ annee, demandes = [], mouvements = [], depenses 
   }
 
   for (const m of mois) {
-    m.ca = cents(m.coursier + m.transport + m.autre + m.annulations);
+    m.ca = cents(m.coursier + m.transport + m.autre + m.epoxy + m.annulations);
     m.benefice = cents(m.ca + m.wolt - m.depenses);
     for (const k of Object.keys(m)) m[k] = cents(m[k]);
   }
@@ -103,6 +113,9 @@ export function syntheseAnnee({ annee, demandes = [], mouvements = [], depenses 
       coursier: cents(somme("coursier") + annulationsParActivite.coursier),
       transport: cents(somme("transport") + annulationsParActivite.transport),
       autre: cents(somme("autre") + annulationsParActivite.autre),
+      epoxy: somme("epoxy"),
+      commandesEpoxy,
+      epoxySansPrix,
       annulations: somme("annulations"),
       caActivites,
       wolt,
@@ -219,7 +232,7 @@ export function totauxRetenues(lignes = [], reglage = null) {
    - Regle en troc = deductions « Deduit : ... » (Comptes entre nous : ses ongles...), pas de l'argent ;
    - Reste a encaisser = ce qui reste du sur les courses terminees de l'annee ;
    - Benefice encaisse = encaisse + Wolt - depenses. (Le chiffre d'affaires facture reste affiche a part.) */
-export function encaisseAnnee({ annee, demandes = [], mouvements = [], depenses = [], autresRevenus = [] }) {
+export function encaisseAnnee({ annee, demandes = [], mouvements = [], depenses = [], autresRevenus = [], commandes = [] }) {
   const mois = Array.from({ length: 12 }, () => ({ encaisse: 0, troc: 0, reste: 0, wolt: 0, depenses: 0, beneficeEncaisse: 0 }));
   const courses = new Set(demandes.map((d) => d.id));
   const troc = (m) => m.kind === "correction" && /^Déduit/.test(String(m.motif || ""));
@@ -235,6 +248,8 @@ export function encaisseAnnee({ annee, demandes = [], mouvements = [], depenses 
     if (d.statut !== "terminee" || anneeDe(d.date) !== annee) continue;
     mois[moisDe(d.date)].reste += Math.max(0, prixDe(d) - (recuPar[d.id] || 0));
   }
+  // 4 déc. 2026 : une commande Epoxy livrée est comptée encaissée le jour de la livraison (paiement à la remise)
+  for (const v of ventesEpoxy(commandes)) if (anneeDe(v.date) === annee) mois[moisDe(v.date)].encaisse += v.montant;
   for (const x of depenses) if (anneeDe(x.date) === annee) mois[moisDe(x.date)].depenses += nb(x.montant);
   for (const r of autresRevenus) if (anneeDe(r.debut) === annee) mois[moisDe(r.debut)].wolt += nb(r.revenu);
   for (const m of mois) {

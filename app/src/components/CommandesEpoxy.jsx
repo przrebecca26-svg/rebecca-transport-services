@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { montantCommande } from "../pricing/ventesEpoxy.js";
 import { collection, deleteDoc, onSnapshot, orderBy, query, doc, updateDoc, serverTimestamp } from "firebase/firestore";
 import { db } from "../firebase.js";
 import { ETAPES_COMMANDE, messageCommande } from "../pricing/suiteClient.js";
@@ -61,7 +62,7 @@ export default function CommandesEpoxy({ onRetour }) {
       {commandes.filter((c) => filtreStatut === "tous" || c.statut === filtreStatut).map((c) => (
         <div key={c.id} className="carte-service" style={{ marginBottom: 12 }}>
           <strong>{c.produit}{c.varianteNom ? " (" + c.varianteNom + ")" : ""}</strong> × {c.quantite}
-          <div>{c.surDevis ? "Sur devis" : (c.prixUnitaire + " ₪")}</div>
+          <div>{c.surDevis && typeof c.prixFinal !== "number" ? "Sur devis" : `${c.prixUnitaire} ₪${(Number(c.quantite) || 1) > 1 ? ` × ${c.quantite} = ${montantCommande(c)} ₪` : ""}`}</div>
           <div>{c.nom} — {c.telephone}</div>
           {c.messageClient && <div><em>{c.messageClient}</em></div>}
           <div>Statut : {c.statut}{c.etapeCommande ? ` · ${ETAPES_COMMANDE.find((x) => x.id === c.etapeCommande)?.titre || ""}` : ""}</div>

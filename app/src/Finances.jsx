@@ -46,7 +46,7 @@ const VUES = [
   { id: "essence", label: "⛽ Carburant", rebecca: true }, // 19 nov. 2026 : renommé (essence = carburant, tout au même endroit) ; // 13 nov. 2026 : pleins, travail (Rebecca Services, Wolt) et perso
 ];
 
-const COLLECTIONS = ["demandes", "mouvements", "depenses", "autresRevenus", "avis", "recharges", "creditMouvements", "reversements"];
+const COLLECTIONS = ["demandes", "mouvements", "depenses", "autresRevenus", "avis", "recharges", "creditMouvements", "reversements", "commandes"]; // 4 déc. 2026 : commandes Epoxy (Rebecca seule)
 // Un coequipier ne lit que SES depenses, SON Wolt et SES recharges encaissees ; jamais le carnet de credit complet.
 const SEULEMENT_SIENNES = ["depenses", "autresRevenus", "recharges"];
 
@@ -57,7 +57,7 @@ function useDonnees(moi, estRebecca) {
   const [lectureImpossible, setLectureImpossible] = useState(false);
   useEffect(() => {
     setDonnees({});
-    const noms = estRebecca ? COLLECTIONS : COLLECTIONS.filter((n) => n !== "creditMouvements");
+    const noms = estRebecca ? COLLECTIONS : COLLECTIONS.filter((n) => n !== "creditMouvements" && n !== "commandes");
     const arrets = noms.map((nom) =>
       onSnapshot(
         nom === "demandes" ? refDemandes() : !estRebecca && SEULEMENT_SIENNES.includes(nom) ? query(collection(db, nom), where("operateur", "==", moi)) : collection(db, nom),
@@ -65,7 +65,7 @@ function useDonnees(moi, estRebecca) {
         () => (nom === "reversements" ? setDonnees((avant) => ({ ...avant, reversements: [] })) : setLectureImpossible(true))
       )
     );
-    if (!estRebecca) setDonnees((avant) => ({ ...avant, creditMouvements: [] }));
+    if (!estRebecca) setDonnees((avant) => ({ ...avant, creditMouvements: [], commandes: [] }));
     return () => arrets.forEach((a) => a());
   }, [moi, estRebecca]);
   return { donnees, pret: COLLECTIONS.every((n) => Array.isArray(donnees[n])), lectureImpossible };
@@ -99,7 +99,7 @@ function Annee({ donnees, reglages, personne, membres, vehicules, enEquipe }) {
   const nom = global ? "toute l'équipe" : nomDe(membres, personne);
   const t = s.totaux;
   // 13 nov. 2026 : ce qui est vraiment encaisse, ce qui reste a encaisser, et le total
-  const c = useMemo(() => encaisseAnnee({ annee, demandes: courses, mouvements: donnees.mouvements, depenses: global || !enEquipe ? donnees.depenses : lignesDe(donnees.depenses, personne), autresRevenus: global || !enEquipe ? donnees.autresRevenus : lignesDe(donnees.autresRevenus, personne) }), [annee, courses, donnees, personne, global, enEquipe]);
+  const c = useMemo(() => encaisseAnnee({ annee, demandes: courses, mouvements: donnees.mouvements, depenses: global || !enEquipe ? donnees.depenses : lignesDe(donnees.depenses, personne), autresRevenus: global || !enEquipe ? donnees.autresRevenus : lignesDe(donnees.autresRevenus, personne), commandes: global || !enEquipe || personne === ADMIN_ID ? donnees.commandes || [] : [] }), [annee, courses, donnees, personne, global, enEquipe]);
   const ct = c.totaux;
   const moisAffiches = s.mois.map((m, i) => ({ ...m, i })).filter((m) => m.ca || m.wolt || m.depenses || c.mois[m.i].encaisse || c.mois[m.i].reste);
 
@@ -133,7 +133,7 @@ function Annee({ donnees, reglages, personne, membres, vehicules, enEquipe }) {
           </p>
         )}
         <p className="tb-note">
-          Cumul de {nom} = chiffre d'affaires des courses faites par {nom} + revenus Wolt (sans les pourboires).
+          Cumul de {nom} = chiffre d'affaires des courses faites par {nom}{personne === ADMIN_ID || !enEquipe ? " + ventes Epoxy livrées" : ""} + revenus Wolt (sans les pourboires).
           {reglages.plafondVerifie ? " Plafond vérifié par le comptable." : " Plafond et mode de calcul provisoires, à confirmer avec le comptable (modifiable dans Réglages)."}
         </p>
       </div>
@@ -164,11 +164,13 @@ function Annee({ donnees, reglages, personne, membres, vehicules, enEquipe }) {
           {ACTIVITES.map((a) => (
             <Ligne key={a.id} sous nom={a.label} valeur={shekels(t[a.id])} />
           ))}
-          {t.autre > 0 && <Ligne sous nom="Autres" valeur={shekels(t.autre)} />}
+          {t.autre > 0 && <Ligne sous nom="Autres (Beauté, Digital…)" valeur={shekels(t.autre)} />}
+          {t.epoxy > 0 && <Ligne sous nom={`Boutique Epoxy (${t.commandesEpoxy} commande${t.commandesEpoxy > 1 ? "s" : ""} livrée${t.commandesEpoxy > 1 ? "s" : ""})`} valeur={shekels(t.epoxy)} />}
         </ul>
         <p className="tb-note">
           {t.courses} course{t.courses > 1 ? "s" : ""} terminée{t.courses > 1 ? "s" : ""}{t.prixMoyen ? ` · prix moyen ${shekels(t.prixMoyen)}` : ""}
           {t.annulations > 0 ? ` · dont ${shekels(t.annulations)} gardés après annulation` : ""}.
+          {t.epoxySansPrix > 0 ? ` ${t.epoxySansPrix} commande${t.epoxySansPrix > 1 ? "s" : ""} Epoxy livrée${t.epoxySansPrix > 1 ? "s" : ""} sans prix noté (comptée 0 ₪).` : ""}
         </p>
       </div>
 

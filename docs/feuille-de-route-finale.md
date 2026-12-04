@@ -1,5 +1,7 @@
 # Rebecca Services — Feuille de route jusqu'à la finalisation
 
+> **Mise à jour du 4 déc., 11 h (PR #302)** — **point 13 terminé** : Finances auditées ; les ventes Epoxy livrées comptent enfin (chiffre d'affaires, bénéfice, plafond, Mon mois, exports) ; séparation avec Jérémy vérifiée. 5 articles Epoxy « logo / sac » gardés (décision 9 h 10). **Suite** : 14. Tournées groupées · 15. Fin du projet · 16. Hébreu (en dernier).
+
 > **Mise à jour du 4 déc., 10 h (PR #300)** — **point 12 terminé** : Beauté (pas de double réservation ; formulaires préremplis ; date lisible), Epoxy (commande testée ; note interne masquée), Digital (« sans engagement » affiché ; devis testé) ; ramassage « dès 25 ₪ ». **Question** : garder en vente ou masquer les 5 articles Epoxy « logo / sac » ? **Suite** : 13. Finances · 14 · 15 · 16 (hébreu en dernier).
 
 > **Mise à jour du 4 déc., 8 h 40 (PR #298)** — **point 11 terminé** : 17 sujets relus (virement ajouté), parcours client complet testé (compte → demande → historique → acceptation → assistance → réponse). **Question** : tuile ramassage « dès 35 ₪ » ou « dès 25 ₪ » ? **Suite** : 12. Beauté, Epoxy, Digital · 13 · 14 · 15 · 16 (hébreu en dernier).
@@ -128,8 +130,8 @@ Les décisions déjà validées ne sont pas reprises : elles sont dans `claude/r
 
 ### 16 à 20. Agenda, comptes, finances, espace client, sécurité
 - ⬜ Agenda iPhone ⏸ (attend tes exemples), doubles réservations, Chabbat et fêtes.
-- ⬜ Droits de Jérémy et des opérateurs, séparation des finances.
-- ⬜ Finances : chiffre d'affaires, bénéfice, Wolt, coûts kilométriques, exports.
+- ✅ Séparation des finances vérifiée (Jérémy ne voit ni la comptabilité ni les ventes Epoxy de Rebecca, PR #302).
+- ✅ Finances : chiffre d'affaires, bénéfice, Wolt, coûts kilométriques, exports ; ventes Epoxy ajoutées (PR #302).
 - ✅ Parcours client complet testé, 17 sujets d'assistance relus (PR #298).
 - ⬜ Audit des règles publiées (v43), sauvegardes et restauration, nettoyage des données de démonstration.
 

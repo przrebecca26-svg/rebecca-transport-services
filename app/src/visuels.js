@@ -51,6 +51,8 @@ export const VISUELS = {
     "Anti-cellulite, cure 8 séances": "/slim/anti_cellulite_cure_8_seances.jpg",
     "Anti-cellulite, cure 10 séances": "/slim/anti_cellulite_cure_10_seances.jpg",
     "Bilan personnalisé (facultatif)": "/slim/bilan_personnalise.jpg",
+    // 4 déc. 2026 (Rebecca : « il a la ventouse, fais-moi une image ») : photo de la ventouse sur la cuisse
+    Drainage: "/slim/drainage.jpg",
   },
   regenx: {
     "Diagnostic (obligatoire)": "/regenx/diagnostic.jpg",

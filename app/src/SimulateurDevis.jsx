@@ -1,3 +1,4 @@
+import { routeDe } from "./parcours.js";
 import ParcoursHoraires from "./components/ParcoursHoraires.jsx";
 import { calculerParcours, cleParcours } from "./parcours.js";
 import RentabiliteDetail from "./components/RentabiliteDetail.jsx";
@@ -100,7 +101,7 @@ function Formulaire({ service, retour, aller, course = null, onEnregistrer = nul
   const brut = useMemo(() => {
     if (!pret) return null;
     if (besoinDistance(service, v) && service !== "hatan_kala" && service !== "demenagement" && !distanceOk) return null;
-    const dem = versDemande(service, v, distanceOk ? { km: trajet.km, minutes: trajet.minutes } : null);
+    const dem = versDemande(service, v, distanceOk ? routeDe(trajet) : null);
     if (horsHoraires) dem.exceptionHoraire = true;
     return { dem, r: calculer(dem) };
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -204,7 +205,7 @@ function Formulaire({ service, retour, aller, course = null, onEnregistrer = nul
       {depuisCalendrier && calcule && (
         <section className="tdb-bloc">
           <h2>🗓️ Dans ma journée</h2>
-          <AvisJournee d={versDemande(service, v, distanceOk ? { km: trajet.km, minutes: trajet.minutes } : null)} />
+          <AvisJournee d={versDemande(service, v, distanceOk ? routeDe(trajet) : null)} />
           <button className="tdb-bouton" onClick={() => setAjout(true)}>➕ Ajouter à mon calendrier (Cliente, Ami ou Famille)</button>
         </section>
       )}
@@ -235,7 +236,7 @@ function Formulaire({ service, retour, aller, course = null, onEnregistrer = nul
         const a = alerteMinimum(renta, minParHeure, resultat.total);
         return a ? <p className="tdb-note dr-alerte-min" role="alert">⚠️ Sous ton minimum de {a.min} ₪/h.{a.conseille ? ` Prix conseillé : ${a.conseille} ₪.` : ""} (Réglages → Mon minimum)</p> : null;
       })()}
-      {calcule && renta && <RentabiliteDetail d={{ ...versDemande(service, v, null), details: v, ...(trajet && trajet.approche ? { approche: trajet.approche } : {}) }} aller={distanceOk ? { km: trajet.km, minutes: trajet.minutes } : null} prix={resultat.total} r={renta} />}
+      {calcule && renta && <RentabiliteDetail d={{ ...versDemande(service, v, null), details: v, ...(trajet && trajet.approche ? { approche: trajet.approche } : {}) }} aller={distanceOk ? routeDe(trajet) : null} prix={resultat.total} r={renta} />}
 
       {course && (
         <section className="tdb-bloc">

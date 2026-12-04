@@ -41,3 +41,6 @@ export async function calculerParcours(service, v, signal) {
     ...(vide ? { approche: { km: vide.km, minutes: vide.minutes } } : {}),
   };
 }
+
+// 4 déc. 2026, 16 h 29 : le devis doit recevoir les tronçons (pas seulement km et minutes), sinon le trajet à vide manque
+export const routeDe = (trajet) => (trajet ? { km: trajet.km, minutes: trajet.minutes, ...(Array.isArray(trajet.troncons) ? { troncons: trajet.troncons } : {}), ...(trajet.approche ? { approche: trajet.approche } : {}) } : null);

@@ -1,3 +1,4 @@
+import { routeDe } from "../parcours.js";
 import ParcoursHoraires from "./ParcoursHoraires.jsx";
 import { calculerParcours, cleParcours } from "../parcours.js";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -136,7 +137,7 @@ export default function ServiceForm({ service, depart, onRetour, onEnvoye, onCom
   const resultatBrut = useMemo(() => {
     if (!pretPourCalcul) return null;
     if (besoinDistance(service, v) && service !== "hatan_kala" && service !== "demenagement" && !distanceOk) return null;
-    const route = distanceOk ? { km: trajet.km, minutes: trajet.minutes } : null;
+    const route = distanceOk ? routeDe(trajet) : null;
     return calculer(versDemande(service, v, route), tarifs);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [service, v, trajet, pretPourCalcul, distanceOk, reglages, tarifs]);
@@ -145,7 +146,7 @@ export default function ServiceForm({ service, depart, onRetour, onEnvoye, onCom
   // regarde si la course s'insère dans sa journée (sa journée reste privée : réponse « possible » ou « pas possible »)
   const demandeInsertion = useMemo(() => {
     if (!resultatBrut || !resultatBrut.bloque || !resultatBrut.periode || resultatBrut.periode.type !== "personnel" || !SERVICES_INSERABLES.includes(service) || !t) return null;
-    const dm = versDemande(service, v, distanceOk ? { km: trajet.km, minutes: trajet.minutes } : null);
+    const dm = versDemande(service, v, distanceOk ? routeDe(trajet) : null);
     return { service, date: dm.date, heure: dm.heure, depart: { lat: t.depart.lat, lon: t.depart.lon }, arrivee: { lat: t.arrivee.lat, lon: t.arrivee.lon }, allerRetour: !!dm.allerRetour, heureRetour: dm.heureRetour || "", dateRetour: dm.dateRetour || "", attenteMinutes: dm.attenteMinutes || 0, faitesParRebecca: !!dm.courseFaiteParRebecca };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [resultatBrut, service, cle]);
@@ -169,7 +170,7 @@ export default function ServiceForm({ service, depart, onRetour, onEnvoye, onCom
   const etatInsertion = insertion.cle === cleInsertion && cleInsertion ? insertion : { statut: "" };
   const resultat = useMemo(() => {
     if (etatInsertion.statut !== "possible" || !resultatBrut || !resultatBrut.bloque) return resultatBrut;
-    const route = distanceOk ? { km: trajet.km, minutes: trajet.minutes } : null;
+    const route = distanceOk ? routeDe(trajet) : null;
     return calculer({ ...versDemande(service, v, route), insertionPossible: true }, tarifs);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [resultatBrut, etatInsertion.statut]);

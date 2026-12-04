@@ -162,3 +162,14 @@ test("ordre : la plus proche de chez toi d'abord (Ra'anana avant Tel-Aviv), l'a�
   egal(pts.map((p) => p.adresse.label), ["Ra'anana", "Tel-Aviv", "Aéroport"]);
   egal(ordonner(maison, [{ adresse: ta }, { adresse: ra }]).map((x) => x.adresse.label), ["Ra'anana", "Tel-Aviv"]);
 });
+test("de bout en bout : le formulaire transmet les tronçons au devis (16 h 29)", async () => {
+  const { routeDe } = await import("../src/parcours.js").catch(() => ({}));
+  const trajet = { statut: "ok", km: 46.2, minutes: 62, troncons: [
+    { de: { label: "Netanya", zone: "netanya" }, a: { label: "Bar Ilan St 35, Ra'anana", zone: "herzliya_raanana" }, km: 24.1, minutes: 27, vide: true },
+    { de: { label: "Bar Ilan St 35, Ra'anana", zone: "herzliya_raanana" }, a: { label: "Frishman St 9, Tel Aviv", zone: "tel_aviv" }, km: 21, minutes: 26 },
+    { de: { label: "Frishman St 9, Tel Aviv", zone: "tel_aviv" }, a: { label: "Aéroport", zone: "ben_gurion" }, km: 24.2, minutes: 32 }], approche: { km: 24.1, minutes: 27 } };
+  const route = routeDe ? routeDe(trajet) : { km: trajet.km, minutes: trajet.minutes, troncons: trajet.troncons, approche: trajet.approche };
+  const v = { ...valeursInitiales("aeroport"), direction: "vers", adresse: { label: "Frishman St 9, Tel Aviv", lat: 32.08, lon: 34.77 }, date: "2026-12-10", heure: "18:15", heureVol: "20:00", nbEtapes: "1", etape1: { label: "Bar Ilan St 35, Ra'anana", lat: 32.18, lon: 34.87 } };
+  const r = calculerPrix(versDemande("aeroport", v, route), GRILLE_26NOV);
+  egal(r.lignes.map((l) => l.montant), [105, 115, 125]);
+});

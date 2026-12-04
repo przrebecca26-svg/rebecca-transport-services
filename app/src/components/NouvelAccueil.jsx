@@ -16,6 +16,7 @@ import IconeService from "./IconeService.jsx";
 import IconeCategorie from "./IconeCategorie.jsx";
 import AvisPublics from "./AvisPublics.jsx";
 import "../nouvel-accueil.css";
+import { BoutonLangue } from "../i18n/langueSite.jsx";
 
 // NOUVEL ACCUEIL « DEUX UNIVERS » (lot P1, 27 nov. 2026) - VERSION CACHÉE : #/nouvel-accueil
 // L'accueil actuel reste en place tant que Rebecca n'a pas donné son accord. Tous les anciens liens, QR codes,
@@ -235,6 +236,7 @@ export default function NouvelAccueil({ client, pages, onChoix, onCompte, onMarq
       </button>
       <span className="na-entete-actions">
         {admin && <a className="na-ic na-ic-admin" href="/#/admin" aria-label="Mon espace (admin)">Mon espace</a>}
+        <BoutonLangue />
         <a className="na-ic" href={LIEN_INSTAGRAM} target="_blank" rel="noopener noreferrer" aria-label={`Instagram @${INSTAGRAM}`}>
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="5" /><circle cx="12" cy="12" r="4" /><circle cx="17.3" cy="6.7" r="0.9" fill="currentColor" stroke="none" /></svg>
         </a>

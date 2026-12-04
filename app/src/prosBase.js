@@ -261,6 +261,8 @@ export function useHebreuPros() {
   useEffect(() => onSnapshot(doc(db, "reglages", "langues"), (s) => setActif(!!(s.exists() && s.data().hebreuPros === true)), () => setActif(false)), []);
   return actif;
 }
+// 4 déc. 2026 : version hébraïque de tout le site public (cachée tant que Rebecca ne l'active pas)
+export const enregistrerHebreuSite = (v) => setDoc(doc(db, "reglages", "langues"), { hebreuSite: v === true, majLe: serverTimestamp() }, { merge: true });
 export const enregistrerHebreuPros = (v) => setDoc(doc(db, "reglages", "langues"), { hebreuPros: v === true, majLe: serverTimestamp() }, { merge: true });
 
 // 26 nov. 2026 (Rebecca : « si je supprime le dossier, il n'a plus accès à rien ») :

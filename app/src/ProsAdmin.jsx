@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { doc, setDoc } from "firebase/firestore";
-import { db } from "./firebase.js";
+import { auth, db } from "./firebase.js";
 import { droitsEspacePro, memesDroits } from "./pricing/pros.js";
 import { ecrireDroitsPage } from "./pagesProBase.js";
 import ClubPartenairesAdmin from "./ClubPartenairesAdmin.jsx";
@@ -37,10 +37,27 @@ function TraductionFr({ d, setD }) {
   const tr = { ...(TRADUCTIONS_INITIALES[d.id] || {}), ...(d.traductionFr || {}) };
   const manque = traductionsManquantes({ ...d, traductionFr: tr });
   const maj = (k, v) => setD({ ...d, traductionFr: { ...tr, [k]: v } });
+  const [etat, setEtat] = useState("");
+  // 4 déc. 2026 (suggestion 1 validée) : traduction automatique Google des champs encore vides (Rebecca relit, puis Enregistrer)
+  const auto = async () => {
+    const vides = manque.length ? manque : champs;
+    setEtat("Traduction…");
+    try {
+      const u = auth.currentUser;
+      const r = await fetch("/api/traduire", { method: "POST", headers: { "Content-Type": "application/json", Authorization: `Bearer ${u ? await u.getIdToken() : ""}` }, body: JSON.stringify({ textes: Object.fromEntries(vides.map((c) => [c.v, d[c.v]])) }) });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok) return setEtat(j.erreur === "cle" ? "La clé Google de traduction n'est pas encore posée dans Netlify (voir le guide)." : "Traduction impossible pour le moment. Tu peux l'écrire à la main.");
+      const t = j.traductions || {};
+      setD({ ...d, traductionFr: { ...tr, ...Object.fromEntries(Object.entries(t).filter(([, v]) => v)) } });
+      return setEtat(`✓ ${Object.keys(t).length} champ(s) traduit(s) automatiquement : relis puis « Enregistrer ».`);
+    } catch { return setEtat("Traduction impossible (connexion)."); }
+  };
   return (
     <fieldset className="champ" lang="fr">
       <legend>🇫🇷 Traduction française (fiche écrite en hébreu)</legend>
       <span className="aide">L'hébreu reste affiché ; ta traduction apparaît juste en dessous sur l'annuaire.{manque.length ? ` À traduire : ${manque.map((c) => c.l).join(", ")}.` : " ✓ Tout est traduit."} N'oublie pas « Enregistrer ».</span>
+      <button type="button" className="bouton-secondaire" onClick={auto} disabled={etat === "Traduction…"}>🤖 {manque.length ? "Traduire automatiquement" : "Retraduire automatiquement"}</button>
+      {etat && <span className="aide" role="status">{etat}</span>}
       {champs.map((c) => (
         <label key={c.v} className="champ">
           <span>{c.l} — <bdi dir="rtl" style={{ opacity: 0.7 }}>{String(d[c.v]).slice(0, 60)}{String(d[c.v]).length > 60 ? "…" : ""}</bdi></span>

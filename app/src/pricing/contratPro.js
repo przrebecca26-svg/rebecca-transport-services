@@ -12,7 +12,7 @@ const ROSE = "#e7a9b4";
 const OR = "#c9967a";
 const CREME = "#faf6f2";
 const GRIS = "#6b5d60";
-const shek = (n) => `${(Math.round(Number(n || 0) * 100) / 100).toLocaleString("fr-FR")} ₪`;
+const shek = (n) => { const v = Math.round((Number(n) || 0) * 100) / 100; return `${v.toLocaleString("fr-FR", { minimumFractionDigits: Number.isInteger(v) ? 0 : 2, maximumFractionDigits: 2 })} ₪`; } // 122,50 ₪ (centimes toujours à 2 chiffres)
 const fr = (d) => (d ? d.split("-").reverse().join("/") : "");
 const DATE_OK = /^\d{4}-\d{2}-\d{2}$/;
 
@@ -58,20 +58,29 @@ export function texteContrat({ k, client = {}, grille = {}, formule = "" }) {
       `Abonnement : ${shek(k.totalMensuel)} par mois${k.premierMoisPaye || k.debut ? `, à partir du ${fr(k.premierMoisPaye || k.debut)}` : ", à partir de la mise en ligne"}${k.moisOfferts ? ` (${k.moisOfferts} mois offerts)` : ""}.`,
       "Prix sans TVA (osek patur).",
     ] },
-    { titre: ech.length > 1 ? `Paiement de la création en ${ech.length} fois` : "Paiement de la création", lignes: ech.length
-      ? [...ech.map((e) => `Versement ${e.rang} : ${shek(e.montant)}${e.date ? ` — le ${fr(e.date)}` : e.rang === 1 ? " — à l'accord" : ""}`), "La création commence à réception du premier versement."]
-      : ["Création offerte : rien à payer pour la création."] },
-    { titre: "Engagement et fonctionnement", lignes: [
-      // 4 déc. 2026, 13 h 55 (Rebecca) : création en plusieurs fois = engagement jusqu'au dernier versement encaissé ;
-      // création payée comptant = seul l'abonnement continue, résiliable à tout moment.
+    // 4 déc. 2026, 14 h 38 (Rebecca : « la clause doit être plus claire, c'est important ») : tableau mois par mois
+    // (part de la création + abonnement = total), puis l'engagement expliqué en phrases simples et numérotées.
+    ...(ech.length > 1 ? [{ titre: `Paiement en ${ech.length} fois : ce que le client paie chaque mois`, lignes: [
+      ...ech.map((e) => `Mois ${e.rang}${e.date ? ` — le ${fr(e.date)}` : ""} : ${shek(e.montant)} (création, versement ${e.rang}/${ech.length}) + ${shek(k.totalMensuel)} (abonnement) = ${shek(e.montant + k.totalMensuel)}`),
+      `Ensuite${ech[ech.length - 1].date ? `, à partir du ${fr(moisApres(ech[ech.length - 1].date, 1))}` : ""} : ${shek(k.totalMensuel)} par mois (abonnement seul).`,
+      `Total de la création : ${shek(ech.reduce((x, e) => x + e.montant, 0))}, réglé en ${ech.length} fois sans frais. La création commence à réception du premier paiement.`,
+    ] }] : [{ titre: "Paiement de la création", lignes: ech.length
+      ? [`Création : ${shek(ech[0].montant)}, payée en une fois${ech[0].date ? ` le ${fr(ech[0].date)}` : " à l'accord"}. La création commence à réception de ce paiement.`, `Abonnement : ${shek(k.totalMensuel)} par mois.`]
+      : ["Création offerte : rien à payer pour la création."] }]),
+    { titre: ech.length > 1 ? "Engagement : ce qu'il faut savoir" : "Engagement et fonctionnement", lignes: [
+      // 4 déc. 2026, 13 h 55 et 14 h 38 (Rebecca) : en plusieurs fois = engagement jusqu'au dernier versement, abonnement
+      // compris ; ensuite (ou si la création est payée comptant) seul l'abonnement continue, arrêt à tout moment.
       ...(ech.length > 1
-        ? [`Création payée en ${ech.length} fois : le client s'engage jusqu'au dernier versement${ech[ech.length - 1].date ? ` (le ${fr(ech[ech.length - 1].date)})` : ""}, abonnement compris. Tous les versements de la création restent dus, même si l'abonnement est arrêté avant.`,
-           "Après le dernier versement, seul l'abonnement continue : le client peut l'arrêter à tout moment, par simple message."]
+        ? [
+          `1. Parce que la création est payée en ${ech.length} fois, le client s'engage pour ${ech.length} mois minimum${ech[ech.length - 1].date ? `, jusqu'au ${fr(ech[ech.length - 1].date)} inclus` : ""} : les ${ech.length} paiements mensuels (création + abonnement) sont dus.`,
+          `2. Si le client souhaite arrêter avant la fin de ces ${ech.length} mois, les versements restants de la création restent dus.`,
+          `3. Après le ${ech.length}e paiement, la création est entièrement payée. Seul l'abonnement de ${shek(k.totalMensuel)} par mois continue, et le client peut l'arrêter à tout moment, par simple message, sans frais.`,
+          "4. Quand l'abonnement s'arrête, la vitrine n'est plus affichée sur le site.",
+        ]
         : sansEngagement || ech.length === 1
-          ? ["Création payée en une fois : seul l'abonnement continue ensuite, et le client peut l'arrêter à tout moment, par simple message."]
-          : [`Engagement de ${engagement} mois pour l'abonnement.`]),
+          ? ["Seul l'abonnement continue après la création : le client peut l'arrêter à tout moment, par simple message, sans frais.", "Quand l'abonnement s'arrête, la vitrine n'est plus affichée sur le site."]
+          : [`Engagement de ${engagement} mois pour l'abonnement.`, "Quand l'abonnement s'arrête, la vitrine n'est plus affichée sur le site."]),
       "Une petite modification par mois est incluse dans l'abonnement.",
-      "Si l'abonnement s'arrête, la vitrine n'apparaît plus sur le site.",
       "Rebecca Services prépare la page et envoie un lien d'aperçu ; elle est mise en ligne avec l'accord du client.",
       "Paiements par Bit, PayBox, Revolut, PayPal, virement ou espèces.",
       ...cond.notes.filter((x) => !/^Engagement/.test(x)),

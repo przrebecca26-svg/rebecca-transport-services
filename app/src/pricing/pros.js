@@ -368,7 +368,7 @@ export function lireAbonnement(a) {
     paiements: (Array.isArray(v.paiements) ? v.paiements : [])
       .filter((p) => p && DATE_OK.test(p.date || "") && Number(p.montant) > 0)
       .slice(0, 120)
-      .map((p) => ({ date: p.date, montant: Math.round(Number(p.montant) * 100) / 100, moyen: txt(p.moyen, 30), mois: /^\d{4}-\d{2}$/.test(p.mois || "") ? p.mois : p.date.slice(0, 7) })),
+      .map((p) => ({ date: p.date, montant: Math.round(Number(p.montant) * 100) / 100, moyen: txt(p.moyen, 30), mois: /^\d{4}-\d{2}$/.test(p.mois || "") ? p.mois : p.date.slice(0, 7), objet: p.objet === "creation" ? "creation" : "abonnement" })),
   };
 }
 const moisEntre = (debut, fin) => (Number(fin.slice(0, 4)) - Number(debut.slice(0, 4))) * 12 + Number(fin.slice(5, 7)) - Number(debut.slice(5, 7));
@@ -379,13 +379,26 @@ const moisPlus = (mois, n) => {
 // Etat de l'abonnement a une date : mois dus (le mois de debut compte), payes, en retard, prochaine echeance
 export function etatAbonnement(a, aujourdhui) {
   const ab = lireAbonnement(a);
-  if (!ab.actif || !ab.debut || !(ab.mensuel > 0)) return { actif: false, dus: 0, payes: 0, retard: 0, encaisse: ab.paiements.reduce((s, p) => s + p.montant, 0), prochaine: "" };
+  if (!ab.actif || !ab.debut || !(ab.mensuel > 0)) return { actif: false, dus: 0, payes: 0, retard: 0, encaisse: ab.paiements.filter((p) => p.objet !== "creation").reduce((s, p) => s + p.montant, 0), prochaine: "" };
   const dus = aujourdhui < ab.debut ? 0 : moisEntre(ab.debut.slice(0, 7), aujourdhui.slice(0, 7)) + 1;
-  const encaisse = Math.round(ab.paiements.reduce((s, p) => s + p.montant, 0) * 100) / 100;
+  // 4 déc. 2026 : les versements de la création du site sont notés à part (objet « creation ») et ne comptent pas comme des mois d'abonnement
+  const encaisse = Math.round(ab.paiements.filter((p) => p.objet !== "creation").reduce((s, p) => s + p.montant, 0) * 100) / 100;
   const payes = Math.floor((encaisse + 0.001) / ab.mensuel);
   const jour = ab.debut.slice(8, 10);
   const prochaineMois = moisPlus(ab.debut.slice(0, 7), payes);
   return { actif: true, dus, payes, retard: Math.max(0, dus - payes), encaisse, prochaine: `${prochaineMois}-${jour > "28" ? "28" : jour}` };
+}
+
+// Un paiement reçu en une fois (ex. 181,50 = 122,50 de création + 59 d'abonnement) → deux lignes séparées
+export function repartirPaiement({ date, montant, moyen, objet }, mensuel) {
+  const m = Math.round((Number(montant) || 0) * 100) / 100;
+  if (!(m > 0)) return [];
+  if (objet === "creation") return [{ date, montant: m, moyen, objet: "creation" }];
+  if (objet === "les-deux" && mensuel > 0 && m > mensuel) return [{ date, montant: Math.round(mensuel * 100) / 100, moyen, objet: "abonnement" }, { date, montant: Math.round((m - mensuel) * 100) / 100, moyen, objet: "creation" }];
+  return [{ date, montant: m, moyen, objet: "abonnement" }];
+}
+export function encaisseCreation(a) {
+  return Math.round(lireAbonnement(a).paiements.filter((p) => p.objet === "creation").reduce((s, p) => s + p.montant, 0) * 100) / 100;
 }
 
 /* ---------- « Deux en un » : livraisons de Rebecca Services pour un pro ----------

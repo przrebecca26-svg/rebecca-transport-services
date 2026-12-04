@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { addDoc, collection, deleteDoc, doc, increment, onSnapshot, query, runTransaction, serverTimestamp, setDoc, where } from "firebase/firestore";
+import { addDoc, collection, deleteDoc, doc, getDoc, increment, onSnapshot, query, runTransaction, serverTimestamp, setDoc, where } from "firebase/firestore";
 import { db } from "./firebase.js";
 import { vueCommerciale, ajouterJournal, annuairePublic, candidatureVersDossier, fusionnerDossiers, lireAnnuaire, lireCategories, lireDossiers, normaliserDossier } from "./pricing/pros.js";
 import { lireAgenda, normaliserRdv, quartsDe, quartsOccupes } from "./pricing/prosAgenda.js";
@@ -37,6 +37,11 @@ export function useJustifPhoto(id, type, actif) {
 }
 export const enregistrerJustifPhoto = (id, type, photo) => setDoc(doc(db, "admin", `prosDoc_${id}_${type}`), { photo, majLe: serverTimestamp() });
 export const supprimerJustifPhoto = (id, type) => deleteDoc(doc(db, "admin", `prosDoc_${id}_${type}`));
+
+// 4 déc. 2026 : photo de preuve d'un paiement d'abonnement / création (facultative, PRIVÉE : admin/prosPaie_ID_CLE)
+export const enregistrerPreuvePaiement = (id, cle, photo) => setDoc(doc(db, "admin", `prosPaie_${id}_${cle}`), { photo, majLe: serverTimestamp() });
+export const lirePreuvePaiement = (id, cle) => getDoc(doc(db, "admin", `prosPaie_${id}_${cle}`)).then((s) => (s.exists() ? s.data().photo || "" : ""));
+export const supprimerPreuvePaiement = (id, cle) => deleteDoc(doc(db, "admin", `prosPaie_${id}_${cle}`));
 
 // Enregistre TOUS les dossiers (prives) et republie l'annuaire public dans la foulee :
 // seules les fiches acceptees, actives, d'un metier visible, avec leurs champs publics, sortent d'admin/.
@@ -160,7 +165,7 @@ export function useComptePro(uid) {
   return c;
 }
 export async function lierComptePro(user, code) {
-  const { getDoc } = await import("firebase/firestore");
+  // getDoc importé en haut du fichier
   const inv = await getDoc(doc(db, "prosInvitations", code));
   if (!inv.exists()) throw new Error("Lien d'invitation inconnu ou retiré. Demande un nouveau lien à Rebecca.");
   await setDoc(doc(db, "prosComptes", user.uid), { proId: inv.data().proId, nom: String(inv.data().nom || "").slice(0, 80), code, email: user.email || "", statut: "actif", creeLe: serverTimestamp() });

@@ -368,7 +368,7 @@ export function lireAbonnement(a) {
     paiements: (Array.isArray(v.paiements) ? v.paiements : [])
       .filter((p) => p && DATE_OK.test(p.date || "") && Number(p.montant) > 0)
       .slice(0, 120)
-      .map((p) => ({ date: p.date, montant: Math.round(Number(p.montant) * 100) / 100, moyen: txt(p.moyen, 30), mois: /^\d{4}-\d{2}$/.test(p.mois || "") ? p.mois : p.date.slice(0, 7), objet: p.objet === "creation" ? "creation" : "abonnement" })),
+      .map((p) => ({ date: p.date, montant: Math.round(Number(p.montant) * 100) / 100, moyen: txt(p.moyen, 30), mois: /^\d{4}-\d{2}$/.test(p.mois || "") ? p.mois : p.date.slice(0, 7), objet: p.objet === "creation" ? "creation" : "abonnement", ...(/^[a-z0-9]{4,24}$/.test(p.preuve || "") ? { preuve: p.preuve } : {}) })),
   };
 }
 const moisEntre = (debut, fin) => (Number(fin.slice(0, 4)) - Number(debut.slice(0, 4))) * 12 + Number(fin.slice(5, 7)) - Number(debut.slice(5, 7));

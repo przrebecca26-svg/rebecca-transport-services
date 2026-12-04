@@ -23,7 +23,7 @@ import {
 } from "./prosBase.js";
 import { PARAMS_DEFAUT, bilanLivraisonPartenaire, eligibilitePro } from "./pricing/livraisonPartenaire.js";
 import { bilanTrajet } from "./pricing/finCourse.js";
-import { enregistrerParamsLivraisonPartenaire, useParamsLivraisonPartenaire } from "./prosBase.js";
+import { enregistrerParamsLivraisonPartenaire, useParamsLivraisonPartenaire, enregistrerPreuvePaiement, lirePreuvePaiement, supprimerPreuvePaiement } from "./prosBase.js";
 import ProsAnnuaire from "./components/ProsAnnuaire.jsx";
 import RecuperationDossier from "./components/RecuperationDossier.jsx";
 import { usePagesAdmin } from "./pagesProBase.js";
@@ -230,6 +230,37 @@ function Abonnement({ d, setD }) {
   const ab = lireAbonnement(d.abonnement);
   const [p, setP] = useState({ date: new Date().toLocaleDateString("sv-SE", { timeZone: "Asia/Jerusalem" }), montant: "", moyen: "Bit", objet: "abonnement" });
   const creation = encaisseCreation(d.abonnement);
+  const [preuve, setPreuve] = useState("");
+  const [vue, setVue] = useState(null);
+  const [infoP, setInfoP] = useState("");
+  const choisirPreuve = async (e) => {
+    const f = e.target.files && e.target.files[0];
+    e.target.value = "";
+    if (!f) return;
+    try { setPreuve(await reduirePhoto(f, { cote: 1200, qualite: 0.75, maxOctets: 400000 })); setInfoP(""); } catch (x) { setInfoP((x && x.message) || "Photo impossible."); }
+  };
+  const noter = async () => {
+    let lignes = repartirPaiement(p, ab.mensuel);
+    if (!lignes.length) return;
+    if (preuve) {
+      if (!d.id) return setInfoP("Enregistre d'abord le dossier, puis ajoute la preuve.");
+      const cle = Date.now().toString(36);
+      try { await enregistrerPreuvePaiement(d.id, cle, preuve); lignes = lignes.map((l) => ({ ...l, preuve: cle })); } catch { return setInfoP("Preuve non enregistrée (connexion ?). Réessaie."); }
+    }
+    maj({ paiements: [...lignes, ...ab.paiements] });
+    setP({ ...p, montant: "" }); setPreuve(""); setInfoP("");
+  };
+  const voir = async (cle) => {
+    if (vue && vue.cle === cle) return setVue(null);
+    const photo = await lirePreuvePaiement(d.id, cle).catch(() => "");
+    setVue({ cle, photo });
+  };
+  const retirer = (i) => {
+    const x = ab.paiements[i];
+    const reste = ab.paiements.filter((_, n) => n !== i);
+    if (x.preuve && !reste.some((y) => y.preuve === x.preuve)) supprimerPreuvePaiement(d.id, x.preuve).catch(() => {});
+    maj({ paiements: reste });
+  };
   const etat = etatAbonnement(ab, new Date().toLocaleDateString("sv-SE", { timeZone: "Asia/Jerusalem" }));
   const maj = (x) => setD({ ...d, abonnement: { ...ab, ...x } });
   return (
@@ -250,12 +281,16 @@ function Abonnement({ d, setD }) {
           <option value="creation">Un versement de la création du site</option>
           <option value="les-deux">Les deux en un seul paiement</option>
         </select></label>
-        <button type="button" className="bouton-secondaire" onClick={() => { const lignes = repartirPaiement(p, ab.mensuel); if (lignes.length) { maj({ paiements: [...lignes, ...ab.paiements] }); setP({ ...p, montant: "" }); } }}>+ Noter</button>
+        <label className="bouton-secondaire" style={{ cursor: "pointer" }}>🧾 {preuve ? "Preuve ajoutée ✓" : "Preuve (facultatif)"}<input type="file" accept="image/*" onChange={choisirPreuve} style={{ display: "none" }} /></label>
+        <button type="button" className="bouton-secondaire" onClick={noter}>+ Noter</button>
       </div>
+      {preuve && <p className="tb-note"><img src={preuve} alt="Preuve de paiement" style={{ width: 56, height: 56, objectFit: "cover", borderRadius: 8, verticalAlign: "middle" }} /> <button type="button" className="bouton-secondaire" onClick={() => setPreuve("")}>Retirer la photo</button></p>}
+      {infoP && <p className="tb-note">⚠️ {infoP}</p>}
       {p.objet === "les-deux" && <p className="tb-note">{ab.mensuel > 0 ? (Number(p.montant) > ab.mensuel ? `Sera noté : ${shek(ab.mensuel)} d'abonnement + ${shek(Math.round((Number(p.montant) - ab.mensuel) * 100) / 100)} de création.` : `Indique un montant supérieur à ${shek(ab.mensuel)} (l'abonnement du mois).`) : "Remplis d'abord « Montant par mois »."}</p>}
       {creation > 0 && <p className="tb-note">🎨 Création du site : {shek(creation)} encaissé (compté à part des mois d'abonnement).</p>}
       {ab.paiements.map((x, i) => (
-        <p key={i} className="tb-note">{x.date.split("-").reverse().join("/")} · {shek(x.montant)} · {x.moyen} · {x.objet === "creation" ? "🎨 création" : "abonnement"} <button type="button" className="bouton-secondaire" onClick={() => maj({ paiements: ab.paiements.filter((_, n) => n !== i) })}>✕</button></p>
+        <p key={i} className="tb-note">{x.date.split("-").reverse().join("/")} · {shek(x.montant)} · {x.moyen} · {x.objet === "creation" ? "🎨 création" : "abonnement"} {x.preuve && <button type="button" className="bouton-secondaire" onClick={() => voir(x.preuve)}>🧾 {vue && vue.cle === x.preuve ? "Masquer" : "Preuve"}</button>} <button type="button" className="bouton-secondaire" onClick={() => retirer(i)}>✕</button>
+          {vue && vue.cle === x.preuve && i === ab.paiements.findIndex((y) => y.preuve === x.preuve) && (vue.photo ? <img src={vue.photo} alt="Preuve de paiement" style={{ display: "block", maxWidth: "100%", maxHeight: 420, marginTop: 6, borderRadius: 8 }} /> : <span> (photo introuvable)</span>)}</p>
       ))}
       <p className="tb-note">Pense à « Enregistrer » en bas. Ces paiements restent séparés des livraisons. Les versements de la création sont notés à part et ne comptent pas comme des mois d'abonnement.</p>
     </>

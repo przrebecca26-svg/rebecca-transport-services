@@ -21,6 +21,7 @@ Légende : Validé · À développer · En développement · Développé et test
 | #286–#288 | Kit 46 documents sans brouillon, couvertures, coursiers ; point 7 (anti-écrasement des pages et fiches) | tous réussis + compilation OK | Fusionnées · en ligne · vérifiées |
 | #289 | Vitrine autonome Business, agenda payant, conditions coursiers, accès commercial Jérémy, règles v44 (dépôt) | 1643/1643 + émulateur v44 45/45 | Fusionnée (52b05a4) · déployée (6b11f231352a9f81130fcb89) · code publié vérifié · règles v44 **publiées par Rebecca** (vérifié) |
 | #291, #292 | Pack Pro : vitrine autonome ; conditions coursiers validées (mention retirée) ; point 8 : parcours complet de la prospection | 1645/1645 + essai émulateur | Fusionnées (454cfb1, c7aa758) · déployées (6b11f7ca9bd20a824b4c2cde) · code publié vérifié |
+| #300 | Point 12 : Beauté / Epoxy / Digital (formulaires préremplis, date lisible, note interne masquée, « sans engagement »), ramassage « dès 25 ₪ » | 1650/1650 + essais émulateur | Fusionnée (52da2e4) · déployée (6b1265b2553cf53801d81864) · vérifiée en ligne |
 | #298 | Point 11 : parcours client testé de bout en bout ; réponse « paiement » complétée (virement) | 1649/1649 + essai émulateur | Fusionnée (8f4982b) · déployée (6b125dfb8e97277cff02a9d4) · vérifiée en ligne |
 | #296 | Point 10 : ordinateur, tablette, Android (4 corrections) | 1649/1649 + contrôle 3 formats | Fusionnée (2eae786) · déployée (6b1258e78d937b59c05dd3ce) · vérifiée en ligne |
 | #294 | Point 9 bis : compteurs Prospection / incidents coursiers / Club, notification vitrine modifiée | 1648/1648 + émulateur | Fusionnée (d6c3703) · déployée (6b124b162cb291e4d5395e7d) · vérifiée |
@@ -30,7 +31,7 @@ Légende : Validé · À développer · En développement · Développé et test
 - **Vérification des tests de l'environnement complet** : `npm ci` ne fonctionne pas (aucun fichier package-lock.json dans le dépôt). Les tests sont lancés avec `npm test` (1550 réussis), la compilation avec `npx vite build` après `npm install --no-save`. À ajouter : un package-lock.json pour rendre l'installation reproductible.
 
 ## Chiffres de tests
-- 1649 / 1649 réussis sur main (4 déc., après #296).
+- 1650 / 1650 réussis sur main (4 déc., après #300).
 - Les chiffres 1500, 1507, 1511, 1514, 1516, 1524 et 1537 figurant dans d'anciens documents ne correspondent à aucune mesure reproductible. Ne pas les reprendre.
 
 ## Décisions validées (3 déc.) — inchangées

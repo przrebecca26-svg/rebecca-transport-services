@@ -386,7 +386,8 @@ function Ajout({ rubrique, index, config, setInfo, auj }) {
         </>
       )}
       <label className="champ"><span>Fichiers (PDF, JPG, PNG — plusieurs à la fois)</span><input ref={champ} type="file" multiple accept="application/pdf,image/jpeg,image/png,image/webp" onChange={(e) => setFichiers([...(e.target.files || [])])} /></label>
-      {fichiers.length > 0 && <button type="button" className="pp-bouton" disabled={!!envoi} onClick={envoyer}>{envoi ? `Envoi ${envoi}` : `Importer ${fichiers.length} fichier${fichiers.length > 1 ? "s" : ""}`}</button>}
+      {/* 4 déc. 2026, 18 h 27 : le bouton est toujours visible (avant, il n'apparaissait qu'après le choix des fichiers) */}
+      <button type="button" className="pp-bouton" disabled={!!envoi || !fichiers.length} onClick={envoyer}>{envoi ? `Envoi ${envoi}` : fichiers.length ? `📥 Importer ${fichiers.length} fichier${fichiers.length > 1 ? "s" : ""}` : "📥 Importer (choisis d'abord tes fichiers ci-dessus)"}</button>
       <p className="tb-note">Images compressées sans perte visible ; un fichier déjà présent n'est jamais stocké deux fois ; 25 Mo au plus par fichier. Les anciennes grilles fixes vont directement dans « Anciennes versions ».</p>
     </details>
   );

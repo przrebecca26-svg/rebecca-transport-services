@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
-import { collection, getDocs, query, where } from "firebase/firestore";
+import { Timestamp, collection, doc, getDoc, getDocs, query, serverTimestamp, setDoc, where } from "firebase/firestore";
+import { fichesDisparues, ficheAEcrire, lireSauvegarde } from "../pricing/sauvegarde.js";
 import { db } from "../firebase.js";
 
 // SAUVEGARDES AUTOMATIQUES (18 nov. 2026) : copie complete faite par le robot chaque dimanche vers 21h,
@@ -44,6 +45,56 @@ export default function SauvegardesAuto() {
         </button>
       ))}
       {info && <p className="tb-note">{info}</p>}
+      <Recuperer />
     </div>
+  );
+}
+
+// ♻️ RÉCUPÉRER DES FICHES DISPARUES (4 déc. 2026, point 15) : à partir d'un fichier de sauvegarde, recrée SEULEMENT
+// les fiches qui n'existent plus. Une fiche existante n'est jamais écrasée (vérifiée juste avant d'écrire).
+function Recuperer() {
+  const [etat, setEtat] = useState({ etape: "", info: "", disparues: null, date: "" });
+  const lire = async (fichier) => {
+    if (!fichier) return;
+    setEtat({ etape: "lecture", info: "Lecture du fichier et comparaison avec la base…", disparues: null, date: "" });
+    const r = lireSauvegarde(await fichier.text());
+    if (r.erreur) return setEtat({ etape: "", info: r.erreur, disparues: null, date: "" });
+    const existants = {};
+    for (const nom of Object.keys(r.collections)) {
+      try { existants[nom] = new Set((await getDocs(collection(db, nom))).docs.map((x) => x.id)); } catch { existants[nom] = null; }
+    }
+    const lisibles = Object.fromEntries(Object.entries(r.collections).filter(([nom]) => existants[nom]));
+    const d = fichesDisparues(lisibles, existants);
+    const total = Object.values(d).reduce((s, l) => s + l.length, 0);
+    return setEtat({ etape: "choix", info: total ? `${total} fiche${total > 1 ? "s" : ""} de cette sauvegarde n'existe${total > 1 ? "nt" : ""} plus dans la base.` : "Rien n'a disparu : toutes les fiches de cette sauvegarde sont encore dans la base.", disparues: d, date: r.date });
+  };
+  const recreer = async (nom) => {
+    const liste = etat.disparues[nom] || [];
+    let faites = 0, refusees = 0, presentes = 0;
+    for (const f of liste) {
+      try {
+        const ref = doc(db, nom, f.id);
+        if ((await getDoc(ref)).exists()) { presentes += 1; continue; } // jamais d'écrasement
+        await setDoc(ref, { ...ficheAEcrire(f, (iso) => Timestamp.fromDate(new Date(iso))), restaureLe: serverTimestamp() }); // règles v45
+        faites += 1;
+      } catch { refusees += 1; }
+    }
+    const reste = { ...etat.disparues };
+    delete reste[nom];
+    setEtat({ ...etat, disparues: reste, info: `${nom} : ${faites} recréée${faites > 1 ? "s" : ""}${presentes ? `, ${presentes} déjà revenue${presentes > 1 ? "s" : ""}` : ""}${refusees ? `, ${refusees} refusée${refusees > 1 ? "s" : ""} par la sécurité (à me signaler)` : ""}.` });
+  };
+  return (
+    <details style={{ marginTop: 12 }}>
+      <summary>♻️ Récupérer des fiches disparues</summary>
+      <p className="tb-note">Choisis un fichier de sauvegarde (celui du dimanche ou celui du bouton « Sauvegarder »). Seules les fiches qui n'existent plus sont recréées ; rien n'est jamais écrasé.</p>
+      <input type="file" accept="application/json,.json" onChange={(e) => lire(e.target.files && e.target.files[0])} />
+      {etat.info && <p className="tb-note" role="status">{etat.info}</p>}
+      {etat.disparues && Object.entries(etat.disparues).map(([nom, l]) => (
+        <p key={nom} style={{ margin: "6px 0" }}>
+          <strong>{nom}</strong> : {l.length} fiche{l.length > 1 ? "s" : ""} ({l.slice(0, 3).map((x) => x.nom || x.serviceTitre || x.id).join(", ")}{l.length > 3 ? "…" : ""}){" "}
+          <button type="button" className="tb-bouton tb-clair" onClick={() => window.confirm(`Recréer ${l.length} fiche(s) dans « ${nom} » ?`) && recreer(nom)}>Recréer</button>
+        </p>
+      ))}
+    </details>
   );
 }

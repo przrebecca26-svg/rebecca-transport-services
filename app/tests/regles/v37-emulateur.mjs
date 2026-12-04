@@ -33,6 +33,9 @@ await t("pas de compte pour un autre dossier", assertFails(setDoc(doc(pro2, "pro
 await assertSucceeds(setDoc(doc(pro2, "prosComptes", "u2"), { proId: "p2", nom: "Ali", code: "CODE2234567890", email: "ali@x.com", statut: "actif", creeLe: serverTimestamp() }));
 await t("le pro ne peut pas se réactiver lui-même", assertFails(updateDoc(doc(pro1, "prosComptes", "u1"), { statut: "actif" })));
 // Agenda et rendez-vous du pro
+// 4 déc. 2026 (règles v44, décision du 3 déc. 19 h 03) : l'agenda est un module payant ; Rebecca donne le droit
+await t("v44 : sans le module agenda, le pro ne peut pas écrire son agenda", assertFails(setDoc(doc(pro1, "prosAgenda", "p1"), { json: "{}", nom: "Lou", majLe: serverTimestamp() })));
+await assertSucceeds(updateDoc(doc(admin, "prosComptes", "u1"), { droits: { agenda: true, edition: false, catalogue: false, adresse: "", pageId: "", formule: "packpro" } }));
 await t("le pro écrit son agenda", assertSucceeds(setDoc(doc(pro1, "prosAgenda", "p1"), { json: "{}", nom: "Lou", majLe: serverTimestamp() })));
 await t("le pro n'écrit pas l'agenda d'un autre", assertFails(setDoc(doc(pro1, "prosAgenda", "p2"), { json: "{}", nom: "x", majLe: serverTimestamp() })));
 const rdv = (proId, extra = {}) => ({ proId, date: "2026-12-02", heure: "10:00", duree: 60, prestation: "Manucure", client: { nom: "Léa", telephone: "0541112233" }, note: "", statut: "confirme", source: "manuel", creeLe: serverTimestamp(), majLe: serverTimestamp(), ...extra });

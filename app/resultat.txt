@@ -1,0 +1,37 @@
+✓ public : ne lit aucune demande
+✓ public : ne liste pas les demandes
+✓ public : pas de fiche client
+✓ public : pas le répertoire privé
+✓ public : pas la tournée ni la journée de Rebecca
+✓ public : pas la journée du calendrier
+✓ public : pas la rentabilité
+✓ public : pas l'adresse des alertes
+✓ public : lit les tarifs publics
+✓ public : pas les paiements
+✓ public : pas les dépenses
+✓ public : pas les sauvegardes
+✓ public : ne liste pas les restaurants
+✓ cliente : lit SA fiche
+✓ cliente : pas la fiche d'une autre
+✓ cliente : ne lit pas les demandes (même la sienne, par la base)
+✓ cliente : pas l'admin ni la rentabilité
+✓ cliente : pas la tournée
+✓ cliente : pas les paiements
+✓ cliente : pas le répertoire
+✓ restaurant : lit sa fiche par son lien
+✓ restaurant : lit ses commandes par son lien
+✓ restaurant : pas les demandes
+✓ Jérémy : lit une livraison (co-gestion)
+✓ Jérémy : PAS les rendez-vous beauté
+✓ Jérémy : liste seulement les services de l'équipe
+✓ Jérémy : ne liste pas toutes les demandes
+✓ Jérémy : pas la tournée privée de Rebecca
+✓ Jérémy : pas la journée privée de Rebecca
+✓ Jérémy : ses dépenses
+✓ Jérémy : PAS les dépenses de Rebecca
+✓ Jérémy : PAS le Wolt de Rebecca
+✓ Jérémy : pas les sauvegardes
+✓ Jérémy : ne s'ajoute pas de droits
+✓ Rebecca : lit tout (tournée, beauté)
+
+35 réussis sur 35

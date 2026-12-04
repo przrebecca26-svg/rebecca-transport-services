@@ -5,6 +5,7 @@
 // Regles Firebase v26 (le robot lit tout et ecrit seulement dans « sauvegardes »).
 import { documentRest } from "../../src/pricing/rappelsAuto.js";
 import { maintenantIsrael } from "../../src/pricing/planningNotif.js";
+import { COLLECTIONS_SAUVEGARDE, SOUS_COLLECTIONS } from "../../src/pricing/sauvegarde.js";
 import { envoyerNotification } from "../outils/webPush.mjs";
 
 export const config = { schedule: "0 18,19 * * 0" }; // 21h en Israel, l'hiver (19h UTC) comme l'ete (18h UTC)
@@ -12,7 +13,9 @@ export const config = { schedule: "0 18,19 * * 0" }; // 21h en Israel, l'hiver (
 const CLE_API = "AIzaSyDZOjiRg9tgHo620Dqw1PYJuBciJ80Enmg";
 const BASE = "https://firestore.googleapis.com/v1/projects/rebecca-transport/databases/(default)/documents";
 const EMAILJS = { service: "service_apqztvn", cle: "bdJTayNK-YJyKZ79V" };
-const COLLECTIONS = ["demandes", "mouvements", "depenses", "autresRevenus", "clients", "clientsAdmin", "suivi", "commandes", "paiementsDeclares", "projetsDigital", "projetsDigitalPrive", "trajetsPartages", "recharges", "creditMouvements", "avis", "promos", "codesClient", "catalogue", "reglages", "fermetures", "equipe", "vehicules", "reversements", "coursiers", "missionsCoursiers", "reglementsCoursiers", "candidaturesPartenaires", "missionsEquipe", "cartesCadeaux", "admin", "agendaJours", "creneauxOccupes", "disposEquipe", "autorisations", "activites", "pagesProAdmin", "pagesProVersions", "pagesPubliques"];
+// 4 déc. 2026 (point 15) : même liste que le bouton « Sauvegarder » (src/pricing/sauvegarde.js), complétée
+// (restaurants, assistance et ses messages, prospection, comptes et agendas des pros, vitrines modifiées...)
+const COLLECTIONS = ["demandes", "mouvements", "depenses", ...COLLECTIONS_SAUVEGARDE];
 const DOCS_ADMIN = ["admin/tournee", "admin/tourneeJours", "admin/objectifs"];
 const MORCEAU = 900000; // un document Firestore = 1 Mo au plus
 const GARDER = 8;
@@ -51,11 +54,27 @@ export default async function sauvegardeHebdo() {
   const donnees = {};
   const compte = {};
   const erreurs = [];
-  for (const nom of COLLECTIONS) {
-    const { liste, erreur } = await toute(entetes, nom);
-    donnees[nom] = liste;
-    compte[nom] = liste.length;
-    if (erreur) erreurs.push(`${nom} (${erreur})`);
+  // 4 déc. 2026 : lectures en parallèle (par paquets de 8) pour rester dans le temps permis à une tâche programmée
+  for (let i = 0; i < COLLECTIONS.length; i += 8) {
+    const lot = COLLECTIONS.slice(i, i + 8);
+    const res = await Promise.all(lot.map((nom) => toute(entetes, nom)));
+    lot.forEach((nom, k) => {
+      donnees[nom] = res[k].liste;
+      compte[nom] = res[k].liste.length;
+      if (res[k].erreur) erreurs.push(`${nom} (${res[k].erreur})`);
+    });
+  }
+  // Sous-collections (ex. messages de chaque conversation d'assistance)
+  for (const [parent, sous] of Object.entries(SOUS_COLLECTIONS)) {
+    const tous = [];
+    const parents = donnees[parent] || [];
+    for (let i = 0; i < parents.length; i += 10) {
+      const lot = parents.slice(i, i + 10);
+      const res = await Promise.all(lot.map((p) => toute(entetes, `${parent}/${p.id}/${sous}`)));
+      lot.forEach((p, k) => { for (const x of res[k].liste) if (x) tous.push({ ...x, conversation: p.id }); });
+    }
+    donnees[`${parent}/${sous}`] = tous;
+    compte[`${parent}/${sous}`] = tous.length;
   }
   for (const chemin of DOCS_ADMIN) {
     const r = await fetch(`${BASE}/${chemin}`, { headers: entetes });

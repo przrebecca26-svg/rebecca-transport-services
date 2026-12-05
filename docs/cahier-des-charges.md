@@ -675,3 +675,10 @@ Tests 1767/1767.
 - **Mes supports commerciaux** : le bouton « 📥 Importer » est toujours visible (avant, seulement après le choix des fichiers) (PR #354).
 - Rebecca a archivé par erreur 2 textes de « Argumentaire » (« Pourquoi travailler avec moi (restaurants) », « Pourquoi rejoindre l'annuaire ») : à remettre par elle (Documents et archives › Archivés › Lire / modifier › « Sortir des archives »).
 - **Import des 2 documents internes** (argumentaires par métier, plan terrain) : **abandonné** (Rebecca ne comprend pas la manipulation ; les 26 textes du site suffisent).
+
+### 12 duodetricies. 5 déc. 2026, 16 h 36 → 16 h 50 — adresses en route oubliées dans la journée (PR #357, déployée 6b1422a8 et vérifiée en ligne)
+
+- **Bug signalé par Rebecca en route** (course Ichay, aéroport, arrêt 35 Bar Ilan à Ra'anana) : « Prochaine », « Trafic de ma journée » et le bouton Waze l'envoyaient directement à Frishman (Tel-Aviv) ; elle a dû taper Ra'anana dans Waze.
+- **Causes** : ① la journée (`etapesCourses`) ne lisait que départ → arrivée, jamais les autres adresses d'une course (même venues du site) ; ② l'ajout à la main ne gardait les étapes qu'en texte libre (« Étapes et horaires »), sans adresse que l'appli puisse suivre.
+- **Correction** : `parcoursCourse` — les autres adresses entrent dans la journée, dans l'ordre (la plus proche d'abord, comme le devis), avec leur heure calculée autour de l'adresse principale (vers l'aéroport : l'adresse du client garde l'heure de la course ; les adresses d'avant sont calculées avant). Ajout à la main : nouveau bloc « Autres adresses en route » (adresse + qui, 3 au plus), enregistré comme sur le site. Tests `tests/arretsEnRoute.test.mjs` ; 1770/1770.
+- La course du jour, saisie avant la correction, n'a pas l'adresse de Ra'anana enregistrée comme adresse : à compléter seulement si besoin (Demandes › modifier).

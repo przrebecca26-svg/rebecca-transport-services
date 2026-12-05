@@ -52,7 +52,7 @@ function TraductionFr({ d, setD }) {
       const u = auth.currentUser;
       const r = await fetch("/api/traduire", { method: "POST", headers: { "Content-Type": "application/json", Authorization: `Bearer ${u ? await u.getIdToken() : ""}` }, body: JSON.stringify({ textes: Object.fromEntries(vides.map((c) => [c.v, d[c.v]])) }) });
       const j = await r.json().catch(() => ({}));
-      if (!r.ok) return setEtat(j.erreur === "cle" ? "La clé Google de traduction n'est pas encore posée dans Netlify (voir le guide)." : "Traduction impossible pour le moment. Tu peux l'écrire à la main.");
+      if (!r.ok) return setEtat("Traduction impossible pour le moment (service gratuit indisponible ou limite du jour atteinte). Réessaie plus tard ou écris-la à la main.");
       const t = j.traductions || {};
       setD({ ...d, traductionFr: { ...tr, ...Object.fromEntries(Object.entries(t).filter(([, v]) => v)) } });
       return setEtat(`✓ ${Object.keys(t).length} champ(s) traduit(s) automatiquement : relis puis « Enregistrer ».`);

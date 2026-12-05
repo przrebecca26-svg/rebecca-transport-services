@@ -695,3 +695,10 @@ Tests 1767/1767.
 - **Encaissé en deux moyens (5 déc. 19 h 51, PR #366, déployée 6b144fdd et vérifiée en ligne)** : course Ichay payée 200 ₪ en espèces + 180 ₪ par Bit. Après un paiement partiel, la caisse reste ouverte avec le reste (l'autre moyen proposé) ; le merci part quand tout est payé. Tests 1776/1776.
 - **Reste à encaisser (5 déc. 20 h 06, PR #368, déployée 6b145345)** : les échéances des pros arrivées dans la période et pas encore reçues comptent dans « Reste à encaisser » (détail en touchant le chiffre, 🔴 si en retard). Dernier point de la feuille de route faisable par Claude sans Rebecca. Tests 1777/1777.
 - **Kits de démarchage (point du 5 déc.)** : complets pour le contenu — kit restaurants et kit annuaire des pros (26 nov.), 47 PDF de présentation dans « Mes supports commerciaux », 4 couvertures (PR #287), 26 textes, grilles et livrets générés depuis les tarifs. Restent seulement, côté ChatGPT et facultatifs : visuels publicitaires sans prix (posts, stories, flyers), relecture du style de 4 catalogues, versions en hébreu après la relecture du site.
+
+### 12 tricies. 6 déc. 2026, 1 h — traduction automatique gratuite (PR #370, #371, déployées 6b1498ca, fonction en ligne vérifiée : 403 sans connexion)
+
+- Google Cloud Translation exige un compte de facturation, dans les deux projets Google de Rebecca. **Décision (rappel du 4 déc.) : rester gratuit** → aucune facturation activée.
+- `/api/traduire` passe par **MyMemory** quand aucune clé Google n'est posée : gratuit, sans inscription, 5 000 caractères par jour en anonyme (50 000 si une adresse e-mail est posée dans la variable Netlify `TRADUCTION_EMAIL`, seulement avec l'accord de Rebecca — rien de posé). Textes découpés par phrases ; limite du jour = message « réessaie plus tard ou écris-la à la main ». La clé Google reste utilisée si elle est posée un jour.
+- Qualité : traduction automatique approximative, à relire.
+- Feuille de route : la « clé Google » n'est plus un geste de Rebecca ; reste à essayer le bouton « 🤖 Traduire automatiquement » sur une vraie fiche en hébreu.

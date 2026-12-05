@@ -430,6 +430,15 @@ export default function AjoutManuel({ mode = "course", demandes = [], marge = MA
                 <AddressField id={"am-" + a.cle} valeur={f.adresses[a.cle] || null} position={false} onChange={(v) => changer("adresses", { ...f.adresses, [a.cle]: v })} />
               </div>
             ))}
+            {f.service === "aeroport" && (
+              <div className="am-label">
+                {/* 5 déc. 2026 : le vol, pour vérifier l'avance à l'aéroport (1 h vol intérieur, 3 h sinon) */}
+                <span>Vol (facultatif)</span>
+                <input className="am-champ" value={f.numeroVol ?? ((f.formulaire && f.formulaire.numeroVol) || "")} maxLength={12} placeholder="Numéro de vol, ex. IZ1845" onChange={(e) => changer("numeroVol", e.target.value.toUpperCase())} />
+                <label className="am-label">{f.direction === "depuis" ? "Heure d'atterrissage" : "Heure du décollage"}<input className="am-champ" type="time" value={f.heureVol ?? ((f.formulaire && f.formulaire.heureVol) || "")} onChange={(e) => changer("heureVol", e.target.value)} /></label>
+                <label><input type="checkbox" checked={f.volInterieur ?? !!(f.formulaire && f.formulaire.volInterieur)} onChange={(e) => changer("volInterieur", e.target.checked)} /> Vol intérieur (Eilat) : 1 h d'avance suffit</label>
+              </div>
+            )}
             {(f.service === "transport" || f.service === "aeroport") && (
               <div className="am-label">
                 {/* 5 déc. 2026 : autres adresses (Ra'anana…) avec leur position, pour « Prochaine », le trafic et Waze */}
@@ -442,7 +451,16 @@ export default function AjoutManuel({ mode = "course", demandes = [], marge = MA
                   </div>
                 ))}
                 {(f.etapes || []).length < 3 && <button type="button" className="tb-bouton tb-clair" onClick={() => changer("etapes", [...(f.etapes || []), { adresse: null, nom: "" }])}>+ Ajouter une adresse en route</button>}
-                <p className="tb-note">L'heure de la course est celle de l'adresse principale ; l'appli calcule l'heure des autres adresses et les met dans ta journée, le trafic et Waze.</p>
+                {(f.etapes || []).some((e) => e.adresse) && (
+                  <label className="am-label">L'heure de la course ({f.heure ? f.heure.replace(":", " h ") : "—"}) est l'heure où je récupère :
+                    <select className="am-champ" value={f.heurePour || ""} onChange={(e) => changer("heurePour", e.target.value)}>
+                      <option value="">La 1re personne sur la route (l'appli choisit le meilleur ordre)</option>
+                      {(f.adresses[f.service === "aeroport" ? "adresse" : "depart"] || {}).label && <option value={f.service === "aeroport" ? "adresse" : "depart"}>{String(f.adresses[f.service === "aeroport" ? "adresse" : "depart"].label).split(",")[0]}</option>}
+                      {(f.etapes || []).filter((e) => e.adresse).map((e, i) => <option key={i} value={"etape" + (i + 1)}>{String(e.adresse.label || "").split(",")[0]}{e.nom ? ` (${e.nom})` : ""}</option>)}
+                    </select>
+                  </label>
+                )}
+                <p className="tb-note">L'appli met les adresses dans le meilleur ordre, calcule l'heure de chaque adresse, l'heure où tu pars de chez toi et l'avance sur le vol ; tout part dans ta journée, le trafic et Waze.</p>
               </div>
             )}
             <label className="am-label">Détails (facultatif)<textarea className="am-champ" rows={2} maxLength={1000} value={f.notes} onChange={(e) => changer("notes", e.target.value)} placeholder="Ex : commande livrée chez moi, mot écrit pour la cliente…" /></label>

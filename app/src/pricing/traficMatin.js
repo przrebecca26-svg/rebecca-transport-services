@@ -133,7 +133,9 @@ export function parcoursCourse(d, t = trajetACalculer(d && d.service, (d && d.de
   if (pts.length < 2) return null;
   // 5 déc. 2026, 17 h 12 (Rebecca à Ra'anana : « c'est là que je devais récupérer à 17h20 ») : l'heure de la course
   // est toujours celle de la PREMIÈRE adresse (comme le bloc « Itinéraire » et le devis) ; les suivantes se calculent après.
-  const ancre = 0;
+  // heurePour : l'heure convenue est celle d'une autre adresse (choisie dans l'ajout à la main)
+  const cible = v.heurePour && v[v.heurePour] && aPosition(v[v.heurePour]) ? v[v.heurePour] : null;
+  const ancre = cible ? Math.max(0, pts.findIndex((p) => memeLieu(p.adresse, cible))) : 0;
   const trajet = (a, b) => Math.max(5, Math.round(kmEntre(a, b) * MIN_PAR_KM));
   const min = pts.map(() => 0);
   min[ancre] = debut;

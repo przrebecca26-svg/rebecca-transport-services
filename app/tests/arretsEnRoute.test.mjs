@@ -45,3 +45,19 @@ test("Mes prochains arrêts : Ra'anana comprise", () => {
   egal(a.length, 3);
   vrai(a.some((x) => x.lieu.label.includes("Bar Ilan") && x.sorte === "prendre"));
 });
+
+import { horaires, indexAncre } from "../src/pricing/itineraire.js";
+test("heure connue pour Frishman (2e adresse) : Ra'anana et le départ se calculent avant", () => {
+  const d = { ...course, details: { ...course.details, heurePour: "adresse" } };
+  const e = etapesCourses([d]);
+  egal(e[1].min, 17 * 60 + 20);
+  vrai(e[0].min < e[1].min && e[0].adresse.label.includes("Bar Ilan"));
+  const tr = [{ de: { label: "Netanya" }, a: { label: barIlan.label }, minutes: 20, vide: true }, { de: { label: barIlan.label }, a: { label: frishman.label }, minutes: 26 }, { de: { label: frishman.label }, a: { label: "Aéroport" }, minutes: 32 }];
+  egal(indexAncre(tr, d.details), 1);
+  const h = horaires(tr, { heureDebut: "17:20", ancre: 1 });
+  egal([h.depart, h.premierePrise, h.passages[2].heure], ["16:29", "16:49", "17:20"]);
+});
+test("ajout à la main : vol et heure pour", () => {
+  const det = detailsCourse({ service: "aeroport", direction: "vers", adresses: { adresse: frishman }, etapes: [{ adresse: barIlan }], heurePour: "etape1", numeroVol: "iz1845", heureVol: "20:10", volInterieur: true });
+  egal([det.heurePour, det.numeroVol, det.heureVol, det.volInterieur], ["etape1", "IZ1845", "20:10", true]);
+});

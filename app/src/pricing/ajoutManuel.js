@@ -146,6 +146,11 @@ export function detailsCourse(f) {
     if (a) det[cle] = a;
   }
   if (f.service === "aeroport") det.direction = f.direction === "depuis" ? "depuis" : "vers";
+  if (f.service === "aeroport") {
+    if (typeof f.numeroVol === "string") { const n = f.numeroVol.trim().toUpperCase().slice(0, 12); if (n) det.numeroVol = n; else delete det.numeroVol; }
+    if (typeof f.heureVol === "string") { if (HEURE_OK.test(f.heureVol)) det.heureVol = f.heureVol; else delete det.heureVol; }
+    if (typeof f.volInterieur === "boolean") det.volInterieur = f.volInterieur;
+  }
   // 5 déc. 2026 (Rebecca, en route vers Ra'anana) : les autres adresses de la course, comme sur le site
   // (nbEtapes, etape1..3, etapeNom1..3) : elles entrent dans « Prochaine », le trafic de la journée et Waze.
   if ((f.service === "transport" || f.service === "aeroport") && Array.isArray(f.etapes)) {
@@ -153,6 +158,9 @@ export function detailsCourse(f) {
     for (const k of [1, 2, 3]) { delete det["etape" + k]; delete det["etapeNom" + k]; }
     det.nbEtapes = String(l.length);
     l.forEach((e, i) => { det["etape" + (i + 1)] = e.adresse; if (e.nom) det["etapeNom" + (i + 1)] = e.nom; });
+    // 5 déc. 2026 : l'heure convenue est celle de quelle adresse ? (vide = la 1re sur la route, calculée)
+    delete det.heurePour;
+    if (l.length && (f.heurePour === "adresse" || f.heurePour === "depart" || /^etape[1-3]$/.test(f.heurePour || "")) && det[f.heurePour]) det.heurePour = f.heurePour;
   }
   if (f.service === "courses" && String(f.magasin || "").trim()) det.magasin = String(f.magasin).trim().slice(0, 120);
   // Aller-retour (16 nov. 2026) : le retour est garde pour l'agenda, meme un autre jour

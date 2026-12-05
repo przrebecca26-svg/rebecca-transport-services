@@ -75,7 +75,8 @@ export function lignesItineraire(troncons = [], t = TARIFS) {
 
 // Horaires : en avant depuis l'heure de la 1re prise en charge, ou en arrière depuis l'heure d'arrivée voulue.
 // arretMinutes = temps pour faire monter (ou descendre) les passagers à chaque adresse.
-export function horaires(troncons = [], { heureDebut = "", heureArrivee = "", arretMinutes = 5 } = {}) {
+// ancre (5 déc. 2026) : index de l'adresse dont l'heure est connue (0 = la 1re prise ; k = après k tronçons)
+export function horaires(troncons = [], { heureDebut = "", heureArrivee = "", arretMinutes = 5, ancre = 0 } = {}) {
   const passages = [];
   const course = troncons.filter((x) => !x.vide);
   const vide = troncons.find((x) => x.vide);
@@ -85,7 +86,10 @@ export function horaires(troncons = [], { heureDebut = "", heureArrivee = "", ar
   if (enMin(heureArrivee) != null) {
     const total = course.reduce((s, x) => s + duree(x), 0) + arretMinutes * course.length;
     debut = enMin(heureArrivee) - total;
-  } else if (enMin(heureDebut) != null) debut = enMin(heureDebut);
+  } else if (enMin(heureDebut) != null) {
+    const k = Math.max(0, Math.min(course.length, Number(ancre) || 0));
+    debut = enMin(heureDebut) - course.slice(0, k).reduce((s, x) => s + duree(x) + arretMinutes, 0);
+  }
   else return null;
   let m = debut;
   if (vide) passages.push({ heure: enHeure(m - duree(vide)), label: "Départ de chez toi (Netanya)", role: "maison" });
@@ -95,4 +99,14 @@ export function horaires(troncons = [], { heureDebut = "", heureArrivee = "", ar
     passages.push({ heure: enHeure(m), label: x.a.label, nom: x.a.nom || "", role: i === course.length - 1 ? "arrivee" : "etape" });
   });
   return { passages, depart: passages[0].heure, premierePrise: enHeure(debut), arrivee: enHeure(m) };
+}
+
+// Index de l'adresse dont l'heure est connue (heurePour = "adresse" | "etape1".."etape3" ; vide = la 1re sur la route)
+export function indexAncre(troncons = [], v = {}) {
+  const cible = v && v.heurePour ? v[v.heurePour] : null;
+  if (!cible || !cible.label) return 0;
+  const course = troncons.filter((x) => !x.vide);
+  const labels = course.length ? [course[0].de.label, ...course.map((x) => x.a.label)] : [];
+  const i = labels.findIndex((l) => l === cible.label);
+  return i > 0 ? i : 0;
 }

@@ -1,4 +1,6 @@
 // TRADUCTION AUTOMATIQUE DES FICHES EN HÉBREU (4 déc. 2026, suggestion 1 validée par Rebecca à 11 h 09)
+// 6 déc. 2026, 1 h (Google demande un compte de facturation ; Rebecca : « tant que c'est gratuit, on reste là-dessus ») :
+// sans clé Google, on passe par MyMemory (gratuit, sans inscription, 50 000 caractères par jour avec une adresse e-mail).
 // Rebecca seule (jeton Firebase vérifié chez Google). Service : Google Cloud Translation (paiement à l'usage,
 // 500 000 caractères gratuits par mois). Clé secrète dans la variable Netlify GOOGLE_TRADUCTION_CLE (jamais dans le code).
 import { estRebecca } from "./sauvegarde-externe.mjs";
@@ -12,11 +14,32 @@ export default async function traduire(req) {
   const jeton = String(req.headers.get("authorization") || "").replace(/^Bearer\s+/i, "");
   if (!(await estRebecca(jeton))) return new Response("Accès réservé", { status: 403 });
   const cle = env("GOOGLE_TRADUCTION_CLE");
-  if (!cle) return Response.json({ erreur: "cle" }, { status: 503 });
   let corps = {};
   try { corps = await req.json(); } catch { return new Response("Demande illisible", { status: 400 }); }
   const entrees = Object.entries(corps.textes || {}).filter(([k, v]) => /^[a-zA-Z]{2,20}$/.test(k) && typeof v === "string" && v.trim()).slice(0, 10).map(([k, v]) => [k, v.slice(0, 1500)]);
   if (!entrees.length) return Response.json({ traductions: {} });
+  if (!cle) {
+    try {
+      const out = {};
+      for (const [k, v] of entrees) {
+        // MyMemory : 500 octets environ par demande -> découpage par phrases
+        const morceaux = v.match(/[^.!?\n]{1,450}[.!?\n]?/g) || [v];
+        const faits = [];
+        for (const m of morceaux) {
+          if (!m.trim()) { faits.push(m); continue; }
+          const u = `https://api.mymemory.translated.net/get?q=${encodeURIComponent(m.trim())}&langpair=he|fr&de=przrebecca26@gmail.com`;
+          const r = await fetch(u);
+          const j = r.ok ? await r.json() : null;
+          if (!j || Number(j.responseStatus) !== 200) return Response.json({ erreur: `mymemory ${j ? j.responseStatus : r.status}` }, { status: 502 });
+          faits.push(decoder((j.responseData || {}).translatedText || ""));
+        }
+        out[k] = faits.join(" ").replace(/\s+/g, " ").trim();
+      }
+      return Response.json({ traductions: out, service: "mymemory" });
+    } catch {
+      return Response.json({ erreur: "mymemory" }, { status: 502 });
+    }
+  }
   const r = await fetch(`https://translation.googleapis.com/language/translate/v2?key=${encodeURIComponent(cle)}`, {
     method: "POST", headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ q: entrees.map(([, v]) => v), source: "he", target: "fr", format: "text" }),

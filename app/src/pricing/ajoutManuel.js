@@ -154,10 +154,10 @@ export function detailsCourse(f) {
   // 5 déc. 2026 (Rebecca, en route vers Ra'anana) : les autres adresses de la course, comme sur le site
   // (nbEtapes, etape1..3, etapeNom1..3) : elles entrent dans « Prochaine », le trafic de la journée et Waze.
   if ((f.service === "transport" || f.service === "aeroport") && Array.isArray(f.etapes)) {
-    const l = f.etapes.map((e) => ({ adresse: adresseNette(e && e.adresse), nom: String((e && e.nom) || "").trim().slice(0, 80) })).filter((e) => e.adresse).slice(0, 3);
-    for (const k of [1, 2, 3]) { delete det["etape" + k]; delete det["etapeNom" + k]; }
+    const l = f.etapes.map((e) => ({ adresse: adresseNette(e && e.adresse), nom: String((e && e.nom) || "").trim().slice(0, 80), tel: String((e && e.tel) || "").trim().slice(0, 30) })).filter((e) => e.adresse).slice(0, 3);
+    for (const k of [1, 2, 3]) { delete det["etape" + k]; delete det["etapeNom" + k]; delete det["etapeTel" + k]; }
     det.nbEtapes = String(l.length);
-    l.forEach((e, i) => { det["etape" + (i + 1)] = e.adresse; if (e.nom) det["etapeNom" + (i + 1)] = e.nom; });
+    l.forEach((e, i) => { det["etape" + (i + 1)] = e.adresse; if (e.nom) det["etapeNom" + (i + 1)] = e.nom; if (e.tel) det["etapeTel" + (i + 1)] = e.tel; });
     // 5 déc. 2026 : l'heure convenue est celle de quelle adresse ? (vide = la 1re sur la route, calculée)
     delete det.heurePour;
     if (l.length && (f.heurePour === "adresse" || f.heurePour === "depart" || /^etape[1-3]$/.test(f.heurePour || "")) && det[f.heurePour]) det.heurePour = f.heurePour;

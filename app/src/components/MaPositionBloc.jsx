@@ -5,7 +5,7 @@ import { calculerTrajetSur, dureeAvecTrafic, googleActif } from "../routing.js";
 import { arrondir, bilanArrivee, dejaSurPlace, etapeIci, messageRetardCliente, ouSuisJe, PRECISION_MAX_M, prochaineEtape } from "../pricing/maPosition.js";
 import { champsEtape, parentsAPrevenir } from "../pricing/finCourse.js";
 import { messageRetard } from "../pricing/suiteClient.js";
-import { lienWazePoint, lienWhatsApp } from "../pricing/navigation.js";
+import { lienAppel, lienSms, lienWazePoint, lienWhatsApp } from "../pricing/navigation.js";
 import { useRepertoire } from "../repertoireBase.js";
 import { sansAttendre } from "../ecritureRapide.js";
 import { boutonsEtape, boutonSuivant, messageEtape } from "../pricing/etapesEnfants.js";
@@ -49,6 +49,26 @@ export function useOu() {
   const [r, setR] = useState({});
   useEffect(() => onSnapshot(REF(), (s) => setR(s.exists() ? s.data() : {}), () => {}), []);
   return String(r.ouLe || "").slice(0, 10) === dateIsrael() ? r.ou || "" : "";
+}
+
+// 5 déc. 2026 (Rebecca : « elle n'a pas WhatsApp, j'ai copié le message ») : WhatsApp, SMS, copier, appeler
+function Prevenir({ p }) {
+  const [copie, setCopie] = useState(false);
+  const wa = lienWhatsApp(p.tel, p.message);
+  const sms = lienSms(p.tel, p.message);
+  const tel = lienAppel(p.tel);
+  const copier = () => { try { navigator.clipboard.writeText(p.message).then(() => setCopie(true)).catch(() => {}); } catch { /* */ } };
+  return (
+    <div style={{ marginTop: 8 }}>
+      <p className="tb-note" style={{ margin: "0 0 4px" }}>💬 Prévenir {p.a} que tu es arrivée :</p>
+      <div className="tb-actions">
+        {wa && <a className="tb-bouton tb-clair" href={wa} target="_blank" rel="noopener noreferrer">WhatsApp</a>}
+        {sms && <a className="tb-bouton tb-clair" href={sms}>SMS</a>}
+        <button type="button" className="tb-bouton tb-clair" onClick={copier}>{copie ? "✓ Copié" : "📋 Copier le message"}</button>
+        {tel && <a className="tb-bouton tb-clair" href={tel}>📞 Appeler</a>}
+      </div>
+    </div>
+  );
 }
 
 export default function MaPositionBloc({ fil = [], domicile = null, journee = null, courses = [], jour = "" }) {
@@ -227,6 +247,7 @@ export default function MaPositionBloc({ fil = [], domicile = null, journee = nu
         <div className="ag-etape-actions">
           <p>📍 <strong>Tu es arrivée {ouiFait.lieu ? `à ${ouiFait.lieu}` : ""} ?</strong> {ouiFait.texte} ({enHeure(ouiFait.min)})</p>
           <button type="button" className="tb-bouton" onClick={cocherIci}>✓ Oui, c'est fait</button>
+          {ouiFait.prevenir && <Prevenir p={ouiFait.prevenir} />}
         </div>
       )}
 

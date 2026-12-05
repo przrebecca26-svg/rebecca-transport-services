@@ -104,6 +104,13 @@ export function lienWhatsApp(telephone, message = "") {
   return `https://wa.me/${n}${message ? "?text=" + enc(message) : ""}`;
 }
 
+// 5 déc. 2026 (Rebecca : « elle n'a pas WhatsApp ») : SMS avec le message déjà écrit (iPhone et Android)
+export function lienSms(telephone, message = "") {
+  const n = numeroInternational(telephone);
+  if (!n) return null;
+  return `sms:+${n}${message ? "?&body=" + enc(message) : ""}`;
+}
+
 export const lienAppel = (telephone) => {
   const n = numeroInternational(telephone);
   return n ? `tel:+${n}` : null;

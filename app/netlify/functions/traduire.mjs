@@ -31,8 +31,10 @@ export default async function traduire(req) {
           const u = `https://api.mymemory.translated.net/get?q=${encodeURIComponent(m.trim())}&langpair=he|fr${env("TRADUCTION_EMAIL") ? "&de=" + encodeURIComponent(env("TRADUCTION_EMAIL")) : ""}`;
           const r = await fetch(u);
           const j = r.ok ? await r.json() : null;
-          if (!j || Number(j.responseStatus) !== 200) return Response.json({ erreur: `mymemory ${j ? j.responseStatus : r.status}` }, { status: 502 });
-          faits.push(decoder((j.responseData || {}).translatedText || ""));
+          const texte = j && j.responseData ? String(j.responseData.translatedText || "") : "";
+          // limite du jour atteinte : MyMemory répond parfois 200 avec un avertissement à la place de la traduction
+          if (!j || Number(j.responseStatus) !== 200 || /^MYMEMORY WARNING/i.test(texte) || j.quotaFinished === true) return Response.json({ erreur: `mymemory ${j ? j.responseStatus : r.status}` }, { status: 502 });
+          faits.push(decoder(texte));
         }
         out[k] = faits.join(" ").replace(/\s+/g, " ").trim();
       }

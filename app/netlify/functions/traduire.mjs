@@ -1,6 +1,7 @@
 // TRADUCTION AUTOMATIQUE DES FICHES EN HÉBREU (4 déc. 2026, suggestion 1 validée par Rebecca à 11 h 09)
 // 6 déc. 2026, 1 h (Google demande un compte de facturation ; Rebecca : « tant que c'est gratuit, on reste là-dessus ») :
-// sans clé Google, on passe par MyMemory (gratuit, sans inscription, 50 000 caractères par jour avec une adresse e-mail).
+// sans clé Google, on passe par MyMemory (gratuit, sans inscription : 5 000 caractères par jour, 50 000 si une adresse
+// e-mail est posée dans la variable Netlify TRADUCTION_EMAIL — seulement avec l'accord de Rebecca).
 // Rebecca seule (jeton Firebase vérifié chez Google). Service : Google Cloud Translation (paiement à l'usage,
 // 500 000 caractères gratuits par mois). Clé secrète dans la variable Netlify GOOGLE_TRADUCTION_CLE (jamais dans le code).
 import { estRebecca } from "./sauvegarde-externe.mjs";
@@ -27,7 +28,7 @@ export default async function traduire(req) {
         const faits = [];
         for (const m of morceaux) {
           if (!m.trim()) { faits.push(m); continue; }
-          const u = `https://api.mymemory.translated.net/get?q=${encodeURIComponent(m.trim())}&langpair=he|fr&de=przrebecca26@gmail.com`;
+          const u = `https://api.mymemory.translated.net/get?q=${encodeURIComponent(m.trim())}&langpair=he|fr${env("TRADUCTION_EMAIL") ? "&de=" + encodeURIComponent(env("TRADUCTION_EMAIL")) : ""}`;
           const r = await fetch(u);
           const j = r.ok ? await r.json() : null;
           if (!j || Number(j.responseStatus) !== 200) return Response.json({ erreur: `mymemory ${j ? j.responseStatus : r.status}` }, { status: 502 });

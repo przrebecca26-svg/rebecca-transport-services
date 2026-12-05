@@ -215,7 +215,7 @@ Ce réglage évite d'indexer inutilement le contenu des fichiers. Il ne change r
 
 ## C. Liste pour ChatGPT (relecture et visuels, jamais de prix)
 
-- [ ] Nouvelles couvertures : Restaurants & Traiteurs (restauration), Boutiques & Commerces (commerces, vêtements), Réseau de professionnels (plusieurs métiers, différente du Digital).
+- [x] Nouvelles couvertures : Restaurants & Traiteurs, Boutiques & Commerces, Réseau de professionnels — faites et intégrées (PR #287, 3 déc.).
 - [ ] Envoyer les originaux des visuels créés depuis le 8 nov. (les fichiers « Jette un œil à cette image » sont des liens, pas les images) : professionnels partenaires, restaurants ×2, partenaires ×2, référencement gratuit, boutiques, vitrines.
 - [ ] Créer les visuels publicitaires sans prix (posts, stories, flyers) dans l'identité noir, or rose, rose poudré, avec les vrais logos. Les ajouter ensuite dans « Mes publicités et visuels ».
 - [ ] Relire les textes des catalogues ajoutés (ramassage, longue distance, RegenX, maintenance Digital) : style et clarté seulement.

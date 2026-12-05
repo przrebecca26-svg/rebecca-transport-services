@@ -430,6 +430,21 @@ export default function AjoutManuel({ mode = "course", demandes = [], marge = MA
                 <AddressField id={"am-" + a.cle} valeur={f.adresses[a.cle] || null} position={false} onChange={(v) => changer("adresses", { ...f.adresses, [a.cle]: v })} />
               </div>
             ))}
+            {(f.service === "transport" || f.service === "aeroport") && (
+              <div className="am-label">
+                {/* 5 déc. 2026 : autres adresses (Ra'anana…) avec leur position, pour « Prochaine », le trafic et Waze */}
+                <span>Autres adresses en route (personnes à récupérer ou à déposer)</span>
+                {(f.etapes || []).map((e, i) => (
+                  <div key={"etape" + i} style={{ margin: "6px 0" }}>
+                    <AddressField id={"am-etape" + i} valeur={e.adresse || null} position={false} onChange={(v) => changer("etapes", (f.etapes || []).map((x, j) => (j === i ? { ...x, adresse: v } : x)))} />
+                    <input className="am-champ" value={e.nom || ""} maxLength={80} placeholder="Qui ? (facultatif, ex. sa fille)" onChange={(ev) => changer("etapes", (f.etapes || []).map((x, j) => (j === i ? { ...x, nom: ev.target.value } : x)))} />
+                    <button type="button" className="tb-bouton tb-clair" onClick={() => changer("etapes", (f.etapes || []).filter((_, j) => j !== i))}>Retirer cette adresse</button>
+                  </div>
+                ))}
+                {(f.etapes || []).length < 3 && <button type="button" className="tb-bouton tb-clair" onClick={() => changer("etapes", [...(f.etapes || []), { adresse: null, nom: "" }])}>+ Ajouter une adresse en route</button>}
+                <p className="tb-note">L'heure de la course est celle de l'adresse principale ; l'appli calcule l'heure des autres adresses et les met dans ta journée, le trafic et Waze.</p>
+              </div>
+            )}
             <label className="am-label">Détails (facultatif)<textarea className="am-champ" rows={2} maxLength={1000} value={f.notes} onChange={(e) => changer("notes", e.target.value)} placeholder="Ex : commande livrée chez moi, mot écrit pour la cliente…" /></label>
             <p className="am-titre">Pour qui ?</p>
             <Choix options={RELATIONS.map((r) => ({ id: r.v, label: r.l }))} valeur={relation} onChoisir={(v) => choisirRelation(v)} label="Pour qui" />

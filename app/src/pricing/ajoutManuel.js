@@ -146,6 +146,14 @@ export function detailsCourse(f) {
     if (a) det[cle] = a;
   }
   if (f.service === "aeroport") det.direction = f.direction === "depuis" ? "depuis" : "vers";
+  // 5 déc. 2026 (Rebecca, en route vers Ra'anana) : les autres adresses de la course, comme sur le site
+  // (nbEtapes, etape1..3, etapeNom1..3) : elles entrent dans « Prochaine », le trafic de la journée et Waze.
+  if ((f.service === "transport" || f.service === "aeroport") && Array.isArray(f.etapes)) {
+    const l = f.etapes.map((e) => ({ adresse: adresseNette(e && e.adresse), nom: String((e && e.nom) || "").trim().slice(0, 80) })).filter((e) => e.adresse).slice(0, 3);
+    for (const k of [1, 2, 3]) { delete det["etape" + k]; delete det["etapeNom" + k]; }
+    det.nbEtapes = String(l.length);
+    l.forEach((e, i) => { det["etape" + (i + 1)] = e.adresse; if (e.nom) det["etapeNom" + (i + 1)] = e.nom; });
+  }
   if (f.service === "courses" && String(f.magasin || "").trim()) det.magasin = String(f.magasin).trim().slice(0, 120);
   // Aller-retour (16 nov. 2026) : le retour est garde pour l'agenda, meme un autre jour
   if ((f.service === "aeroport" || f.service === "transport") && f.typeTrajet === "ar" && DATE_OK.test(f.dateRetour || "") && HEURE_OK.test(f.heureRetour || "")) {
@@ -164,6 +172,7 @@ function texteCourse(c, f, det, origine) {
   if (origine) lignes.push("Origine du client : " + (LIBELLE_ORIGINE[origine] || origine));
   if (f.service === "aeroport") lignes.push(det.direction === "depuis" ? "Depuis l'aéroport" : "Vers l'aéroport");
   for (const { cle, label } of champsAdresses(f.service)) if (det[cle]) lignes.push(`${label} : ${det[cle].label}`);
+  for (const k of [1, 2, 3]) if (Number(det.nbEtapes) >= k && det["etape" + k]) lignes.push(`Autre adresse en route : ${det["etape" + k].label}${det["etapeNom" + k] ? " (" + det["etapeNom" + k] + ")" : ""}`);
   if (det.magasin) lignes.push("Magasin : " + det.magasin);
   if (det.typeTrajet === "ar") lignes.push(`Retour : ${det.dateRetour} à ${det.heureRetour}`);
   const notes = String(f.notes || "").trim();

@@ -4,6 +4,7 @@ import { bilan } from "./outils.mjs";
 await import("./ancienneGrille.mjs");
 await import("./encaissementsPros.test.mjs");
 await import("./videosVitrine.test.mjs");
+await import("./arretsEnRoute.test.mjs");
 await import("./grilleNov2026.test.mjs");
 await import("./grille26nov.test.mjs");
 await import("./insertion.test.mjs");

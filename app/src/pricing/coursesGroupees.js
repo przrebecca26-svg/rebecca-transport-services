@@ -7,7 +7,7 @@
 //     ordre (on recupere toujours avant de deposer, le moins de km possible) ;
 //   - Sur ta route : les demandes EN ATTENTE du jour dont la recuperation est proche et qui rallongent peu la tournee.
 // Rien n'est accepte tout seul : Rebecca ouvre la demande et l'accepte comme d'habitude.
-import { trajetACalculer } from "../services.js";
+import { etapesDe, trajetACalculer } from "../services.js";
 import { chronoDe } from "./finCourse.js";
 
 export const SERVICES_GROUPABLES = ["livraison", "courses", "transport", "aeroport", "demenagement"];
@@ -30,10 +30,17 @@ const rond = (x) => Math.round(x * 10) / 10;
 export function arretsDe(d) {
   const t = trajetACalculer(d.service, d.details || {});
   if (!t || !ok(t.depart) || !ok(t.arrivee)) return null;
-  return [
+  const l = [
     { id: d.id + ":prendre", demande: d.id, sorte: "prendre", lieu: t.depart, nom: d.nom || "" },
     { id: d.id + ":deposer", demande: d.id, sorte: "deposer", lieu: t.arrivee, nom: d.nom || "" },
   ];
+  // 5 déc. 2026 (Rebecca, en route : Ra'anana absente de « Mes prochains arrêts ») : les autres adresses de la course
+  const v = d.details || {};
+  if ((d.service === "transport" || d.service === "aeroport") && v.typeTrajet !== "ar") {
+    const sorte = d.service === "aeroport" && v.direction === "depuis" ? "deposer" : "prendre";
+    etapesDe(v).filter((e) => ok(e.adresse)).forEach((e, i) => l.push({ id: `${d.id}:etape${i + 1}`, demande: d.id, sorte, lieu: e.adresse, nom: e.nom || d.nom || "" }));
+  }
+  return l;
 }
 
 // Courses en cours aujourd'hui : acceptees, du jour, Partie ou Recuperee, pas encore Deposee
@@ -50,8 +57,8 @@ export function arretsRestants(courses = []) {
   for (const d of courses) {
     const a = arretsDe(d);
     if (!a) continue;
-    if (!chronoDe(d).prise) res.push(a[0]);
-    res.push(a[1]);
+    if (!chronoDe(d).prise) res.push(...a.filter((x) => x.sorte === "prendre"));
+    res.push(...a.filter((x) => x.sorte === "deposer"));
   }
   return res;
 }

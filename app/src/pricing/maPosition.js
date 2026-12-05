@@ -21,7 +21,7 @@ export const arrondir = (p) => (aPos(p) ? { lat: Math.round(p.lat * 1000) / 1000
 // Prochaine étape avec une adresse, pas encore faite, à partir de maintenant (fil = étapes du trafic)
 export function prochaineEtape(fil = [], maintenantMin = 0) {
   return [...fil]
-    .filter((e) => aPos(e.adresse) && !e.fait && ["arret", "tache"].includes(e.genre) && e.min >= maintenantMin - 10)
+    .filter((e) => aPos(e.adresse) && !e.fait && ["arret", "tache"].includes(e.genre) && (e.min >= maintenantMin - 10 || (e.souple && e.ancreMin >= maintenantMin - 10)))
     .sort((a, b) => a.min - b.min)[0] || null;
 }
 
@@ -45,6 +45,12 @@ export const dejaSurPlace = (ici, etape) => aPos(ici) && !!etape && aPos(etape.a
 export function bilanArrivee(etape, minutesRoute, maintenantMin, marge = 5) {
   if (!etape || !(minutesRoute >= 0)) return null;
   const arrivee = maintenantMin + Math.max(1, Math.round(minutesRoute));
+  // 5 déc. 2026 (Rebecca : « retard de 26 min » à Ra'anana alors qu'elle était à l'heure) : l'heure d'une adresse
+  // souple est calculée ; le vrai rendez-vous est l'adresse principale (ancreMin), atteinte versAncre minutes après
+  if (etape.souple && Number.isFinite(etape.ancreMin) && Number.isFinite(etape.versAncre)) {
+    const retard = Math.max(0, arrivee + etape.versAncre - etape.ancreMin);
+    return { arrivee, retard, partirAvant: etape.ancreMin - etape.versAncre - Math.round(minutesRoute) - marge, aLHeure: retard === 0 };
+  }
   const retard = Math.max(0, arrivee - etape.min);
   const partirAvant = etape.min - Math.round(minutesRoute) - marge;
   return { arrivee, retard, partirAvant, aLHeure: retard === 0 };

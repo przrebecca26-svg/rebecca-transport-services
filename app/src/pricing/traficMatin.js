@@ -51,7 +51,7 @@ export function trajetsDuJour(fil = [], domicile = null, maintenantMin = 0) {
     const nomIci = aPosition(domicile) && memeLieu(a, domicile) ? "Maison" : e.lieu || String(a.label || "").split(",")[0];
     if (precedent && !memeLieu(precedent.adresse, a)) {
       // 19 nov. 2026, 14h33 (Rebecca : « quand une course est validée, elle doit disparaître ») : trajet fait = etape cochee
-      sortie.push({ de: precedent.adresse, nomDe: precedent.nom, vers: a, nomVers: nomIci, arriveeMin: e.min, quoi: e.texte || "", cle: cleDe(e), fait: !!e.fait, ...apres(precedent) });
+      sortie.push({ de: precedent.adresse, nomDe: precedent.nom, vers: a, nomVers: nomIci, arriveeMin: e.min, quoi: e.texte || "", cle: cleDe(e), fait: !!e.fait, ...(e.souple ? { souple: true, ancreMin: e.ancreMin } : {}), ...apres(precedent) });
     }
     // un retour a la maison deja passe se voit aussi a l'etape suivante cochee
     if (e.fait) for (const t of sortie) if (t.quoi === "Retour à la maison") t.fait = true;
@@ -62,7 +62,8 @@ export function trajetsDuJour(fil = [], domicile = null, maintenantMin = 0) {
     // tache a la maison : la maison reste le point de depart, la tache garde sa fin
     if (e.genre === "tache" && aPosition(domicile) && memeLieu(a, domicile)) precedent.nom = "Maison";
   }
-  return sortie.filter((t) => t.arriveeMin >= maintenantMin);
+  // 5 déc. 2026 : une adresse à heure souple (Ra'anana) reste tant que l'adresse principale n'est pas passée
+  return sortie.filter((t) => t.arriveeMin >= maintenantMin || (t.souple && !t.fait && t.ancreMin >= maintenantMin));
 }
 
 // 19 nov. 2026 (Rebecca : « le trafic ne se met pas à jour avec les nouvelles courses ») : les courses acceptees
@@ -102,8 +103,11 @@ export function etapesCourses(courses = [], options = {}) {
         const cle = i === 0 ? ":prise" : dernier ? ":depose" : `:etape${i}`;
         const nomP = p.nom ? ` (${p.nom})` : qui;
         const texte = p.role === "depart" ? `Récupérer${qui} à l'aéroport` : p.role === "prise" ? `Récupérer${nomP}` : p.role === "arrivee" && d.service === "aeroport" ? `Déposer${qui} à l'aéroport` : p.role === "arret" ? `Arrêt${nomP}` : `Déposer${p.nom ? nomP : qui}`;
-        const fait = dernier ? !!c.depose : i <= parcours.ancre ? !!(c.prise || c.depose) : !!c.depose;
-        sortie.push({ min: p.min, genre: "arret", adresse: p.adresse, lieu: nomCourt(p.adresse), texte, cle: id + cle, fait, sorte: i === 0 ? "prise" : dernier ? "depose" : "etape", ...plus });
+        // Avant l'adresse principale (Ra'anana avant Frishman) : « Je suis arrivée » suffit ; l'adresse principale : « Récupérée »
+        const fait = dernier ? !!c.depose : i < parcours.ancre ? !!(c.arrivee || c.prise || c.depose) : i === parcours.ancre ? !!(c.prise || c.depose) : !!c.depose;
+        // heure souple : calculée, pas un rendez-vous ; le retard se mesure à l'adresse principale (ancreMin)
+        const souple = i < parcours.ancre ? { souple: true, ancreMin: parcours[parcours.ancre].min, versAncre: parcours[parcours.ancre].min - p.min } : {};
+        sortie.push({ min: p.min, genre: "arret", adresse: p.adresse, lieu: nomCourt(p.adresse), texte, cle: id + cle, fait, sorte: i === 0 ? "prise" : dernier ? "depose" : "etape", ...souple, ...plus });
       });
       continue;
     }

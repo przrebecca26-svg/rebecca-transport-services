@@ -28,3 +28,24 @@ test("ajout à la main : l'adresse en route est enregistrée comme sur le site",
   const det = detailsCourse({ service: "aeroport", direction: "vers", adresses: { adresse: frishman }, etapes: [{ adresse: barIlan, nom: "sa fille" }, { adresse: null, nom: "" }] });
   egal([det.nbEtapes, det.etape1.label, det.etapeNom1], ["1", "35 Bar Ilan, Ra'anana", "sa fille"]);
 });
+
+import { bilanArrivee, prochaineEtape } from "../src/pricing/maPosition.js";
+import { arretsDe } from "../src/pricing/coursesGroupees.js";
+test("Ra'anana : heure souple, retard mesuré à Frishman", () => {
+  const e = etapesCourses([course]);
+  vrai(e[0].souple && e[0].ancreMin === 17 * 60 + 20);
+  // 16 h 45, 19 min de route jusqu'à Ra'anana : on arrive à l'heure à Frishman si versAncre le permet
+  const b = bilanArrivee(e[0], 19, 16 * 60 + 45);
+  egal(b.retard, Math.max(0, 16 * 60 + 45 + 19 + e[0].versAncre - (17 * 60 + 20)));
+  // passé son heure calculée, Ra'anana reste la prochaine étape tant que Frishman n'est pas passé
+  egal(prochaineEtape(e.map((x) => ({ ...x })), 16 * 60 + 55).cle, "c:c1:prise");
+});
+test("Je suis arrivée à Ra'anana : la suivante est Frishman", () => {
+  const e = etapesCourses([{ ...course, chrono: { simple: { depart: "16:31", arrivee: "17:04" } } }]);
+  egal([e[0].fait, e[1].fait], [true, false]);
+});
+test("Mes prochains arrêts : Ra'anana comprise", () => {
+  const a = arretsDe(course);
+  egal(a.length, 3);
+  vrai(a.some((x) => x.lieu.label.includes("Bar Ilan") && x.sorte === "prendre"));
+});

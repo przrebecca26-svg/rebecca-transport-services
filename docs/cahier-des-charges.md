@@ -699,6 +699,6 @@ Tests 1767/1767.
 ### 12 tricies. 6 déc. 2026, 1 h — traduction automatique gratuite (PR #370, #371, déployées 6b1498ca, fonction en ligne vérifiée : 403 sans connexion)
 
 - Google Cloud Translation exige un compte de facturation, dans les deux projets Google de Rebecca. **Décision (rappel du 4 déc.) : rester gratuit** → aucune facturation activée.
-- `/api/traduire` passe par **MyMemory** quand aucune clé Google n'est posée : gratuit, sans inscription, 5 000 caractères par jour en anonyme (50 000 si une adresse e-mail est posée dans la variable Netlify `TRADUCTION_EMAIL`, seulement avec l'accord de Rebecca — rien de posé). Textes découpés par phrases ; limite du jour = message « réessaie plus tard ou écris-la à la main ». La clé Google reste utilisée si elle est posée un jour.
+- `/api/traduire` passe par **MyMemory** quand aucune clé Google n'est posée : gratuit, sans inscription, 5 000 caractères par jour en anonyme (50 000 avec une adresse e-mail : accord de Rebecca le 6 déc. à 1 h 08, adresse de Rebecca Services posée dans la variable Netlify `TRADUCTION_EMAIL`, redéployé 6b1499b7). Textes découpés par phrases ; limite du jour = message « réessaie plus tard ou écris-la à la main ». La clé Google reste utilisée si elle est posée un jour.
 - Qualité : traduction automatique approximative, à relire.
 - Feuille de route : la « clé Google » n'est plus un geste de Rebecca ; reste à essayer le bouton « 🤖 Traduire automatiquement » sur une vraie fiche en hébreu.

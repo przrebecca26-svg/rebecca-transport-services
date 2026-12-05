@@ -63,3 +63,11 @@ export function tuileAvecPros(tuile, pros = []) {
   const k = new Set(pros.map((p) => `${p.date}|${p.proId}`)).size;
   return { ...tuile, texte: `${ca.toLocaleString("fr-FR", { minimumFractionDigits: Number.isInteger(ca) ? 0 : 2, maximumFractionDigits: 2 })} ₪ · ${n} terminée${n > 1 ? "s" : ""} · ${k} paiement${k > 1 ? "s" : ""} pro` };
 }
+
+// 5 déc. 2026 : échéances arrivées dans la période (jusqu'à aujourd'hui) et pas encore reçues -> « Reste à encaisser »
+export function echeancesARegler(dossiers = [], periode = null, aujourdhui = "") {
+  const fin = periode && periode.fin && periode.fin < aujourdhui ? periode.fin : aujourdhui;
+  return Object.values(echeancesPros(dossiers, aujourdhui)).flat()
+    .filter((x) => x.date <= fin && (!periode || x.date >= periode.debut))
+    .sort((a, b) => a.date.localeCompare(b.date));
+}

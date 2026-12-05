@@ -14,7 +14,8 @@ const shekels = (n) => { const v = Math.round(Number(n || 0) * 100) / 100; retur
 // Wolt, prestations terminees, prestations en attente, encaisse (avec Wolt), reste a encaisser.
 // wolt = lignes Wolt de la periode ({ debut, fin, livraisons, revenu })
 // pros (4 déc. 2026) = paiements des pros de la periode (création du site + abonnement), comptés en Digital et encaissés
-export default function ChiffresDetail({ chiffres, demandes = [], recues = null, mouvements = [], periode, aller = null, peutSupprimer = false, general = false, wolt = [], pros = [] }) {
+// prosARegler (5 déc. 2026) = échéances des pros arrivées dans la période et pas encore reçues (« Reste à encaisser »)
+export default function ChiffresDetail({ chiffres, demandes = [], recues = null, mouvements = [], periode, aller = null, peutSupprimer = false, general = false, wolt = [], pros = [], prosARegler = [] }) {
   const [detail, setDetail] = useState("");
   const dansP = (d) => !!d && d >= periode.debut && d <= periode.fin;
   const liste2 = (k) => {
@@ -44,7 +45,8 @@ export default function ChiffresDetail({ chiffres, demandes = [], recues = null,
   const prosTotal = Math.round(pros.reduce((t, p) => t + (Number(p.montant) || 0), 0) * 100) / 100;
   const parDom = (id) => (chiffres && chiffres.parDomaine ? chiffres.parDomaine[id] || 0 : 0) + (id === "digital" ? prosTotal : 0);
   const enAttente = demandes.filter((d) => (d.statut === "en attente" || d.statut === "acceptee") && dansP(d.date)).length;
-  const reste = demandes.filter((d) => faitDansPeriode(d, periode)).reduce((t, d) => t + Math.max(0, montantFait(d) - encaisseBrut(mouvements, d.id)), 0);
+  const resteProsTotal = Math.round(prosARegler.reduce((t, x) => t + (Number(x.reste) || 0), 0) * 100) / 100;
+  const reste = demandes.filter((d) => faitDansPeriode(d, periode)).reduce((t, d) => t + Math.max(0, montantFait(d) - encaisseBrut(mouvements, d.id)), 0) + resteProsTotal;
   const cases = general
     ? [
         // 17 nov. 2026, 14h30 : une case par domaine (prix de base), Wolt, pourboires, supplements / ajouts / deductions,
@@ -82,6 +84,13 @@ export default function ChiffresDetail({ chiffres, demandes = [], recues = null,
           {aller && <button type="button" className="rp-waze" onClick={() => aller("finances")}>Modifier dans Finances → Wolt</button>}
         </div>
       ) : detail && (<>
+        {detail === "reste" && prosARegler.length > 0 && (
+          <div className="tdb-detail">
+            <p className="tb-note"><b>Échéances des pros à encaisser (Digital)</b></p>
+            {prosARegler.map((x) => <p key={x.cle} className="tb-note">{x.date.split("-").reverse().join("/")} · {x.nom} · {shekels(x.reste)}{x.statut === "en_retard" ? " · 🔴 en retard" : ""}</p>)}
+            {aller && <button type="button" className="rp-waze" onClick={() => aller("pages-pros")}>Voir dans Pages des pros</button>}
+          </div>
+        )}
         {["dom-digital", "total", "encaisse", "ca"].includes(detail) && pros.length > 0 && (
           <div className="tdb-detail">
             <p className="tdb-note"><b>Paiements des pros (Digital)</b></p>

@@ -36,7 +36,7 @@ import MaPositionBloc, { useIci, useOu } from "./components/MaPositionBloc.jsx";
 import { arrondir } from "./pricing/maPosition.js";
 import ListeAttenteAdmin from "./components/ListeAttenteAdmin.jsx";
 import PartagerPosition from "./components/PartagerPosition.jsx";
-import { etapesCourses } from "./pricing/traficMatin.js";
+import { etapesCourses, parcoursCourse } from "./pricing/traficMatin.js";
 import AddressField from "./components/AddressField.jsx";
 import ChoixLieu from "./components/MesLieux.jsx";
 import FicheVolTache from "./components/FicheVolTache.jsx";
@@ -470,6 +470,7 @@ function Evenement({ d, aujourdhui, admin = false, journee = null, avecMoi = [] 
 
 // 25 nov. 2026 (Rebecca, course de Kelly) : voir les 2 étapes avec leur heure (récupérer puis livrer)
 // et changer l'heure, la date ou une note (« chez Deborah ») directement depuis le Calendrier.
+const enHeureCourte = (m) => `${String(Math.floor((((m % 1440) + 1440) % 1440) / 60)).padStart(2, "0")}h${String((((m % 1440) + 1440) % 1440) % 60).padStart(2, "0")}`;
 const ajouterMin = (h, m) => { const [a, b] = String(h || "").split(":").map(Number); if (!Number.isFinite(a)) return ""; const t = (a * 60 + (b || 0) + Math.round(m || 0)) % 1440; return `${String(Math.floor(t / 60)).padStart(2, "0")}:${String(t % 60).padStart(2, "0")}`; };
 function EtapesEtModifier({ d }) {
   const v = d.details || {};
@@ -494,7 +495,15 @@ function EtapesEtModifier({ d }) {
   };
   return (
     <div className="ag-etapes-course">
-      {a && b && (
+      {/* 5 déc. 2026 : course à plusieurs adresses = toutes les adresses dans l'ordre, la 1re à l'heure de la course */}
+      {a && b && parcoursCourse(d) && (
+        <ul style={{ listStyle: "none", padding: 0, margin: "6px 0" }}>
+          {parcoursCourse(d).map((p, i, l) => (
+            <li key={i}><strong>{i === 0 ? "" : "≈ "}{enHeureCourte(p.min)}</strong> {i === l.length - 1 ? verbe[1] : verbe[0]}{p.nom ? ` (${p.nom})` : i === 0 && d.nom ? ` (${d.nom})` : ""} · <small dir="auto">{(p.adresse && p.adresse.label) || ""}</small></li>
+          ))}
+        </ul>
+      )}
+      {a && b && !parcoursCourse(d) && (
         <ul style={{ listStyle: "none", padding: 0, margin: "6px 0" }}>
           <li><strong>{(heure || "").replace(":", "h")}</strong> {verbe[0]}{d.noteAdmin ? ` (${d.noteAdmin})` : ""} · <small dir="auto">{a.label}</small></li>
           <li><strong>{typeof d.minutesEstimees === "number" ? "≈ " + ajouterMin(heure, d.minutesEstimees + 5).replace(":", "h") : "ensuite"}</strong> {verbe[1]}{d.nom ? ` chez ${d.nom}` : ""} · <small dir="auto">{b.label}</small></li>

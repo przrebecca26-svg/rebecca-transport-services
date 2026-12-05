@@ -117,9 +117,8 @@ export function etapesCourses(courses = [], options = {}) {
   return sortie;
 }
 
-// Points d'une course à plusieurs adresses, avec leur heure (min). L'heure de la course est celle de l'adresse
-// principale (vers l'aéroport : l'adresse du client ; depuis l'aéroport : l'aéroport ; transport : le départ) ;
-// les autres se calculent avant ou après (distance x 2 min/km, 5 min minimum, 5 min d'arrêt). null = course simple.
+// Points d'une course à plusieurs adresses, avec leur heure (min). L'heure de la course est celle de la première
+// adresse du parcours ; les autres se calculent après (distance x 2 min/km, 5 min minimum, 5 min d'arrêt). null = course simple.
 export const ARRET_MIN = 5;
 export function parcoursCourse(d, t = trajetACalculer(d && d.service, (d && d.details) || {})) {
   const v = (d && d.details) || {};
@@ -132,8 +131,9 @@ export function parcoursCourse(d, t = trajetACalculer(d && d.service, (d && d.de
   const pts = pointsDuParcours({ service: d.service, direction: v.direction, depart: principal || t.depart, arrivee: principal || t.arrivee, etapes, maison: DEPART_ACTIVITE, aeroport: d.service === "aeroport" ? (v.direction === "depuis" ? t.depart : t.arrivee) : null, nomPrincipal: "" })
     .filter((p) => aPosition(p.adresse));
   if (pts.length < 2) return null;
-  let ancre = 0;
-  if (d.service === "aeroport" && v.direction !== "depuis") ancre = Math.max(0, pts.findIndex((p) => p.role === "prise" && principal && memeLieu(p.adresse, principal)));
+  // 5 déc. 2026, 17 h 12 (Rebecca à Ra'anana : « c'est là que je devais récupérer à 17h20 ») : l'heure de la course
+  // est toujours celle de la PREMIÈRE adresse (comme le bloc « Itinéraire » et le devis) ; les suivantes se calculent après.
+  const ancre = 0;
   const trajet = (a, b) => Math.max(5, Math.round(kmEntre(a, b) * MIN_PAR_KM));
   const min = pts.map(() => 0);
   min[ancre] = debut;

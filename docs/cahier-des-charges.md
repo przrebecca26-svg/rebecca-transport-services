@@ -692,3 +692,4 @@ Tests 1767/1767.
 - **Vol** dans l'ajout à la main (numéro, heure, vol intérieur) ; le bloc « Itinéraire » affiche l'arrivée à l'aéroport et l'avance sur le vol (1 h vol intérieur, 3 h sinon), ⚠️ si trop juste (PR #363).
 - **Prévenir de l'arrivée** (17 h 17-17 h 19 : en bas de chez la fille d'Ichay, sans son numéro, la cliente sans WhatsApp) : la carte « Tu es arrivée ? » propose WhatsApp, SMS (message prêt), 📋 Copier le message et 📞 Appeler ; le message va à la personne de l'adresse si son numéro est noté (nouveau champ « Son téléphone » par adresse en route), sinon au client (« je suis en bas de chez sa fille, pouvez-vous la prévenir ? ») (PR #364).
 - Tests 1776/1776.
+- **Encaissé en deux moyens (5 déc. 19 h 51, PR #366, déployée 6b144fdd et vérifiée en ligne)** : course Ichay payée 200 ₪ en espèces + 180 ₪ par Bit. Après un paiement partiel, la caisse reste ouverte avec le reste (l'autre moyen proposé) ; le merci part quand tout est payé. Tests 1776/1776.

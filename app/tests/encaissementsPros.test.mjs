@@ -35,3 +35,11 @@ test("tuile Digital : 181,5 ₪ et 1 paiement pro", () => {
   vrai(t.texte.includes("181,50") && t.texte.includes("1 paiement pro"));
   egal(tuileAvecPros({ id: "nails", chiffres: { caRealise: 0, prestationsTerminees: 0 } }, paiementsProsPeriode([lola], jour)).texte, undefined);
 });
+
+import { echeancesARegler } from "../src/pricing/encaissementsPros.js";
+test("Reste à encaisser : échéance de janvier comptée seulement une fois arrivée", () => {
+  egal(echeancesARegler([lola], { debut: "2026-12-01", fin: "2026-12-31" }, "2026-12-05").length, 0);
+  const l = echeancesARegler([lola], { debut: "2027-01-01", fin: "2027-01-31" }, "2027-01-06");
+  egal([l.length, l[0].reste, l[0].statut], [1, 181.5, "en_retard"]);
+  egal(echeancesARegler([lola], { debut: "2027-01-01", fin: "2027-01-31" }, "2027-01-03").length, 0);
+});

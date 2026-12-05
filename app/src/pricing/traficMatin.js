@@ -3,7 +3,8 @@
 // (Routes API, avec la cle Google deja enregistree par Rebecca). A la premiere ouverture de sa journee, chaque matin,
 // chaque trajet de la journee est recalcule avec le trafic prevu a son heure de depart : duree reelle et heure
 // de depart conseillee (avec 5 minutes de marge). Garde en memoire pour la journee ; bouton « Actualiser ».
-import { trajetACalculer } from "../services.js";
+import { DEPART_ACTIVITE, etapesDe, trajetACalculer } from "../services.js";
+import { pointsDuParcours } from "./itineraire.js";
 import { kmEntre, MIN_PAR_KM } from "./coursesGroupees.js";
 
 export const MARGE_MIN = 5;
@@ -92,10 +93,51 @@ export function etapesCourses(courses = [], options = {}) {
     const id = "c:" + d.id + (d.estRetour ? "-r" : "");
     // 19 nov. 2026, 15h42 : de quoi prévenir la cliente d'un retard et cocher « Tu es arrivée ? »
     const plus = { demandeId: d.id, tel: d.telephone || "", nom: d.nom || "", partie: !!(c.depart || c.arrivee || c.prise || c.depose) };
+    // 5 déc. 2026, 16 h 36 (Rebecca, en route : « il oublie l'arrêt au 35 Bar Ilan, il m'envoie directement à Tel-Aviv ») :
+    // les autres adresses de la course (Ra'anana…) n'entraient ni dans « Prochaine », ni dans le trafic, ni dans Waze.
+    const parcours = d.estRetour ? null : parcoursCourse(d, t);
+    if (parcours) {
+      parcours.forEach((p, i) => {
+        const dernier = i === parcours.length - 1;
+        const cle = i === 0 ? ":prise" : dernier ? ":depose" : `:etape${i}`;
+        const nomP = p.nom ? ` (${p.nom})` : qui;
+        const texte = p.role === "depart" ? `Récupérer${qui} à l'aéroport` : p.role === "prise" ? `Récupérer${nomP}` : p.role === "arrivee" && d.service === "aeroport" ? `Déposer${qui} à l'aéroport` : p.role === "arret" ? `Arrêt${nomP}` : `Déposer${p.nom ? nomP : qui}`;
+        const fait = dernier ? !!c.depose : i <= parcours.ancre ? !!(c.prise || c.depose) : !!c.depose;
+        sortie.push({ min: p.min, genre: "arret", adresse: p.adresse, lieu: nomCourt(p.adresse), texte, cle: id + cle, fait, sorte: i === 0 ? "prise" : dernier ? "depose" : "etape", ...plus });
+      });
+      continue;
+    }
     sortie.push({ min: debut, genre: "arret", adresse: de, lieu: nomCourt(de), texte: `Récupérer${qui}`, cle: id + ":prise", fait: !!(c.prise || c.depose), sorte: "prise", ...plus });
     sortie.push({ min: debut + duree, genre: "arret", adresse: vers, lieu: nomCourt(vers), texte: `Déposer${qui}`, cle: id + ":depose", fait: !!c.depose, sorte: "depose", ...plus });
   }
   return sortie;
+}
+
+// Points d'une course à plusieurs adresses, avec leur heure (min). L'heure de la course est celle de l'adresse
+// principale (vers l'aéroport : l'adresse du client ; depuis l'aéroport : l'aéroport ; transport : le départ) ;
+// les autres se calculent avant ou après (distance x 2 min/km, 5 min minimum, 5 min d'arrêt). null = course simple.
+export const ARRET_MIN = 5;
+export function parcoursCourse(d, t = trajetACalculer(d && d.service, (d && d.details) || {})) {
+  const v = (d && d.details) || {};
+  if (!d || !t || !(d.service === "transport" || d.service === "aeroport") || v.typeTrajet === "ar") return null;
+  const etapes = etapesDe(v).filter((e) => aPosition(e.adresse));
+  if (!etapes.length) return null;
+  const debut = enMin(d.heure);
+  if (debut == null) return null;
+  const principal = d.service === "aeroport" ? v.adresse : null;
+  const pts = pointsDuParcours({ service: d.service, direction: v.direction, depart: principal || t.depart, arrivee: principal || t.arrivee, etapes, maison: DEPART_ACTIVITE, aeroport: d.service === "aeroport" ? (v.direction === "depuis" ? t.depart : t.arrivee) : null, nomPrincipal: "" })
+    .filter((p) => aPosition(p.adresse));
+  if (pts.length < 2) return null;
+  let ancre = 0;
+  if (d.service === "aeroport" && v.direction !== "depuis") ancre = Math.max(0, pts.findIndex((p) => p.role === "prise" && principal && memeLieu(p.adresse, principal)));
+  const trajet = (a, b) => Math.max(5, Math.round(kmEntre(a, b) * MIN_PAR_KM));
+  const min = pts.map(() => 0);
+  min[ancre] = debut;
+  for (let i = ancre - 1; i >= 0; i--) min[i] = min[i + 1] - trajet(pts[i].adresse, pts[i + 1].adresse) - ARRET_MIN;
+  for (let i = ancre + 1; i < pts.length; i++) min[i] = min[i - 1] + ARRET_MIN + trajet(pts[i - 1].adresse, pts[i].adresse);
+  const l = pts.map((p, i) => ({ ...p, min: min[i] }));
+  l.ancre = ancre;
+  return l;
 }
 
 // Heure de depart conseillee : arrivee - duree avec le trafic - marge

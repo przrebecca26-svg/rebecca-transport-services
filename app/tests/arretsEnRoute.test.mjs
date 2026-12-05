@@ -61,3 +61,16 @@ test("ajout à la main : vol et heure pour", () => {
   const det = detailsCourse({ service: "aeroport", direction: "vers", adresses: { adresse: frishman }, etapes: [{ adresse: barIlan }], heurePour: "etape1", numeroVol: "iz1845", heureVol: "20:10", volInterieur: true });
   egal([det.heurePour, det.numeroVol, det.heureVol, det.volInterieur], ["etape1", "IZ1845", "20:10", true]);
 });
+
+import { prevenirA } from "../src/pricing/traficMatin.js";
+import { lienSms } from "../src/pricing/navigation.js";
+test("je suis arrivée chez la fille : message au client s'il n'y a pas son numéro", () => {
+  const d = { ...course, telephone: "054-5055673" };
+  const e = etapesCourses([d]);
+  egal(e[0].prevenir.tel, "054-5055673");
+  vrai(e[0].prevenir.message.includes("en bas de chez sa fille") && e[0].prevenir.message.includes("prévenir"));
+  egal(e[2].prevenir, null);
+  const d2 = { ...d, details: { ...d.details, etapeTel1: "0521234567" } };
+  egal(prevenirA(d2, { adresse: barIlan, role: "prise" }).tel, "0521234567");
+  egal(lienSms("054-5055673", "Bonjour").startsWith("sms:+972545055673?&body="), true);
+});

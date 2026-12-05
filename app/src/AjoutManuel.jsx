@@ -447,6 +447,7 @@ export default function AjoutManuel({ mode = "course", demandes = [], marge = MA
                   <div key={"etape" + i} style={{ margin: "6px 0" }}>
                     <AddressField id={"am-etape" + i} valeur={e.adresse || null} position={false} onChange={(v) => changer("etapes", (f.etapes || []).map((x, j) => (j === i ? { ...x, adresse: v } : x)))} />
                     <input className="am-champ" value={e.nom || ""} maxLength={80} placeholder="Qui ? (facultatif, ex. sa fille)" onChange={(ev) => changer("etapes", (f.etapes || []).map((x, j) => (j === i ? { ...x, nom: ev.target.value } : x)))} />
+                    <input className="am-champ" value={e.tel || ""} maxLength={30} inputMode="tel" placeholder="Son téléphone (facultatif) : sinon le message « je suis arrivée » va au client" onChange={(ev) => changer("etapes", (f.etapes || []).map((x, j) => (j === i ? { ...x, tel: ev.target.value } : x)))} />
                     <button type="button" className="tb-bouton tb-clair" onClick={() => changer("etapes", (f.etapes || []).filter((_, j) => j !== i))}>Retirer cette adresse</button>
                   </div>
                 ))}

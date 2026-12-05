@@ -107,7 +107,7 @@ export function etapesCourses(courses = [], options = {}) {
         const fait = dernier ? !!c.depose : i < parcours.ancre ? !!(c.arrivee || c.prise || c.depose) : i === parcours.ancre ? !!(c.prise || c.depose) : !!c.depose;
         // heure souple : calculée, pas un rendez-vous ; le retard se mesure à l'adresse principale (ancreMin)
         const souple = i < parcours.ancre ? { souple: true, ancreMin: parcours[parcours.ancre].min, versAncre: parcours[parcours.ancre].min - p.min } : {};
-        sortie.push({ min: p.min, genre: "arret", adresse: p.adresse, lieu: nomCourt(p.adresse), texte, cle: id + cle, fait, sorte: i === 0 ? "prise" : dernier ? "depose" : "etape", ...souple, ...plus });
+        sortie.push({ min: p.min, genre: "arret", adresse: p.adresse, lieu: nomCourt(p.adresse), texte, cle: id + cle, fait, sorte: i === 0 ? "prise" : dernier ? "depose" : "etape", ...souple, ...plus, prevenir: prevenirA(d, p) });
       });
       continue;
     }
@@ -115,6 +115,21 @@ export function etapesCourses(courses = [], options = {}) {
     sortie.push({ min: debut + duree, genre: "arret", adresse: vers, lieu: nomCourt(vers), texte: `Déposer${qui}`, cle: id + ":depose", fait: !!c.depose, sorte: "depose", ...plus });
   }
   return sortie;
+}
+
+// 5 déc. 2026, 17 h 17 (Rebecca, en bas de chez la fille d'Ichay, sans son numéro) : à qui dire « je suis arrivée »
+// à cette adresse : la personne de l'adresse si son numéro est noté, sinon le client, qui la prévient.
+export function prevenirA(d, p) {
+  const v = (d && d.details) || {};
+  const prenomClient = String((d && d.nom) || "").trim().split(/\s+/)[0];
+  const ou = String((p && p.adresse && p.adresse.label) || "").split(",").slice(0, 2).join(",").trim();
+  const k = [1, 2, 3].find((n) => v["etape" + n] && p && p.adresse && v["etape" + n].label === p.adresse.label);
+  const telEtape = k ? String(v["etapeTel" + k] || "").trim() : "";
+  const nomEtape = k ? String(v["etapeNom" + k] || "").trim() : "";
+  if (telEtape) return { tel: telEtape, a: nomEtape || "la personne", message: `Bonjour${nomEtape ? " " + nomEtape.split(/\s+/)[0] : ""}, c'est Rebecca (de la part de ${prenomClient || "votre proche"}) 🚗 Je suis arrivée en bas : ${ou}. Je vous attends.` };
+  if (!d || !d.telephone || (p && p.role === "arrivee")) return null;
+  if (k) return { tel: d.telephone, a: prenomClient || "le client", message: `Bonjour${prenomClient ? " " + prenomClient : ""}, c'est Rebecca 🚗 Je suis arrivée en bas de chez ${nomEtape || "votre proche"} : ${ou}. Pouvez-vous la prévenir ? Merci 🙏` };
+  return { tel: d.telephone, a: prenomClient || "le client", message: `Bonjour${prenomClient ? " " + prenomClient : ""}, c'est Rebecca 🚗 Je suis arrivée en bas : ${ou}. Je vous attends.` };
 }
 
 // Points d'une course à plusieurs adresses, avec leur heure (min). L'heure de la course est celle de la première

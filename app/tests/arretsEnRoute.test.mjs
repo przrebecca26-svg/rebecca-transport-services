@@ -8,12 +8,12 @@ const frishman = { label: "Frishman St 9, Tel Aviv", lat: 32.0808, lon: 34.7695 
 const barIlan = { label: "35 Bar Ilan, Ra'anana", lat: 32.1848, lon: 34.8713 };
 const course = { id: "c1", service: "aeroport", statut: "acceptee", date: "2026-12-05", heure: "17:20", nom: "Ichay", details: { adresse: frishman, direction: "vers", nbEtapes: "1", etape1: barIlan, etapeNom1: "sa fille" } };
 
-test("Ra'anana avant Frishman, puis l'aéroport", () => {
+test("Ra'anana avant Frishman, puis l'aéroport ; 17 h 20 = Ra'anana (1re adresse)", () => {
   const e = etapesCourses([course]);
   egal(e.length, 3);
   vrai(e[0].adresse.label.includes("Bar Ilan"));
   vrai(e[0].texte.includes("sa fille"));
-  egal(e[1].min, 17 * 60 + 20);
+  egal(e[0].min, 17 * 60 + 20);
   vrai(e[1].adresse.label.includes("Frishman"));
   vrai(e[0].min < e[1].min && e[2].min > e[1].min);
   vrai(e[2].texte.includes("aéroport"));
@@ -31,17 +31,13 @@ test("ajout à la main : l'adresse en route est enregistrée comme sur le site",
 
 import { bilanArrivee, prochaineEtape } from "../src/pricing/maPosition.js";
 import { arretsDe } from "../src/pricing/coursesGroupees.js";
-test("Ra'anana : heure souple, retard mesuré à Frishman", () => {
+test("pas de faux retard : Ra'anana à 17 h 20, on y arrive à 17 h 10", () => {
   const e = etapesCourses([course]);
-  vrai(e[0].souple && e[0].ancreMin === 17 * 60 + 20);
-  // 16 h 45, 19 min de route jusqu'à Ra'anana : on arrive à l'heure à Frishman si versAncre le permet
-  const b = bilanArrivee(e[0], 19, 16 * 60 + 45);
-  egal(b.retard, Math.max(0, 16 * 60 + 45 + 19 + e[0].versAncre - (17 * 60 + 20)));
-  // passé son heure calculée, Ra'anana reste la prochaine étape tant que Frishman n'est pas passé
-  egal(prochaineEtape(e.map((x) => ({ ...x })), 16 * 60 + 55).cle, "c:c1:prise");
+  egal(bilanArrivee(e[0], 5, 17 * 60 + 5).retard, 0);
+  vrai(!e[0].souple);
 });
-test("Je suis arrivée à Ra'anana : la suivante est Frishman", () => {
-  const e = etapesCourses([{ ...course, chrono: { simple: { depart: "16:31", arrivee: "17:04" } } }]);
+test("Récupérée à Ra'anana : la suivante est Frishman", () => {
+  const e = etapesCourses([{ ...course, chrono: { simple: { depart: "16:31", arrivee: "17:04", prise: "17:10" } } }]);
   egal([e[0].fait, e[1].fait], [true, false]);
 });
 test("Mes prochains arrêts : Ra'anana comprise", () => {

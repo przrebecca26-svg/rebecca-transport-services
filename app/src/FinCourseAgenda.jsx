@@ -61,6 +61,7 @@ export default function FinCourseAgenda({ d, aujourdhui }) {
   const [enCours, setEnCours] = useState(false);
   const [infoMail, setInfoMail] = useState("");
   const [versTip, setVersTip] = useState("");
+  const [infoPartiel, setInfoPartiel] = useState(""); // 5 déc. 2026 : paiement en deux moyens
   const [compteur, setCompteur] = useState(null); // 17 nov. 2026, 11h38 : kilometrage lu sur le compteur
   const essence = useEssence();
   // 17 nov. 2026, 12h03 : liens de paiement en ligne (Reglages → Paiement en ligne)
@@ -199,11 +200,20 @@ export default function FinCourseAgenda({ d, aujourdhui }) {
         synchroniserSuivi(d, [...mouvements, paiement]);
         await updateDocVite(doc(db, "demandes", d.id), { recuAFaire: true, recuFaitLe: "", majLe: serverTimestamp() }).catch(() => {});
       }
-      setCaisse(null);
-      setMerci(true);
-      // Merci par e-mail, tout seul, avec le reste a jour
       const resteApres = Math.max(0, Math.round((reste + (r.ajout || 0) - (paiement ? paiement.montant : 0)) * 100) / 100);
-      mail(SUJETS.merci, messageFin({ ...d, ...(r.champs || {}) }, resteApres));
+      // 5 déc. 2026, 19 h 51 (Rebecca : 200 ₪ en espèces + 180 ₪ par Bit) : payé en partie -> la caisse reste ouverte
+      // avec le reste, pour noter le 2e moyen ; le merci part quand tout est payé
+      if (paiement && resteApres > 0) {
+        setCaisse({ recu: String(resteApres), pourboire: "", ajout: "", moyen: saisie.moyen === "Bit" ? "Espèces" : "Bit", code: "" });
+        setErreur("");
+        setInfoPartiel(`✓ ${paiement.montant} ₪ (${saisie.moyen}) enregistrés. Reste ${resteApres} ₪ : choisis le moyen et valide.`);
+      } else {
+        setCaisse(null);
+        setInfoPartiel("");
+        setMerci(true);
+        // Merci par e-mail, tout seul, avec le reste a jour
+        mail(SUJETS.merci, messageFin({ ...d, ...(r.champs || {}) }, resteApres));
+      }
     } catch {
       setErreur("Enregistrement impossible. Vérifie la connexion puis réessaie.");
     }
@@ -238,7 +248,8 @@ export default function FinCourseAgenda({ d, aujourdhui }) {
               <button type="button" className="tb-bouton tb-clair" disabled={enCours} onClick={() => setCaisse({ recu: String(reste), pourboire: "", ajout: "", moyen: "Carte cadeau", code: "" })}>🎁 Carte cadeau</button>
             </div>
           )}
-          <p className="tb-note">Ou en détail (autre montant, pourboire, ajout) :</p>
+          {infoPartiel && <p className="tb-note" role="status">{infoPartiel}</p>}
+          <p className="tb-note">Ou en détail (autre montant, pourboire, ajout). Payé avec deux moyens (ex. 200 ₪ en espèces + 180 ₪ par Bit) : mets le 1er montant et son moyen, valide ; la caisse reste ouverte pour le reste.</p>
           <Dicter exemple="Ex. : 85 en espèces, 5 de pourboire" comprendre={comprendreEncaissement} remplir={(r) => setCaisse((c) => ({ ...c, recu: r.recu || c.recu, pourboire: r.pourboire || c.pourboire, ajout: r.ajout || c.ajout, moyen: r.moyen || c.moyen }))} />
           <p className="tb-note">Prix {trajet === "simple" ? "de la course" : "de l'aller-retour"} : {prixDe(d)} ₪{Number(d.ajustement) ? ` (ajout / déduction ${d.ajustement > 0 ? "+" : ""}${d.ajustement} ₪ → ${duDe(d)} ₪)` : ""} · déjà encaissé : {encaisseDe(mouvements, d.id)} ₪ · reste : {reste} ₪</p>
           <label className="ag-champ">Reçu pour la course (₪)<input type="text" inputMode="decimal" value={caisse.recu} onChange={(x) => setCaisse({ ...caisse, recu: x.target.value.replace(/[^0-9.,]/g, "") })} /></label>

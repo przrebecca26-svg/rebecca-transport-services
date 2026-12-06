@@ -719,3 +719,16 @@ Tests 1767/1767.
 
 **Partenaires (état déclaré par Rebecca)** : Nails by Alexia (annuaire ; vitrine « en cours de création ») ; Caprice de Star (Johanna, annuaire ; vitrine en préparation) ; Mode & Tendances 26 : « Publiée · modifs non publiées » expliqué (brouillon modifié après la publication, à relire puis publier).
 
+### 12 duotricies. 6 déc. 2026, 14 h → 14 h 40 — liens suivis, bouton Accueil, parrainage des particuliers et fidélité des restaurants
+
+- **Liens suivis (PR #376, déployée 6b1550c3 et vérifiée)** : `#/pro?s=whatsapp` (lien envoyé par Rebecca à ses contacts à 14 h) ouvrait l'accueil ; la provenance est notée avant l'affichage puis `?s=` / `utm_` sont retirés de l'adresse (parrain gardé). Vérifié en ligne : formulaire d'inscription des pros ouvert, provenance « whatsapp ».
+- **Bouton « ← Accueil » flottant (PR #377, déployée 6b1553a2 et vérifiée)** : sur iPhone le haut de l'écran floute le retour des pages (Nails, Hair, Epoxy, RegenX…) et certaines pages n'avaient aucun retour (restaurant partenaire, carte cadeau) ; bouton en bas à gauche sur toutes les pages du site sauf l'accueil, l'admin, l'espace restaurant, la signature et les aperçus.
+- **Décisions de Rebecca (14 h 05)** : parrainage des particuliers et fidélité **validés** ; parrainage = nouvelle règle du Club (remplace le 17 nov.) ; fidélité = restaurants et commerçants ; 10e course offerte « pas pour un transport ».
+- **PR #378 (déployée 6b1554c6 et vérifiée : fichiers en ligne identiques au build)** :
+  - Parrainage entre clientes : filleule −10 ₪ sur sa 1re prestation dès 40 ₪ (bouton « Appliquer » dans Demandes) ; marraine 30 ₪ de crédit après 5 prestations terminées et 200 ₪ payés par la filleule (bouton « Offrir ») ; 5 par mois au plus par marraine ; crédit valable 6 mois (date affichée dans le carnet de crédit) ; pas d'auto-parrainage (même compte ou même téléphone) ; livraisons des restaurants exclues. Texte et message de partage de l'espace client mis à jour.
+  - Fidélité des restaurants et commerçants : fiche › Formule et contrat › « 🏅 Fidélité » : livraisons terminées du mois précédent → Partner / Silver −5 % / Gold −8 % + créneaux prioritaires / VIP −10 % ; Rebecca coche « tout payé à l'heure », valide le niveau du mois, puis enregistre la fiche ; remise appliquée au prix des commandes du mois, non cumulable avec le palier volume (prix le plus bas) ; niveau affiché dans l'espace du restaurant et sur ses commandes. **Règles v51** (restos.fidelite) testées à l'émulateur 7/7 — **à publier par Rebecca avant de valider un niveau**.
+  - 10e course offerte : seulement le coursier (livraison, courses, déménagement) ; le transport de personnes ne compte plus.
+  - Chiffres réglables : Club Partenaires › « Particuliers (parrainage) et restaurants (fidélité) » (reglages/programmesClients).
+  - Tests 1790/1790.
+- Limite : la validité de 6 mois du crédit est affichée ; le crédit expiré n'est pas retiré automatiquement du solde (Rebecca corrige si besoin).
+

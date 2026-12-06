@@ -60,6 +60,22 @@ export function sourceDepuis({ search = "", hash = "", referrer = "", hote = "",
   return "direct";
 }
 
+// 6 déc. 2026 : adresse sans les paramètres de suivi (?s=, utm_…) pour que la bonne page s'ouvre
+// (#/pro?s=whatsapp ouvrait l'accueil) ; les autres paramètres (parrain…) restent.
+export function hashSansSuivi(hash = "") {
+  const h = String(hash || "");
+  const i = h.indexOf("?");
+  if (i < 0) return h;
+  try {
+    const p = new URLSearchParams(h.slice(i + 1));
+    let change = false;
+    for (const k of [...p.keys()]) if (k === "s" || k.startsWith("utm_")) { p.delete(k); change = true; }
+    if (!change) return h;
+    const reste = p.toString();
+    return h.slice(0, i) + (reste ? `?${reste}` : "");
+  } catch { return h; }
+}
+
 // Événement à écrire (validé comme dans les règles)
 export function evenement({ lieu, ref, type, source, jour }) {
   if (!["annuaire", "vitrine", "site"].includes(lieu)) return null;

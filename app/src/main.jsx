@@ -91,3 +91,7 @@ createRoot(document.getElementById("root")).render(
     )}
   </Filet>
 );
+
+// 6 déc. 2026 (Rebecca) : chaque visite du site est comptée toute seule (pages, clics WhatsApp…, provenance),
+// sans lien spécial. Chargé après l'affichage pour ne rien ralentir.
+setTimeout(() => { import("./statsBase.js").then((m) => m.suivreSite()).catch(() => {}); }, 800);

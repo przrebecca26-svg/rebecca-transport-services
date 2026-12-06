@@ -1,6 +1,6 @@
 // 4 déc. 2026 : statistiques des partenaires (provenance, agrégation, bilan, liens suivis)
 import { section, test, egal, vrai } from "./outils.mjs";
-import { sourceDepuis, evenement, typeDuLien, agregerStats, messageBilanPro, liensSuivis } from "../src/pricing/statsPros.js";
+import { sourceDepuis, evenement, typeDuLien, agregerStats, messageBilanPro, liensSuivis, pageDuSite, agregerSite, nomPage } from "../src/pricing/statsPros.js";
 section("Statistiques des partenaires");
 test("provenance : paramètre d'abord, sinon le site d'origine", () => {
   egal(sourceDepuis({ search: "?s=insta" }), "insta");
@@ -41,4 +41,49 @@ test("agrégation par partenaire (vitrine rattachée par son adresse)", () => {
 test("liens suivis", () => {
   const l = liensSuivis({ adresseVitrine: "lola", proId: "p1" });
   egal(l[0].vitrine, "https://rebeccaservices.com/p/lola?s=insta"); egal(l[0].annuaire, "https://rebeccaservices.com/?s=insta#/pros/p1");
+});
+
+// 6 déc. 2026 : tout le site, compté automatiquement
+test("provenance reconnue toute seule dans les navigateurs d'Instagram, Facebook et TikTok", () => {
+  egal(sourceDepuis({ ua: "Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit Mobile/15E148 Instagram 357.0.0" }), "insta");
+  egal(sourceDepuis({ ua: "Mozilla/5.0 (iPhone) Mobile/15E148 [FBAN/FBIOS;FBAV/480.0]" }), "facebook");
+  egal(sourceDepuis({ ua: "Mozilla/5.0 (Linux; Android 14) musical_ly_2023" }), "tiktok");
+  egal(sourceDepuis({ ua: "Mozilla/5.0 (iPhone) Safari/604.1" }), "direct");
+  egal(sourceDepuis({ search: "?s=perso", ua: "Instagram 300" }), "perso"); // le lien suivi reste prioritaire
+});
+test("page du site, sans code privé, admin et aperçus exclus", () => {
+  egal(pageDuSite({ pathname: "/", hash: "" }), "accueil");
+  egal(pageDuSite({ hash: "#services" }), "accueil");
+  egal(pageDuSite({ hash: "#/pros" }), "pros");
+  egal(pageDuSite({ hash: "#/pros/abc123?s=insta" }), "pros");
+  egal(pageDuSite({ hash: "#/rs/nails" }), "rs-nails");
+  egal(pageDuSite({ hash: "#/signer/AbCdEf1234567890XyZ1" }), "signer");
+  egal(pageDuSite({ pathname: "/p/beauty-lashes-by-lola" }), "p-beauty-lashes-by-lola");
+  egal(pageDuSite({ hash: "#/p/caprice-de-star" }), "p-caprice-de-star");
+  egal(pageDuSite({ hash: "#/admin/stats" }), null);
+  egal(pageDuSite({ hash: "#/apercu/AbCdEf1234567890XyZ1" }), null);
+  egal(nomPage("rs-nails"), "Nails Prestige"); egal(nomPage("p-lola"), "Vitrine /p/lola");
+});
+test("événements du site validés comme dans les règles v50", () => {
+  vrai(!!evenement({ lieu: "site", ref: "site", type: "visite", source: "insta", jour: "2026-12-06" }));
+  vrai(!!evenement({ lieu: "site", ref: "rs-nails", type: "page", source: "direct", jour: "2026-12-06" }));
+  vrai(!!evenement({ lieu: "site", ref: "accueil", type: "whatsapp", source: "direct", jour: "2026-12-06" }));
+  egal(evenement({ lieu: "vitrine", ref: "lola", type: "visite", source: "insta", jour: "2026-12-06" }), null);
+  egal(evenement({ lieu: "autre", ref: "x1", type: "vue", source: "insta", jour: "2026-12-06" }), null);
+});
+test("résumé du site, et le site ne se mélange pas aux partenaires", () => {
+  const evts = [
+    { lieu: "site", ref: "site", type: "visite", source: "insta", jour: "2026-12-06" },
+    { lieu: "site", ref: "site", type: "visite", source: "direct", jour: "2026-12-06" },
+    { lieu: "site", ref: "accueil", type: "page", source: "insta", jour: "2026-12-06" },
+    { lieu: "site", ref: "pros", type: "page", source: "insta", jour: "2026-12-06" },
+    { lieu: "site", ref: "accueil", type: "page", source: "direct", jour: "2026-12-06" },
+    { lieu: "site", ref: "accueil", type: "whatsapp", source: "direct", jour: "2026-12-06" },
+    { lieu: "site", ref: "site", type: "visite", source: "insta", jour: "2026-11-01" },
+    { lieu: "vitrine", ref: "lola", type: "vue", source: "insta", jour: "2026-12-06" },
+  ];
+  const r = agregerSite(evts, { du: "2026-12-01" });
+  egal(r.visites, 2); egal(r.pagesVues, 3); egal(r.pages, { accueil: 2, pros: 1 }); egal(r.sources, { insta: 1, direct: 1 }); egal(r.clics, { whatsapp: 1 });
+  const s = agregerStats(evts, { du: "2026-12-01" });
+  egal(s.lignes.length, 1); egal(s.total.lieux, { vitrine: 1 });
 });

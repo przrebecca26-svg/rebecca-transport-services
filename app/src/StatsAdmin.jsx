@@ -2,7 +2,7 @@ import { useMemo, useState } from "react";
 import { useStatsEvenements } from "./statsBase.js";
 import { useCategoriesPros, useDossiersPros, useStatsPros } from "./prosBase.js";
 import { usePagesAdmin } from "./pagesProBase.js";
-import { SOURCES, TYPES, agregerStats, liensSuivis, messageBilanPro, pct } from "./pricing/statsPros.js";
+import { SOURCES, TYPES, agregerSite, agregerStats, liensSuivis, messageBilanPro, nomPage, pct } from "./pricing/statsPros.js";
 import { lienWhatsApp } from "./pricing/navigation.js";
 
 // STATISTIQUES (4 déc. 2026, Rebecca 14 h 12) : vues et clics de l'annuaire et des vitrines, par catégorie,
@@ -52,6 +52,7 @@ export default function StatsAdmin() {
   const anciens = useStatsPros(true);
   const adresses = useMemo(() => Object.fromEntries((pages || []).filter((p) => p.proId).map((p) => [p.adresse, p.proId])), [pages]);
   const stats = useMemo(() => agregerStats(evts || [], { adresses, dossiers: dossiers || [], du, au }), [evts, adresses, dossiers, du, au]);
+  const site = useMemo(() => agregerSite(evts || [], { du, au }), [evts, du, au]);
   if (evts === null || !dossiers) return <p className="tb-note">Chargement des statistiques…</p>;
   const nomPro = (id) => ((dossiers || []).find((d) => d.id === id) || {}).nomCommercial || (id.startsWith("page:") ? `Page /p/${id.slice(5)}` : id);
   const nomCat = (id) => ((categories || []).find((c) => c.id === id) || {}).nom || (id === "autre" ? "Autres" : id);
@@ -115,7 +116,16 @@ export default function StatsAdmin() {
     <div>
       <h2 style={{ marginTop: 0 }}>📊 Statistiques</h2>
       <label className="champ"><span>Période</span><select value={periode} onChange={(e) => setPeriode(e.target.value)}>{PERIODES.map((x) => <option key={x.v} value={x.v}>{x.l}</option>)}</select></label>
-      <p className="tb-note">Annuaire et vitrines des partenaires. Tes propres visites (téléphone connecté à l'admin) ne comptent pas. Le détail par provenance démarre le 4 déc. 2026.</p>
+      <p className="tb-note">Tes propres visites (téléphone connecté à l'admin) ne comptent pas. Tout le site est compté depuis le 6 déc. 2026 ; l'annuaire et les vitrines depuis le 4 déc. 2026.</p>
+      <div className="pp-bloc">
+        <b>🌐 Tout le site</b>
+        <p className="tb-note" style={{ marginTop: 2 }}>Chaque personne qui ouvre le site, tout seul, sans lien spécial. Instagram, Facebook et TikTok sont reconnus automatiquement.</p>
+        <p style={{ margin: "4px 0" }}>🌐 <b>{site.visites}</b> visites · 📄 <b>{site.pagesVues}</b> pages vues · 💬 <b>{site.clics.whatsapp || 0}</b> WhatsApp · 📞 <b>{site.clics.appel || 0}</b> appels{site.clics.rdv ? ` · 📅 ${site.clics.rdv} rendez-vous` : ""}{site.clics.itineraire ? ` · 🧭 ${site.clics.itineraire} itinéraires` : ""}</p>
+        {site.visites ? (<><p className="tb-note" style={{ margin: "8px 0 2px" }}><b>D'où viennent les visiteurs</b></p><Barres obj={site.sources} noms={nomSource} total={site.visites} /></>) : <p className="tb-note">Pas encore de visite comptée sur cette période.</p>}
+        {site.pagesVues > 0 && (<><p className="tb-note" style={{ margin: "8px 0 2px" }}><b>Pages les plus vues</b></p><Barres obj={Object.fromEntries(Object.entries(site.pages).sort((a, b) => b[1] - a[1]).slice(0, 12))} noms={nomPage} total={site.pagesVues} /></>)}
+        {Object.keys(site.jours).length > 1 && (<><p className="tb-note" style={{ margin: "8px 0 2px" }}><b>Visites par jour</b></p>{Object.entries(site.jours).sort((a, b) => b[0].localeCompare(a[0])).slice(0, 14).map(([j, n]) => <p key={j} className="tb-note" style={{ margin: "1px 0" }}>{j.split("-").reverse().join("/")} : <b>{n}</b></p>)}</>)}
+      </div>
+      <h3 style={{ margin: "18px 0 6px" }}>🤝 Annuaire et vitrines des partenaires</h3>
       <div className="pp-bloc"><b>En bref</b><p style={{ margin: "4px 0" }}>👁 <b>{vues}</b> vues · 👆 <b>{clics}</b> clics{vues ? ` · ${pct(clics, vues)} de clics par vue` : ""} · annuaire {stats.total.lieux.annuaire || 0} / vitrines {stats.total.lieux.vitrine || 0}</p></div>
       <div className="pp-bloc"><b>Ce qu'ils ont fait</b>{totalEvts ? <Barres obj={stats.total.types} noms={nomType} total={totalEvts} /> : <p className="tb-note">Pas encore de données sur cette période.</p>}</div>
       <div className="pp-bloc"><b>D'où ils viennent</b>{totalEvts ? <Barres obj={stats.total.sources} noms={nomSource} total={totalEvts} /> : <p className="tb-note">—</p>}</div>

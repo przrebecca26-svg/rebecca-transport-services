@@ -27,6 +27,9 @@ export const TYPES = [
   { v: "itineraire", l: "Itinéraires", ic: "🧭" },
   { v: "commande", l: "Commandes en ligne", ic: "🛒" },
   { v: "partage", l: "Partages", ic: "🔗" },
+  // 6 déc. 2026 (Rebecca : « à chaque fois que quelqu'un rentre dans le site, ça me marque une vue ») : tout le site
+  { v: "visite", l: "Visites du site", ic: "🌐" },
+  { v: "page", l: "Pages vues", ic: "📄" },
 ];
 export const SOURCES_OK = SOURCES.map((s) => s.v);
 export const TYPES_OK = TYPES.map((t) => t.v);
@@ -34,12 +37,17 @@ const ALIAS = { ig: "insta", instagram: "insta", fb: "facebook", tt: "tiktok", w
 const nomSource = (v) => (SOURCES.find((s) => s.v === v) || {}).l || v;
 const nomType = (v) => (TYPES.find((t) => t.v === v) || {}).l || v;
 
-// D'où vient le visiteur : paramètre ?s= (ou utm_source) d'abord, sinon le site d'où il arrive
-export function sourceDepuis({ search = "", hash = "", referrer = "", hote = "" } = {}) {
+// D'où vient le visiteur : paramètre ?s= (ou utm_source) d'abord, puis le navigateur intégré d'Instagram, Facebook
+// ou TikTok (reconnu tout seul, sans lien spécial : 6 déc. 2026), sinon le site d'où il arrive
+export function sourceDepuis({ search = "", hash = "", referrer = "", hote = "", ua = "" } = {}) {
   const lire = (q) => { try { const p = new URLSearchParams(q); return (p.get("s") || p.get("utm_source") || "").toLowerCase().trim(); } catch { return ""; } };
   const brut = lire(search) || lire((hash.split("?")[1] || ""));
   const s = ALIAS[brut] || brut;
   if (SOURCES_OK.includes(s)) return s;
+  const u = String(ua || "");
+  if (/Instagram/i.test(u)) return "insta";
+  if (/FBAN|FBAV|FB_IAB|FBIOS|FB4A/.test(u)) return "facebook";
+  if (/musical_ly|TikTok|BytedanceWebview|trill_/i.test(u)) return "tiktok";
   const r = String(referrer || "").toLowerCase();
   if (!r) return "direct";
   if (/instagram\.com/.test(r)) return "insta";
@@ -54,9 +62,10 @@ export function sourceDepuis({ search = "", hash = "", referrer = "", hote = "" 
 
 // Événement à écrire (validé comme dans les règles)
 export function evenement({ lieu, ref, type, source, jour }) {
-  if (!["annuaire", "vitrine"].includes(lieu)) return null;
+  if (!["annuaire", "vitrine", "site"].includes(lieu)) return null;
   if (!/^[A-Za-z0-9_-]{2,60}$/.test(String(ref || ""))) return null;
   if (!TYPES_OK.includes(type)) return null;
+  if ((type === "visite" || type === "page") && lieu !== "site") return null;
   if (!/^\d{4}-\d{2}-\d{2}$/.test(jour || "")) return null;
   return { lieu, ref, type, source: SOURCES_OK.includes(source) ? source : "direct", jour };
 }
@@ -85,6 +94,7 @@ export function agregerStats(evts = [], { adresses = {}, dossiers = [], du = "",
   const parCategorie = {};
   for (const e of evts || []) {
     if (!e || !e.jour || e.jour < du || e.jour > au) continue;
+    if (e.lieu === "site") continue; // tout le site : voir agregerSite
     const proId = e.lieu === "vitrine" ? adresses[e.ref] || `page:${e.ref}` : e.ref;
     const p = parPro[proId] || (parPro[proId] = { proId, types: {}, sources: {}, lieux: {}, croise: {}, jours: {}, total: 0 });
     plus(p.types, e.type); plus(p.sources, e.source); plus(p.lieux, e.lieu); plus(p.jours, e.jour); p.total++;
@@ -101,6 +111,39 @@ export function agregerStats(evts = [], { adresses = {}, dossiers = [], du = "",
     meilleureSource: Object.entries(p.sources).sort((a, b) => b[1] - a[1])[0]?.[0] || "",
   })).sort((a, b) => b.total - a.total);
   return { lignes, total, parCategorie };
+}
+
+// ---------- Tout le site (6 déc. 2026) ----------
+// Page du site d'après l'adresse, sans aucun code privé (on garde seulement le 1er mot : #/signer/CODE -> « signer »)
+export function pageDuSite({ pathname = "/", hash = "" } = {}) {
+  const v = /^\/p\/([a-z0-9][a-z0-9-]{1,38}[a-z0-9])\/?$/.exec(pathname || "") || /^#\/p\/([a-z0-9][a-z0-9-]{1,38}[a-z0-9])(?:[/?]|$)/.exec(hash || "");
+  if (v) return `p-${v[1]}`;
+  const h = String(hash || "");
+  if (!h.startsWith("#/")) return "accueil";
+  const morceaux = h.slice(2).split("?")[0].split("/");
+  const m = (morceaux[0] || "").toLowerCase().replace(/[^a-z0-9-]/g, "").slice(0, 30);
+  if (!m) return "accueil";
+  if (m === "admin" || m === "apercu") return null; // l'admin et les aperçus privés ne comptent jamais
+  if (m === "rs") { const a = (morceaux[1] || "").toLowerCase().replace(/[^a-z0-9-]/g, "").slice(0, 20); return a ? `rs-${a}` : "rs"; }
+  return m.length >= 2 ? m : "accueil";
+}
+const NOMS_PAGES = {
+  accueil: "Accueil", pros: "Annuaire des professionnels", restaurants: "Restaurants partenaires", "restaurant-partenaire": "Inscription restaurant",
+  partenaire: "Devenir partenaire", pro: "Inscription des pros", ramassage: "Ramassage scolaire", cadeau: "Carte cadeau", avis: "Laisser un avis",
+  compte: "Espace client", "rs-nails": "Nails Prestige", "rs-hair": "Prestige Hair", "rs-regenx": "RegenX", "rs-slim": "Slim & Lift",
+  "rs-epoxy": "Boutique Epoxy", "rs-digital": "Digital & Applications", "rs-transport": "Transport & livraison", legal: "Mentions légales",
+};
+export const nomPage = (k) => NOMS_PAGES[k] || (String(k).startsWith("p-") ? `Vitrine /p/${String(k).slice(2)}` : `#/${k}`);
+// Résumé du site : visites (une par visiteur et par visite), pages vues, clics, provenance des visites, pages, jours
+export function agregerSite(evts = [], { du = "", au = "9999-12-31" } = {}) {
+  const r = { visites: 0, pagesVues: 0, clics: {}, sources: {}, pages: {}, jours: {} };
+  for (const e of evts || []) {
+    if (!e || e.lieu !== "site" || !e.jour || e.jour < du || e.jour > au) continue;
+    if (e.type === "visite") { r.visites++; plus(r.sources, e.source); plus(r.jours, e.jour); }
+    else if (e.type === "page") { r.pagesVues++; plus(r.pages, e.ref); }
+    else plus(r.clics, e.type);
+  }
+  return r;
 }
 
 export const pct = (n, sur) => (sur ? `${Math.round((n / sur) * 100)} %` : "0 %");

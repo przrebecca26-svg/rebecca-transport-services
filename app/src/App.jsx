@@ -581,6 +581,13 @@ export default function App() {
     setEcran(e);
     window.scrollTo(0, 0);
   };
+  // 6 déc. 2026 : bouton « ← Accueil » flottant (components/BoutonAccueil.jsx) — il sait quel écran est ouvert
+  useEffect(() => { window.dispatchEvent(new CustomEvent("rs-ecran", { detail: ecran.nom })); }, [ecran.nom]);
+  useEffect(() => {
+    const v = () => setEcran({ nom: "accueil" });
+    window.addEventListener("rs-vers-accueil", v);
+    return () => window.removeEventListener("rs-vers-accueil", v);
+  }, []);
   const versCompte = (ongletInitial, vueInitiale) => aller({ nom: "compte", ongletInitial, vueInitiale });
   const versFormulaire = (service, depart) => {
     const s = SERVICES.find((x) => x.id === service);

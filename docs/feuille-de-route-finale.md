@@ -9,7 +9,8 @@ Légende : ✅ déployé et vérifié · ⬜ à faire · 🟡 geste ou essai de 
 **Fait et en ligne depuis le 3 déc.** : PR #282 à #374 (détail : `docs/cahier-des-charges.md` § 12 quater à 12 untricies). Dernières : statistiques de tout le site (#374, règles v50 publiées le 6 déc.), traduction gratuite (#370, #371), reste à encaisser (#368), paiement en deux moyens (#366), courses à plusieurs adresses (#357 à #364).
 
 ### Claude (développement)
-- Aucun développement en attente. Proposé, à la demande : compter aussi les prestations ouvertes depuis l'accueil (aujourd'hui comptées « Accueil »).
+- Appli mobile prête (PR #380, #381, `docs/appli-mobile.md`) : à la création des comptes, Claude fait la clé de signature, le fichier Google Play signé, la page de confidentialité à adresse directe, puis l'envoi Apple.
+- Aucun autre développement en attente. Proposé, à la demande : compter aussi les prestations ouvertes depuis l'accueil (aujourd'hui comptées « Accueil »).
 
 ### Rebecca — sur le site (🟡)
 1. Statistiques : faire ouvrir le site par quelqu'un d'autre (lien de la bio Instagram) et vérifier la carte « 🌐 Tout le site ».
@@ -19,6 +20,11 @@ Légende : ✅ déployé et vérifié · ⬜ à faire · 🟡 geste ou essai de 
 5. Remettre les 2 textes d'argumentaire archivés par erreur (Documents et archives › Archivés › « Sortir des archives »).
 6. Epoxy : Boîte de rangement à maquillage quand les photos sont prêtes ; « 📦 Livrée » au fil des livraisons.
 7. Essais réels : agenda iPhone (exemples si anomalie), un vrai Android et une tablette.
+
+### Rebecca — appli mobile
+- 🟡 Jérémy : appli installée par fichier sur son Samsung (6 déc.) — dire si l'installation et la connexion marchent.
+- ⬜ Google Play : créer le compte développeur (25 $), puis réunir 12 testeurs avec une adresse Gmail pour le test fermé de 14 jours.
+- ⬜ App Store : compte Apple Developer (99 $/an), le mois prochain.
 
 ### Rebecca — décisions (⏸)
 - Version hébraïque (prête, cachée, aperçu `/?he=apercu`) : la faire relire par quelqu'un qui lit l'hébreu, puis l'activer dans Pages du site.

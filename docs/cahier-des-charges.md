@@ -732,3 +732,12 @@ Tests 1767/1767.
   - Tests 1790/1790.
 - Limite : la validité de 6 mois du crédit est affichée ; le crédit expiré n'est pas retiré automatiquement du solde (Rebecca corrige si besoin).
 
+### 12 tritricies. 6 déc. 2026, 14 h 38 → 15 h — appli mobile (Google Play, App Store) et page « Se connecter » (PR #380, #381)
+
+- **Demande de Rebecca** : préparer l'appli d'avance pour Google Play (compte à 25 $ possible tout de suite) et l'App Store (99 $ par an, sans doute le mois prochain), pour n'avoir plus qu'à publier ; d'abord Android pour Jérémy (Samsung).
+- **Décision de Rebecca (14 h 44) : une seule appli pour tout le monde** (clientes, Rebecca et Jérémy, pros avec leur espace, restaurants).
+- **PR #380** : dossier `appli-mobile/` (Capacitor 7), appli « Rebecca Services » (`com.rebeccaservices.app`) qui ouvre rebeccaservices.com (toute modification du site arrive dans l'appli sans republier) ; icônes et écran de démarrage depuis le médaillon ; projets Android et iOS prêts ; workflow GitHub « Appli mobile » (lancement à la main). Mode d'emploi, étapes de publication et textes de la fiche : `docs/appli-mobile.md`.
+- **PR #381 (déployée 6b1559ca et vérifiée en ligne)** : page **« 🔑 Se connecter »** (#/connexion, lien en bas du site) : cliente (Mon compte) · professionnel partenaire, équipe et coursiers (connexion de l'admin, chacun dans son espace) · restaurant partenaire (lien privé collé une fois, gardé sur le téléphone ; aussi gardé quand il ouvre son espace).
+- **Construction vérifiée** (workflow du 6 déc., run 47651283963) : Android ✅ (fichier « Rebecca Services.apk » envoyé à Rebecca, transmis à Jérémy à 15 h 05 — essai sur Samsung à confirmer) ; iOS ✅ (compilation pour le simulateur, sans compte Apple).
+- **Reste pour publier** (rien à refaire dans l'appli) : Google Play — compte (25 $), vérification d'identité, clé de signature de publication et fichier AAB signé (Claude), fiche, test fermé **12 testeurs pendant 14 jours** (règle Google pour les comptes personnels récents), puis demande de production ; App Store — compte (99 $/an), certificats, envoi, captures ; **page de confidentialité avec une adresse directe** à ajouter (demandée par les deux magasins). Connexion dans l'appli : e-mail + mot de passe (« avec Google » bloqué par Google dans ce type d'appli).
+

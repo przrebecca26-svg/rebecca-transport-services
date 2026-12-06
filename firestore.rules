@@ -1,4 +1,7 @@
 rules_version = '2';
+// Regles Rebecca Services v51 (6 decembre 2026) = v50 + un seul changement, dans « restos » :
+//   - fidelite des restaurants : le document restos/{cle} peut porter « fidelite » (mois, niveau, remise de 0 a 50 %,
+//     prioritaire), ecrit par Rebecca seule, lu par le restaurant (ses prix). Rien d'autre ne change.
 // Regles Rebecca Services v50 (6 decembre 2026) = v49 + un seul changement, dans « statsEvenements » :
 //   - statistiques de TOUT LE SITE : lieu « site » en plus de « annuaire » et « vitrine », et deux types en plus,
 //     « visite » et « page ». Toujours anonyme (aucune donnee du visiteur), lu par Rebecca seule. Rien d'autre ne change.
@@ -1372,7 +1375,13 @@ service cloud.firestore {
       allow delete: if estAdmin();
       allow create, update: if estAdmin()
         && cle.matches("^[A-Za-z0-9]{20,40}$")
-        && request.resource.data.keys().hasOnly(["nom", "telephone", "adresse", "tarifs", "moyen", "ficheId", "actif", "majLe", "formule", "creneaux", "tarifsA"])
+        && request.resource.data.keys().hasOnly(["nom", "telephone", "adresse", "tarifs", "moyen", "ficheId", "actif", "majLe", "formule", "creneaux", "tarifsA", "fidelite"])
+        && (!("fidelite" in request.resource.data) || (request.resource.data.fidelite is map
+          && request.resource.data.fidelite.keys().hasOnly(["mois", "niveau", "remise", "prioritaire"])
+          && request.resource.data.fidelite.mois is string && request.resource.data.fidelite.mois.matches("^[0-9]{4}-[0-9]{2}$")
+          && request.resource.data.fidelite.niveau is string && request.resource.data.fidelite.niveau.size() <= 20
+          && request.resource.data.fidelite.remise is number && request.resource.data.fidelite.remise >= 0 && request.resource.data.fidelite.remise <= 50
+          && request.resource.data.fidelite.prioritaire is bool))
         && (!("formule" in request.resource.data) || request.resource.data.formule in ["A", "B", "AB"])
         && (!("creneaux" in request.resource.data) || (request.resource.data.creneaux is string && request.resource.data.creneaux.size() <= 200))
         && (!("tarifsA" in request.resource.data) || request.resource.data.tarifsA is map)

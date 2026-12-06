@@ -1,12 +1,13 @@
 // FIDÉLITÉ (18 nov. 2026, suggestion validée par Rebecca) : la 10e course est offerte.
-// Comptent : les courses du coursier et du transport (livraison, courses, déménagement, transport, aéroport,
-// Hatan & Kala, mise à disposition), terminées, au nom du même client (compte ou téléphone).
+// Comptent (6 déc. 2026) : les courses du coursier (livraison, courses, déménagement), terminées, au nom du même client (compte ou téléphone).
 // Ne comptent pas : le ramassage scolaire (forfaits), la beauté, l'Epoxy, le Digital.
 import { cleClient } from "./clients.js";
 // 19 nov. 2026 : les livraisons des restaurants partenaires ne comptent pas (payées avec leur relevé)
 const deResto = (d) => !!(d && d.details && d.details.commandeResto);
 
-export const SERVICES_FIDELITE = ["livraison", "courses", "demenagement", "transport", "aeroport", "hatan_kala", "attente"];
+// 6 déc. 2026 (Rebecca) : « pas pour un transport » -> seulement le coursier (livraison, courses, déménagement) ;
+// le transport de personnes (transport, aéroport, Hatan & Kala, mise à disposition) ne compte plus.
+export const SERVICES_FIDELITE = ["livraison", "courses", "demenagement"];
 export const TOUS_LES = 10;
 const ordre = (d) => `${d.date || ""} ${d.heure || ""} ${d.id || ""}`;
 
@@ -34,4 +35,4 @@ export function champsOffrir(d) {
 }
 
 export const messageFidelite = (prenom) =>
-  `Bonjour ${prenom || ""}, c'est votre 10e course avec Rebecca Services : elle vous est offerte 🎁 Merci pour votre fidélité ! Rebecca`;
+  `Bonjour ${prenom || ""}, c'est votre 10e course de coursier avec Rebecca Services : elle vous est offerte 🎁 Merci pour votre fidélité ! Rebecca`;

@@ -1,4 +1,6 @@
-import { CADEAU_PARRAINAGE, lienParrainage, messageParrainage } from "./pricing/suiteClient.js";
+import { lienParrainage, messageParrainage } from "./pricing/suiteClient.js";
+import { texteParrainageClient } from "./pricing/programmesClients.js";
+import { useProgrammes } from "./programmesBase.js";
 import { useEffect, useState } from "react";
 import { collection, doc, getDoc, getDocs, query, where } from "firebase/firestore";
 import { db } from "./firebase.js";
@@ -20,6 +22,7 @@ async function lireCode(user, code) {
 export default function ComptePromos({ client }) {
   const { user } = client;
   const [codes, setCodes] = useState(null);
+  const programmes = useProgrammes();
   const [erreur, setErreur] = useState("");
 
   useEffect(() => {
@@ -54,7 +57,7 @@ export default function ComptePromos({ client }) {
     <div className="promos">
       <div className="bloc">
         <h3>🎁 Parrainez une amie</h3>
-        <p className="aide">Partagez votre lien : quand une amie réserve avec et que sa première course est faite, vous recevez {CADEAU_PARRAINAGE} ₪ de crédit sur votre compte.</p>
+        <p className="aide">{texteParrainageClient(programmes.parrainage)}</p>
         <p dir="ltr" style={{ wordBreak: "break-all" }}><small>{lienP}</small></p>
         <div className="pourboire-boutons">
           {partager && <a className="actif" href={partager} target="_blank" rel="noopener noreferrer">Partager sur WhatsApp</a>}

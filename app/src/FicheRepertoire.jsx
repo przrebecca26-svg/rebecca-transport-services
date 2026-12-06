@@ -18,6 +18,8 @@ import { contratPdf, libelleFormuleResto, numeroContrat } from "./pricing/contra
 import { ajouterHistorique, avenantPdf, historiqueAvenants, libelleStatutAvenant, ligneHistorique, texteAvenant } from "./pricing/avenantResto.js";
 import { partagerPdf } from "./pricing/pdfSimple.js";
 import { restoDepuisFiche } from "./pricing/restos.js";
+import { fideliteValidee, livraisonsDuMois, moisPrecedent, niveauPour, nomNiveau } from "./pricing/programmesClients.js";
+import { useProgrammes } from "./programmesBase.js";
 import { envoyerEmailA } from "./mailClient.js";
 import { nouvelIdCompte, soldeCompte } from "./pricing/comptesEntreNous.js";
 import { releveDuMois } from "./pricing/suiteClient.js";
@@ -250,7 +252,7 @@ export default function FicheRepertoire({ entree, demandes, mouvements, estAdmin
         </section>
       )}
 
-      {ongletVu === "contrat" && estResto && f && <FormuleContrat f={f} changer={changer} />}
+      {ongletVu === "contrat" && estResto && f && <FormuleContrat f={f} changer={changer} liste={liste} />}
       {ongletVu === "suivi" && estAdmin && <SuiviBeaute cle={entree.cle} />}
       {ongletVu === "clientsResto" && estResto && <ClientsResto f={f} liste={liste} rep={rep} changer={changer} toutes={demandes || []} />}
       {ongletVu === "finances" && <FinancesFiche e={e} liste={liste} mouvements={mouvements || []} comptes={estAdmin ? comptes : []} familles={rep.familles} estAdmin={estAdmin} qui={qui} membres={membres} />}
@@ -666,12 +668,53 @@ function ReleveCommercant({ e, liste, mouvements }) {
   );
 }
 
+// 6 déc. 2026 (Rebecca) : fidélité des restaurants — livraisons du mois précédent -> niveau Partner / Silver / Gold /
+// VIP ; Rebecca coche « tout payé à l'heure » et valide le niveau du mois (remise sur ses livraisons, non cumulable
+// avec le palier volume : le plus favorable). Enregistrer la fiche met son espace à jour (règles v51).
+const moisFr = (m) => { const [a, mo] = String(m).split("-"); return `${["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"][Number(mo) - 1] || mo} ${a}`; };
+function FideliteResto({ f, c, changer, liste }) {
+  const reglages = useProgrammes();
+  const [paye, setPaye] = useState(false);
+  if (!reglages.fidelite.actif) return null;
+  const auj = new Date().toLocaleDateString("sv-SE", { timeZone: "Asia/Jerusalem" });
+  const ceMois = auj.slice(0, 7);
+  const avant = moisPrecedent(auj);
+  const n = livraisonsDuMois(liste, c.lienResto, avant);
+  const niveau = niveauPour(n, reglages);
+  const actuelle = c.fidelite && c.fidelite.mois === ceMois ? c.fidelite : null;
+  const valider = () => {
+    const v = fideliteValidee(niveau, ceMois);
+    if (v) changer({ ...f, contratPro: { ...c, fidelite: v } });
+  };
+  const retirer = () => { const { fidelite: _x, ...reste } = c; changer({ ...f, contratPro: reste }); }; // eslint-disable-line no-unused-vars
+  return (
+    <div className="bloc">
+      <p className="rp-type">🏅 Fidélité</p>
+      <p className="tdb-note">{moisFr(avant)} : <b>{n}</b> livraison{n > 1 ? "s" : ""} terminée{n > 1 ? "s" : ""} → niveau <b>{niveau ? niveau.nom : "aucun"}</b>{niveau && niveau.remise ? ` (−${niveau.remise} %${niveau.prioritaire ? " + créneaux prioritaires" : ""})` : ""}.</p>
+      {actuelle ? (
+        <>
+          <p>✓ {moisFr(ceMois)} : niveau <b>{nomNiveau(actuelle.niveau, reglages)}</b>{actuelle.remise ? `, −${actuelle.remise} % sur ses livraisons` : ""}{actuelle.prioritaire ? ", créneaux prioritaires" : ""}.</p>
+          <button type="button" className="tb-bouton tb-clair" onClick={retirer}>Retirer l'avantage de ce mois</button>
+        </>
+      ) : niveau && niveau.remise > 0 ? (
+        <>
+          <label className="tdb-note" style={{ display: "flex", gap: 8, alignItems: "center" }}><input type="checkbox" checked={paye} onChange={(e) => setPaye(e.target.checked)} /> Toutes ses livraisons de {moisFr(avant)} sont payées, à l'heure</label>
+          <button type="button" className="tb-bouton" disabled={!paye} onClick={valider}>Valider {niveau.nom} pour {moisFr(ceMois)} (−{niveau.remise} %)</button>
+        </>
+      ) : (
+        <p className="tdb-note">Pas d'avantage ce mois-ci (Silver dès {(reglages.fidelite.niveaux.find((x) => x.id === "silver") || {}).min} livraisons dans le mois).</p>
+      )}
+      <p className="tdb-note">Puis « Enregistrer » la fiche : son espace et ses prix se mettent à jour. Non cumulable avec le palier volume (le prix le plus bas s'applique).</p>
+    </div>
+  );
+}
+
 // 20 nov. 2026 (Rebecca) : onglet « Formule et contrat » d'un restaurant partenaire.
 // Le contrat signé (date, validé, PDF), chaque changement de formule (avenant : accepté, refusé ou fait par
 // Rebecca, avec la date et le PDF), la demande en attente, puis la formule et les prix, modifiables.
 // Le restaurant change sa formule depuis son espace (« 📄 Ma formule ») ; Rebecca ici : les deux s'adaptent.
 const dt = (s) => (s ? String(s).slice(0, 10).split("-").reverse().join("/") : "");
-function FormuleContrat({ f, changer }) {
+function FormuleContrat({ f, changer, liste = [] }) {
   const r = f.resto || {};
   const c = contratDe(f);
   const [contrat, setContrat] = useState(undefined);
@@ -700,6 +743,7 @@ function FormuleContrat({ f, changer }) {
   const historique = historiqueAvenants(f.contratPro);
   return (
     <section className="tdb-bloc">
+      <FideliteResto f={f} c={c} changer={changer} liste={liste} />
       <div className="bloc">
         <p className="rp-type">📄 Contrat</p>
         {contrat === undefined && <p className="tdb-note">Chargement…</p>}

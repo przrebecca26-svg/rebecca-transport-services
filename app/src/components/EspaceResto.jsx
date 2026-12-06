@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { fideliteDuJour, nomNiveau } from "../pricing/programmesClients.js";
 import { addDoc, collection, doc, onSnapshot, query, serverTimestamp, updateDoc, where } from "firebase/firestore";
 import { db } from "../firebase.js";
 import AddressField from "./AddressField.jsx";
@@ -174,6 +175,7 @@ export default function EspaceResto({ cle, onAccueil }) {
   return (
     <section className="carte-service espace-resto" style={{ margin: 16 }}>
       <h2>🍕 {resto.nom}</h2>
+      {fideliteDuJour(resto, jour) && <p className="rp-type">🏅 Fidélité : niveau {nomNiveau(resto.fidelite.niveau)} ce mois-ci, −{resto.fidelite.remise} % sur vos livraisons{resto.fidelite.prioritaire ? " et créneaux prioritaires" : ""}. Merci !</p>}
       <p className="tb-note">Votre espace livraison Rebecca Services</p>
       {resto.tarifs && (
         <details style={{ marginTop: 6 }}>

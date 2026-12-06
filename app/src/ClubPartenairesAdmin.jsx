@@ -6,6 +6,8 @@ import {
 import { enregistrerReglagesClub, modifierRegistreClub, synchroniserEspacesClub, useRegistreClub, useReglagesClub } from "./clubBase.js";
 import { aujourdhuiIsrael, modifierDossier } from "./prosBase.js";
 import { lienWhatsApp } from "./pricing/navigation.js";
+import { lireProgrammes } from "./pricing/programmesClients.js";
+import { enregistrerProgrammes, useProgrammes } from "./programmesBase.js";
 
 // CLUB PARTENAIRES (admin) - 3 déc. 2026, décision de Rebecca (17 h 48). Réglages du programme, récompenses à valider,
 // parrains et filleuls, crédits, mises en avant, alertes (autoparrainage, doublons), présentation commerciale.
@@ -152,6 +154,7 @@ export default function ClubPartenairesAdmin({ dossiers, comptes, categories }) 
         {sync && <p className="tb-note" role="status">{sync}</p>}
       </div>
       <Reglages key={JSON.stringify(reglages)} reglages={reglages} />
+      <ReglagesClients />
       <div className="pp-bloc">
         <h3>🕓 À valider ({aValider.length})</h3>
         {!aValider.length && <p className="tb-note">Rien à valider pour l'instant.</p>}
@@ -190,3 +193,47 @@ export default function ClubPartenairesAdmin({ dossiers, comptes, categories }) 
     </section>
   );
 }
+
+// 6 déc. 2026 (Rebecca) : parrainage des particuliers et fidélité des restaurants — chiffres réglables.
+// Le parrainage se gère dans Demandes (fiche de la demande de la filleule), la fidélité dans la fiche du restaurant.
+function ReglagesClients() {
+  const r = useProgrammes();
+  const [f, setF] = useState(null);
+  const [info, setInfo] = useState("");
+  const v = f || r;
+  const p = v.parrainage;
+  const majP = (k, x) => setF({ ...v, parrainage: { ...p, [k]: x } });
+  const majN = (id, k, x) => setF({ ...v, fidelite: { ...v.fidelite, niveaux: v.fidelite.niveaux.map((n) => (n.id === id ? { ...n, [k]: x } : n)) } });
+  const champ = (label, val, onChange) => (
+    <label className="champ" style={{ display: "flex", gap: 8, alignItems: "center", justifyContent: "space-between" }}><span>{label}</span><input inputMode="decimal" value={val} onChange={(e) => onChange(e.target.value)} style={{ width: 90 }} /></label>
+  );
+  const enregistrer = async () => {
+    try { await enregistrerProgrammes(lireProgrammes(v)); setF(null); setInfo("✓ Enregistré."); } catch { setInfo("Enregistrement impossible (connexion)."); }
+  };
+  return (
+    <details className="pp-bloc">
+      <summary style={{ cursor: "pointer", fontWeight: 600 }}>👩‍👧 Particuliers (parrainage) et 🏅 restaurants (fidélité)</summary>
+      <p className="tb-note">Parrainage : la filleule a une réduction sur sa 1re prestation ; la marraine reçoit un crédit quand la filleule a fait assez de prestations. Tout se valide dans Demandes (bloc « 🎁 Parrainage »). Fidélité : niveau du mois validé dans la fiche du restaurant (onglet Formule et contrat).</p>
+      <label className="champ" style={{ display: "flex", gap: 8, alignItems: "center" }}><input type="checkbox" checked={p.actif} onChange={(e) => majP("actif", e.target.checked)} /> Parrainage des particuliers actif</label>
+      {champ("Réduction de la filleule (₪)", p.filleul, (x) => majP("filleul", x))}
+      {champ("… sur une 1re prestation d'au moins (₪)", p.minimumFilleul, (x) => majP("minimumFilleul", x))}
+      {champ("Crédit de la marraine (₪)", p.parrain, (x) => majP("parrain", x))}
+      {champ("… après combien de prestations de la filleule", p.prestations, (x) => majP("prestations", x))}
+      {champ("… et combien payés par la filleule (₪)", p.montant, (x) => majP("montant", x))}
+      {champ("Récompenses par mois au plus, par marraine", p.plafondMois, (x) => majP("plafondMois", x))}
+      {champ("Validité du crédit (mois)", p.validiteMois, (x) => majP("validiteMois", x))}
+      <label className="champ" style={{ display: "flex", gap: 8, alignItems: "center", marginTop: 10 }}><input type="checkbox" checked={v.fidelite.actif} onChange={(e) => setF({ ...v, fidelite: { ...v.fidelite, actif: e.target.checked } })} /> Fidélité des restaurants active</label>
+      {v.fidelite.niveaux.map((n) => (
+        <div key={n.id} style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
+          <b style={{ minWidth: 110 }}>{n.nom}</b>
+          <label className="tb-note">dès <input inputMode="numeric" value={n.min} onChange={(e) => majN(n.id, "min", e.target.value)} style={{ width: 56 }} /> livraisons</label>
+          <label className="tb-note">remise <input inputMode="decimal" value={n.remise} onChange={(e) => majN(n.id, "remise", e.target.value)} style={{ width: 50 }} /> %</label>
+          {n.prioritaire && <span className="tb-note">+ créneaux prioritaires</span>}
+        </div>
+      ))}
+      <div className="tb-actions"><button type="button" className="tb-bouton" disabled={!f} onClick={enregistrer}>Enregistrer</button></div>
+      {info && <p className="tb-note" role="status">{info}</p>}
+    </details>
+  );
+}
+

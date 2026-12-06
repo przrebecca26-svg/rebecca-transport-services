@@ -182,7 +182,7 @@ export default function CompteCredit({ client, solde, onSolde }) {
           <ul className="credit-liste">
             {mouvements.map((m) => (
               <li key={m.id}>
-                <span>{LIBELLES[m.kind] || "Mouvement"}{m.date ? " · " + dateFr(m.date) : ""}</span>
+                <span>{LIBELLES[m.kind] || "Mouvement"}{m.date ? " · " + dateFr(m.date) : ""}{m.expireLe ? ` · valable jusqu'au ${String(m.expireLe).split("-").reverse().join("/")}` : ""}</span>
                 <strong className={m.montant < 0 ? "neg" : "pos"}>{m.montant > 0 ? "+" : ""}{m.montant} ₪</strong>
               </li>
             ))}

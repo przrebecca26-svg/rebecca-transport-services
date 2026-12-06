@@ -23,7 +23,8 @@ import { rattraperTousLesSuivis, synchroniserSuivi } from "./suiviClient.js";
 import PaiementsCourse from "./PaiementsCourse.jsx";
 import AjoutManuel, { Remerciement } from "./AjoutManuel.jsx";
 import { argentDansListe, etatDansListe, versRefaire } from "./pricing/finCourse.js";
-import { CADEAU_PARRAINAGE, cadeauAOffrir } from "./pricing/suiteClient.js";
+import { champsReductionFilleul, etatParrainage } from "./pricing/programmesClients.js";
+import { useProgrammes } from "./programmesBase.js";
 import { LIBELLE_ORIGINE, prenomDe } from "./pricing/ajoutManuel.js";
 import { messageDevisDemande } from "./pricing/devisRapide.js";
 import QuiFait from "./components/QuiFait.jsx";
@@ -335,31 +336,55 @@ function Fidelite({ d, toutes, admin }) {
   );
 }
 
-function CadeauParrainage({ d }) {
+// 6 déc. 2026 (Rebecca) : nouveau parrainage des particuliers (remplace celui du 17 nov.) — réduction de la filleule
+// sur sa 1re prestation, crédit de la marraine quand la filleule a fait N prestations et payé X ₪, plafond par mois,
+// validité ; chaque geste est validé par Rebecca. Chiffres : Club Partenaires › Particuliers et restaurants.
+function CadeauParrainage({ d, toutes, admin }) {
   const [marraine, setMarraine] = useState(null);
   const [info, setInfo] = useState("");
+  const reglages = useProgrammes();
   const parrain = d.details && d.details.parrain;
   useEffect(() => {
     if (!parrain) return;
     getDoc(doc(db, "clients", parrain)).then((x) => setMarraine(x.exists() ? x.data() : {})).catch(() => setMarraine({}));
   }, [parrain]);
   if (!parrain) return null;
+  const auj = new Date().toLocaleDateString("sv-SE", { timeZone: "Asia/Jerusalem" });
+  const e = etatParrainage({ d, demandes: toutes || [], marraine, reglages, aujourdhui: auj });
+  if (!e) return null;
+  const r = e.reglages;
   const nom = marraine ? [marraine.prenom, marraine.nom].filter(Boolean).join(" ") || "sa marraine" : "…";
   const offrir = async () => {
     try {
-      await addDoc(collection(db, "creditMouvements"), { uid: parrain, kind: "parrainage", montant: CADEAU_PARRAINAGE, resId: d.id, creeLe: serverTimestamp() });
-      await updateDoc(doc(db, "demandes", d.id), { parrainageOffertLe: new Date().toLocaleDateString("sv-SE", { timeZone: "Asia/Jerusalem" }), majLe: serverTimestamp() });
-      setInfo(`${CADEAU_PARRAINAGE} ₪ de crédit offerts à ${nom}.`);
+      await addDoc(collection(db, "creditMouvements"), { uid: parrain, kind: "parrainage", montant: e.recompense.montant, resId: d.id, expireLe: e.recompense.expireLe, note: `Parrainage : ${(d.nom || "").slice(0, 60)}`, creeLe: serverTimestamp() });
+      await updateDoc(doc(db, "demandes", d.id), { parrainageOffertLe: auj, majLe: serverTimestamp() });
+      setInfo(`${e.recompense.montant} ₪ de crédit offerts à ${nom} (valables jusqu'au ${e.recompense.expireLe.split("-").reverse().join("/")}).`);
     } catch {
       setInfo("Impossible d'offrir le crédit. Vérifie la connexion.");
+    }
+  };
+  const reduire = async () => {
+    try {
+      await updateDoc(doc(db, "demandes", d.id), { ...champsReductionFilleul(d, e.reduction.montant), ajustementLe: auj, majLe: serverTimestamp() });
+      setInfo(`Réduction de ${e.reduction.montant} ₪ appliquée sur cette prestation.`);
+    } catch {
+      setInfo("Impossible pour l'instant.");
     }
   };
   return (
     <div className="tb-bloc">
       <h3>🎁 Parrainage</h3>
-      <p className="tb-note">Venue grâce au lien de {nom}.{d.parrainageOffertLe ? ` Crédit offert le ${d.parrainageOffertLe.split("-").reverse().join("/")}.` : ""}</p>
-      {cadeauAOffrir(d) && <button className="tb-bouton" onClick={offrir}>Offrir {CADEAU_PARRAINAGE} ₪ de crédit à {nom}</button>}
-      {!cadeauAOffrir(d) && !d.parrainageOffertLe && <p className="tb-note">Le cadeau se donne quand la course est terminée.</p>}
+      <p className="tb-note">Venue grâce au lien de {nom}.</p>
+      {e.auto && <p className="tb-note">⚠️ Même personne que la marraine (même compte ou même téléphone) : pas de parrainage.</p>}
+      {!e.auto && (
+        <>
+          <p className="tb-note"><b>Filleule</b> : {e.reduction.ici ? `réduction de ${d.reductionFilleul} ₪ appliquée ici ✓` : e.reduction.deja ? "réduction déjà utilisée ✓" : e.reduction.possible ? `${e.reduction.montant} ₪ de réduction sur cette 1re prestation (dès ${r.minimumFilleul} ₪).` : `réduction sur sa 1re prestation d'au moins ${r.minimumFilleul} ₪.`}</p>
+          {e.reduction.possible && !e.reduction.ici && admin && <button className="tb-bouton tb-clair" onClick={reduire}>Appliquer {e.reduction.montant} ₪ de réduction</button>}
+          <p className="tb-note"><b>Marraine</b> : {e.recompense.donneeLe ? `${r.parrain} ₪ offerts le ${e.recompense.donneeLe.split("-").reverse().join("/")} ✓` : `${e.prestations.nombre} / ${r.prestations} prestations · ${e.prestations.montant} / ${r.montant} ₪ payés${e.manque.prestations || e.manque.montant ? "" : " · conditions remplies"}.`}</p>
+          {e.recompense.prete && (admin ? <button className="tb-bouton" onClick={offrir}>Offrir {e.recompense.montant} ₪ de crédit à {nom}</button> : <p className="tb-note">Rebecca peut offrir le crédit depuis son espace.</p>)}
+          {e.recompense.plafondAtteint && <p className="tb-note">Plafond de {r.plafondMois} récompenses ce mois-ci atteint pour {nom} : le crédit pourra être offert le mois prochain.</p>}
+        </>
+      )}
       {info && <p className="tb-note" role="status">{info}</p>}
     </div>
   );
@@ -668,7 +693,7 @@ function Detail({ d, toutes, marge, aller, onFermer }) {
 
       {!resto && <Fidelite d={d} toutes={toutes} admin={moi === "rebecca"} />}
 
-      {!resto && <CadeauParrainage d={d} />}
+      {!resto && <CadeauParrainage d={d} toutes={toutes} admin={moi === "rebecca"} />}
 
       {d.statut === "terminee" && !d.uid && !resto && <Remerciement prenom={prenomDe(d.nom)} telephone={d.telephone} email="" />}
 

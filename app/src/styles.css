@@ -202,6 +202,15 @@ footer { text-align: center; color: var(--gris); padding-top: 8px; }
   backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
 }
 
+/* 6 déc. 2026 : bouton « ← Accueil » flottant en bas à gauche (components/BoutonAccueil.jsx) */
+.rs-accueil-flottant {
+  position: fixed; z-index: 1000; left: 14px; bottom: calc(env(safe-area-inset-bottom) + 16px);
+  padding: 12px 18px; min-height: 0; border-radius: 999px; font: inherit; font-size: 16px; font-weight: 700; line-height: 1;
+  color: #f6c9c2; background: rgba(12, 10, 12, 0.94); border: 1px solid rgba(231, 169, 180, 0.7);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45); cursor: pointer;
+}
+body:has(.na-barre) .rs-accueil-flottant { bottom: calc(env(safe-area-inset-bottom) + 84px); }
+
 /* 4 déc. 2026 : texte affiché seulement quand le site est en hébreu */
 .seulement-he { display: none; }
 .site-he .seulement-he { display: block; }

@@ -702,3 +702,20 @@ Tests 1767/1767.
 - `/api/traduire` passe par **MyMemory** quand aucune clé Google n'est posée : gratuit, sans inscription, 5 000 caractères par jour en anonyme (50 000 avec une adresse e-mail : accord de Rebecca le 6 déc. à 1 h 08, adresse de Rebecca Services posée dans la variable Netlify `TRADUCTION_EMAIL`, redéployé 6b1499b7). Textes découpés par phrases ; limite du jour = message « réessaie plus tard ou écris-la à la main ». La clé Google reste utilisée si elle est posée un jour.
 - Qualité : traduction automatique approximative, à relire.
 - Feuille de route : la « clé Google » n'est plus un geste de Rebecca ; reste à essayer le bouton « 🤖 Traduire automatiquement » sur une vraie fiche en hébreu.
+
+### 12 untricies. 6 déc. 2026, 10 h → 14 h — statistiques de tout le site (PR #374, règles v50), communication et vitrines des partenaires
+
+**Statistiques de tout le site (demande de Rebecca, 13 h 36 : « à chaque fois que quelqu'un rentre dans le site, ça me marque une vue… automatiquement, sans mettre de lien »)** — PR #374 fusionnée (7c79a30), déployée (6b154beac06d6eb617ac9839) et vérifiée en ligne :
+- Constat de départ : les statistiques du 4 déc. ne comptaient que l'annuaire (fiche ouverte) et les vitrines ; l'accueil et les prestations de Rebecca n'étaient comptés nulle part ; une « vue » Instagram n'est pas une visite (lien en bio ou sticker nécessaires).
+- Fait : une **visite** par visiteur et par visite, chaque **page vue** une fois par visite (accueil, #/rs/nails…, annuaire, vitrines /p/…, sans aucun code privé : #/signer/CODE → « signer »), **clics WhatsApp / appel / rendez-vous / itinéraire partout sur le site** ; **provenance reconnue toute seule** dans les navigateurs intégrés d'Instagram, Facebook et TikTok (le lien suivi ?s= reste prioritaire) ; admin (#/admin, téléphone connecté à l'admin) et aperçus privés exclus.
+- Admin › Statistiques : carte **« 🌐 Tout le site »** (visites, pages vues, WhatsApp, appels, provenance, pages les plus vues, visites par jour) ; statistiques des partenaires inchangées (les événements du site n'y entrent pas).
+- **Règles v50** (statsEvenements : lieu « site », types « visite » et « page ») : testées à l'émulateur 9/9 (outils/regles-v50-emulateur.mjs, v49 4/4), **publiées par Rebecca le 6 déc. à 13 h 53**, contrôle en ligne : écriture d'un événement « site » acceptée (1 visite, 1 page « accueil » et 1 page « #/verification » sont des essais de Claude).
+- Limite connue : une prestation ouverte depuis l'accueil sans changer d'adresse compte comme « Accueil ».
+- Tests 1781/1781.
+
+**Décision de Rebecca (11 h 27)** : les couvertures des vitrines restent recadrées par le site (pas d'affichage « image entière » automatique) ; Claude adapte les images au format de chaque mise en page. Formats par mise en page et par usage relevés dans le code : projet › `claude/formats-images-chatgpt.md` (Plein écran, Partagé, Centré, Bandeau, Magazine, logo, galeries, produits, Story, Réel, publication).
+
+**Communication (hors site)** : Story de la promo Hannouka de Lola (Beauty Lashes by Lola, Browlift) au format 9:16 ; Réel « Rebecca Services » de 28 s et 6 visuels refaits (prestations reprises des fiches de l'annuaire ; « Mode & Boutiques » retiré des activités de Rebecca ; Nails by Alexia : résine, remplissage, vernis gel, manucure et pédicure ; Caprice de Star ajoutée) ; couvertures Nails by Alexia (Centré) et Caprice de Star (Magazine). Lola : numéro WhatsApp français, à écrire +33 7 82 02 41 63.
+
+**Partenaires (état déclaré par Rebecca)** : Nails by Alexia (annuaire ; vitrine « en cours de création ») ; Caprice de Star (Johanna, annuaire ; vitrine en préparation) ; Mode & Tendances 26 : « Publiée · modifs non publiées » expliqué (brouillon modifié après la publication, à relire puis publier).
+

@@ -2,7 +2,7 @@
 
 > **Feuille de route complète du 4 déc. (12 h)** : doc partagé https://claude.ai/artifact/WvkxWfFAHdFnADfVQw6wvf (fait, en cours, ta part, décisions, plus tard). Nouvelle option proposée : traduction des fiches françaises en hébreu (⏸ oui / non de Rebecca).
 
-## ★ CE QUI RESTE — état au 6 décembre 2026, 14 h (fait foi ; les listes plus bas sont l'historique)
+## ★ CE QUI RESTE — état au 6 décembre 2026, 14 h 40 (mis à jour : vitrines publiées par Rebecca, parrainage et fidélité faits — PR #378) (fait foi ; les listes plus bas sont l'historique)
 
 Légende : ✅ déployé et vérifié · ⬜ à faire · 🟡 geste ou essai de Rebecca · ⏸ attend une décision · ⚖️ juriste ou comptable
 
@@ -13,8 +13,8 @@ Légende : ✅ déployé et vérifié · ⬜ à faire · 🟡 geste ou essai de 
 
 ### Rebecca — sur le site (🟡)
 1. Statistiques : faire ouvrir le site par quelqu'un d'autre (lien de la bio Instagram) et vérifier la carte « 🌐 Tout le site ».
-2. Vitrines : publier Nails by Alexia (couverture paysage, mise en page Centré) ; finir Caprice de Star (couverture carrée si mise en page Magazine) ; Mode & Tendances 26 : relire les modifications non publiées puis Publier.
-3. Fiches à harmoniser avec les affiches : Lola (fiche : extensions, Brow Lift, restructuration ; affiches : rehaussement, teinture), Alexia (fiche : résine, remplissage, vernis gel ; affiche : extensions gel/acrylique, semi-permanent).
+2. ✅ Vitrines publiées (Rebecca, 6 déc. 14 h 01). **Publier les règles v51** (fidélité des restaurants) avant de valider un niveau.
+3. ✅ Fiches harmonisées (Rebecca, 6 déc. 14 h 01).
 4. Essayer « 🤖 Traduire automatiquement » sur une vraie fiche en hébreu.
 5. Remettre les 2 textes d'argumentaire archivés par erreur (Documents et archives › Archivés › « Sortir des archives »).
 6. Epoxy : Boîte de rangement à maquillage quand les photos sont prêtes ; « 📦 Livrée » au fil des livraisons.
@@ -23,7 +23,6 @@ Légende : ✅ déployé et vérifié · ⬜ à faire · 🟡 geste ou essai de 
 ### Rebecca — décisions (⏸)
 - Version hébraïque (prête, cachée, aperçu `/?he=apercu`) : la faire relire par quelqu'un qui lit l'hébreu, puis l'activer dans Pages du site.
 - Ouverture du recrutement des coursiers (après avis juridique).
-- Club Partenaires : parrainage des particuliers et fidélité Silver / Gold / VIP (restent des idées, non validées).
 
 ### Hors site (⚖️ et démarchage)
 - Juriste : conditions des partenaires et des coursiers, parrainage, garde d'enfants (inactive), frais après 60 jours et retour des restaurants.

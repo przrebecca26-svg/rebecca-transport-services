@@ -11,7 +11,7 @@ jobs:
     runs-on: ubuntu-latest
     strategy:
       matrix:
-        appli: [client, admin]
+        appli: [client]  # une seule appli pour tous (6 déc. : clientes, pros, restaurants, équipe via « Se connecter ») ; « admin » reste possible
     defaults: { run: { working-directory: appli-mobile } }
     steps:
       - uses: actions/checkout@v4

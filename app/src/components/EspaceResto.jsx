@@ -56,6 +56,8 @@ const dfr = (d) => (d ? d.split("-").reverse().join("/") : "");
 const h = (x) => String(x || "").replace(":", "h");
 
 export default function EspaceResto({ cle, onAccueil }) {
+  // 6 déc. 2026 : le lien est gardé sur ce téléphone pour « Se connecter › Restaurant partenaire » (appli)
+  useEffect(() => { try { if (cle) localStorage.setItem("rs-resto-cle", cle); } catch { /* navigation privée */ } }, [cle]);
   const [resto, setResto] = useState(undefined);
   const [etat, setEtat] = useState(null);
   const [commandes, setCommandes] = useState([]);

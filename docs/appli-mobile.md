@@ -4,7 +4,7 @@
 
 ## Principe
 - **Une seule appli pour les clientes** : « Rebecca Services » (`com.rebeccaservices.app`) ouvre rebeccaservices.com. Toute modification du site arrive dans l'appli sans republier.
-- **« Rebecca Admin »** (`com.rebeccaservices.admin`) : la même, ouverte directement sur l'admin. Pour Rebecca et Jérémy, installée **par fichier (APK) sur Android**, sans Google Play, gratuite. Pas destinée aux magasins.
+- **Décision de Rebecca (6 déc. 14 h 44) : une seule appli pour tout le monde.** En bas du site et de l'appli, « 🔑 Se connecter » (#/connexion) : cliente (Mon compte) · professionnel partenaire, équipe Rebecca Services et coursiers (connexion de l'admin : chacun arrive dans son espace) · restaurant partenaire (lien privé collé une fois, gardé sur le téléphone). La variante « Rebecca Admin » (APPLI=admin) reste possible mais n'est plus construite.
 - Connexion dans l'appli : **e-mail + mot de passe** (la connexion « avec Google » est bloquée par Google dans les applis de ce type).
 - Icône et écran de démarrage : médaillon Rebecca Services sur fond noir (`appli-mobile/assets`, régénérer avec `npm run icones`).
 
@@ -12,10 +12,12 @@
 - Android : `Rebecca-client.apk` et `Rebecca-admin.apk` à télécharger dans les « Artifacts » (fichiers de test, signés avec la clé de test).
 - iOS : vérification que l'appli compile (simulateur), sans compte Apple.
 
-## Installer Rebecca Admin sur le Samsung de Jérémy
-1. Envoyer `Rebecca-admin.apk` à Jérémy (WhatsApp ou e-mail).
-2. Sur le Samsung : toucher le fichier › autoriser « Installer des applis inconnues » pour WhatsApp (ou Mes fichiers) › Installer.
-3. Ouvrir « Rebecca Admin », se connecter avec son e-mail et son mot de passe.
+## Installer l'appli sur le Samsung de Jérémy (avant Google Play)
+1. Envoyer `Rebecca-client.apk` à Jérémy (WhatsApp ou e-mail).
+2. Sur le Samsung : toucher le fichier › autoriser « Installer des applis inconnues » › Installer.
+3. Ouvrir « Rebecca Services » › en bas « 🔑 Se connecter » › « Équipe Rebecca Services » › e-mail et mot de passe.
+
+Google Play : un compte personnel récent doit d'abord faire un **test fermé avec au moins 12 testeurs pendant 14 jours** avant de pouvoir publier pour tout le monde (règle Google) ; la vérification d'identité du compte prend aussi quelques jours.
 
 ## Avant la publication (quand Rebecca crée les comptes)
 - Google Play : compte développeur (25 $ une fois) ; clé de signature de publication à créer et garder ; fichier AAB signé ; fiche (textes ci-dessous, captures, icône 512, image 1024×500) ; questionnaire « sécurité des données ».

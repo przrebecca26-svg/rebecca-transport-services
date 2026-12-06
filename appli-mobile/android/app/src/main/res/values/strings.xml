@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Rebecca Services</string>
+    <string name="title_activity_main">Rebecca Services</string>
+    <string name="package_name">com.rebeccaservices.app</string>
+    <string name="custom_url_scheme">com.rebeccaservices.app</string>
+</resources>

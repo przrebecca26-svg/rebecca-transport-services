@@ -2,6 +2,40 @@
 
 > **Feuille de route complète du 4 déc. (12 h)** : doc partagé https://claude.ai/artifact/WvkxWfFAHdFnADfVQw6wvf (fait, en cours, ta part, décisions, plus tard). Nouvelle option proposée : traduction des fiches françaises en hébreu (⏸ oui / non de Rebecca).
 
+## ★ CE QUI RESTE — état au 6 décembre 2026, 14 h (fait foi ; les listes plus bas sont l'historique)
+
+Légende : ✅ déployé et vérifié · ⬜ à faire · 🟡 geste ou essai de Rebecca · ⏸ attend une décision · ⚖️ juriste ou comptable
+
+**Fait et en ligne depuis le 3 déc.** : PR #282 à #374 (détail : `docs/cahier-des-charges.md` § 12 quater à 12 untricies). Dernières : statistiques de tout le site (#374, règles v50 publiées le 6 déc.), traduction gratuite (#370, #371), reste à encaisser (#368), paiement en deux moyens (#366), courses à plusieurs adresses (#357 à #364).
+
+### Claude (développement)
+- Aucun développement en attente. Proposé, à la demande : compter aussi les prestations ouvertes depuis l'accueil (aujourd'hui comptées « Accueil »).
+
+### Rebecca — sur le site (🟡)
+1. Statistiques : faire ouvrir le site par quelqu'un d'autre (lien de la bio Instagram) et vérifier la carte « 🌐 Tout le site ».
+2. Vitrines : publier Nails by Alexia (couverture paysage, mise en page Centré) ; finir Caprice de Star (couverture carrée si mise en page Magazine) ; Mode & Tendances 26 : relire les modifications non publiées puis Publier.
+3. Fiches à harmoniser avec les affiches : Lola (fiche : extensions, Brow Lift, restructuration ; affiches : rehaussement, teinture), Alexia (fiche : résine, remplissage, vernis gel ; affiche : extensions gel/acrylique, semi-permanent).
+4. Essayer « 🤖 Traduire automatiquement » sur une vraie fiche en hébreu.
+5. Remettre les 2 textes d'argumentaire archivés par erreur (Documents et archives › Archivés › « Sortir des archives »).
+6. Epoxy : Boîte de rangement à maquillage quand les photos sont prêtes ; « 📦 Livrée » au fil des livraisons.
+7. Essais réels : agenda iPhone (exemples si anomalie), un vrai Android et une tablette.
+
+### Rebecca — décisions (⏸)
+- Version hébraïque (prête, cachée, aperçu `/?he=apercu`) : la faire relire par quelqu'un qui lit l'hébreu, puis l'activer dans Pages du site.
+- Ouverture du recrutement des coursiers (après avis juridique).
+- Club Partenaires : parrainage des particuliers et fidélité Silver / Gold / VIP (restent des idées, non validées).
+
+### Hors site (⚖️ et démarchage)
+- Juriste : conditions des partenaires et des coursiers, parrainage, garde d'enfants (inactive), frais après 60 jours et retour des restaurants.
+- Comptable : logiciel de facturation agréé, assurances, licences de transport.
+- Démarchage : restaurants (offre des 10 premiers, fiche réelle Ohi Sushi) et professionnels ; diffusion des visuels.
+
+### ChatGPT (facultatif)
+- Visuels publicitaires sans prix, aux formats de `claude/formats-images-chatgpt.md` (projet) ; relecture du style de 4 catalogues ; relecture de l'hébreu en fin de projet.
+
+### Plus tard
+- Application App Store ; logiciel de facturation agréé ; stockage payant Firebase : non (décision du 4 déc.).
+
 ## ★ LISTE FINALE — état au 4 décembre 2026, 11 h 15 (points 1, 2, 3, suggestions 2-7 et « Nouveau contact » en ligne ; reste : hébreu) (fait foi ; les sections plus bas sont l'historique)
 
 Légende : ✅ déployé et vérifié · 🔨 en développement · ⬜ à développer · 🟡 geste ou essai de Rebecca · ⏸ attend une décision

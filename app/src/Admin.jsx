@@ -81,6 +81,8 @@ const MESSAGES = {
 // 12 nov. 2026 : Jeremy n'arrivait pas a se connecter avec le lien envoye par WhatsApp. Les navigateurs integres
 // (WhatsApp, Instagram, Facebook) bloquent la connexion Google. On le detecte pour le dire, et on propose aussi
 // la connexion par e-mail et mot de passe (meme compte que sur le site).
+// 6 déc. 2026 : dans l'appli Rebecca Services (Android / iPhone), Google interdit sa connexion : e-mail + mot de passe
+const dansAppli = () => typeof window !== "undefined" && (!!(window.Capacitor && (window.Capacitor.isNativePlatform ? window.Capacitor.isNativePlatform() : true)) || /; wv\)/.test(navigator.userAgent || ""));
 const navigateurIntegre = () => typeof navigator !== "undefined" && /FBAN|FBAV|Instagram|WhatsApp|Line\/|; wv\)|GSA\//i.test(navigator.userAgent || "");
 
 function ConnexionEmail({ setErreur }) {
@@ -536,12 +538,18 @@ export default function Admin() {
         {user === null && (
           <>
             <p className="admin-texte">Cet espace est réservé à Rebecca et à son équipe.</p>
-            {navigateurIntegre() && (
-              <p className="admin-erreur" role="alert">Tu as ouvert ce lien dans WhatsApp (ou Instagram) : Google y bloque la connexion. Touche les trois points ⋯ ou l'icône de partage, puis « Ouvrir dans Safari » (ou Chrome), et reconnecte-toi là.</p>
+            {dansAppli() ? (
+              <p className="admin-texte">Dans l'appli, connecte-toi avec ton <b>e-mail et ton mot de passe</b>. Tu te connectais jusqu'ici avec Google ? Écris ton e-mail Gmail ci-dessous, touche « Mot de passe oublié » : tu reçois un e-mail pour créer un mot de passe, puis tu te connectes ici avec. Ton compte reste le même.</p>
+            ) : (
+              <>
+                {navigateurIntegre() && (
+                  <p className="admin-erreur" role="alert">Tu as ouvert ce lien dans WhatsApp (ou Instagram) : Google y bloque la connexion. Touche les trois points ⋯ ou l'icône de partage, puis « Ouvrir dans Safari » (ou Chrome), et reconnecte-toi là.</p>
+                )}
+                <button className="admin-bouton" onClick={connecter} disabled={enCours}>
+                  {enCours ? "Connexion…" : "Se connecter avec Google"}
+                </button>
+              </>
             )}
-            <button className="admin-bouton" onClick={connecter} disabled={enCours}>
-              {enCours ? "Connexion…" : "Se connecter avec Google"}
-            </button>
             <ConnexionEmail setErreur={setErreur} />
             {erreur && <p className="admin-erreur" role="alert">{erreur}</p>}
           </>

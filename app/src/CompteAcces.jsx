@@ -11,6 +11,8 @@ import { ChampsProfil, messageErreur } from "./CompteChamps.jsx";
 
 const CASE_ACCEPTE = "J'accepte que mes informations soient enregistrées pour gérer mon compte et mes réservations. Je peux les modifier ou supprimer mon compte à tout moment.";
 
+const DANS_APPLI = typeof window !== "undefined" && (!!(window.Capacitor && (window.Capacitor.isNativePlatform ? window.Capacitor.isNativePlatform() : true)) || /; wv\)/.test(navigator.userAgent || ""));
+
 function Accepte({ accepte, setAccepte, erreur, onLegal }) {
   return (
     <div className="champ">
@@ -153,10 +155,17 @@ export function Connexion({ vueInitiale, onLegal }) {
 
       {vue !== "inscription" && (
         <div className="bloc">
-          <button type="button" className="bouton compte-google" disabled={enCours} onClick={google}>
-            Continuer avec Google
-          </button>
-          <p className="aide compte-ou">ou avec votre e-mail</p>
+          {/* 6 déc. 2026 : dans l'appli, Google interdit sa connexion -> e-mail et mot de passe seulement */}
+          {DANS_APPLI ? (
+            <p className="aide">Dans l'appli, connectez-vous avec votre e-mail et un mot de passe. Vous utilisiez Google ? Écrivez votre e-mail Gmail et touchez « Mot de passe oublié » pour créer un mot de passe : votre compte reste le même.</p>
+          ) : (
+            <>
+              <button type="button" className="bouton compte-google" disabled={enCours} onClick={google}>
+                Continuer avec Google
+              </button>
+              <p className="aide compte-ou">ou avec votre e-mail</p>
+            </>
+          )}
           <form className="compte-form" onSubmit={vue === "oubli" ? oubli : connexionEmail} noValidate>
             <div className="champ">
               <label htmlFor="c-email">E-mail</label>
@@ -188,12 +197,14 @@ export function Connexion({ vueInitiale, onLegal }) {
 
       {vue === "inscription" && (
         <form className="compte-form" onSubmit={creer} noValidate>
-          <div className="bloc">
-            <button type="button" className="bouton compte-google" disabled={enCours} onClick={google}>
-              Créer mon compte avec Google
-            </button>
-            <p className="aide">Avec Google, il vous restera seulement à compléter vos informations.</p>
-          </div>
+          {!DANS_APPLI && (
+            <div className="bloc">
+              <button type="button" className="bouton compte-google" disabled={enCours} onClick={google}>
+                Créer mon compte avec Google
+              </button>
+              <p className="aide">Avec Google, il vous restera seulement à compléter vos informations.</p>
+            </div>
+          )}
           <div className="bloc">
             <h3>Ou avec e-mail et mot de passe</h3>
             <div className="champ">

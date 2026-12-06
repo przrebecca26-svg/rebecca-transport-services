@@ -1,6 +1,6 @@
 // 4 déc. 2026 : statistiques des partenaires (provenance, agrégation, bilan, liens suivis)
 import { section, test, egal, vrai } from "./outils.mjs";
-import { sourceDepuis, evenement, typeDuLien, agregerStats, messageBilanPro, liensSuivis, pageDuSite, agregerSite, nomPage } from "../src/pricing/statsPros.js";
+import { sourceDepuis, evenement, typeDuLien, agregerStats, messageBilanPro, liensSuivis, pageDuSite, agregerSite, nomPage, hashSansSuivi } from "../src/pricing/statsPros.js";
 section("Statistiques des partenaires");
 test("provenance : paramètre d'abord, sinon le site d'origine", () => {
   egal(sourceDepuis({ search: "?s=insta" }), "insta");
@@ -86,4 +86,14 @@ test("résumé du site, et le site ne se mélange pas aux partenaires", () => {
   egal(r.visites, 2); egal(r.pagesVues, 3); egal(r.pages, { accueil: 2, pros: 1 }); egal(r.sources, { insta: 1, direct: 1 }); egal(r.clics, { whatsapp: 1 });
   const s = agregerStats(evts, { du: "2026-12-01" });
   egal(s.lignes.length, 1); egal(s.total.lieux, { vitrine: 1 });
+});
+
+test("liens suivis : le paramètre de suivi est retiré pour ouvrir la bonne page", () => {
+  egal(hashSansSuivi("#/pro?s=whatsapp"), "#/pro");
+  egal(hashSansSuivi("#/pros/abc123?s=insta"), "#/pros/abc123");
+  egal(hashSansSuivi("#/pro?parrain=RS1234&s=insta"), "#/pro?parrain=RS1234");
+  egal(hashSansSuivi("#/pro?parrain=RS1234"), "#/pro?parrain=RS1234");
+  egal(hashSansSuivi("#/rs/nails?utm_source=ig&utm_medium=story"), "#/rs/nails");
+  egal(hashSansSuivi("#/pros"), "#/pros");
+  egal(sourceDepuis({ hash: "#/pro?s=whatsapp" }), "whatsapp");
 });

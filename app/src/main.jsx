@@ -5,6 +5,19 @@ import RetourAdmin from "./components/RetourAdmin.jsx";
 import { BandeauApercuHe, GardienLangue } from "./i18n/langueSite.jsx";
 import "./styles.css";
 import { lireParrain } from "./pricing/suiteClient.js";
+import { hashSansSuivi, sourceDepuis } from "./pricing/statsPros.js";
+
+// 6 déc. 2026 : liens suivis (#/pro?s=whatsapp, #/pros/ID?s=insta…) — la provenance est notée pour les statistiques,
+// puis le paramètre est retiré de l'adresse AVANT l'affichage, pour que la bonne page s'ouvre.
+try {
+  if (!sessionStorage.getItem("rs-source-visite")) {
+    sessionStorage.setItem("rs-source-visite", sourceDepuis({ search: window.location.search, hash: window.location.hash, referrer: document.referrer, hote: window.location.host, ua: navigator.userAgent || "" }));
+  }
+} catch { /* navigation privée : la provenance sera « direct » */ }
+try {
+  const propre = hashSansSuivi(window.location.hash);
+  if (propre !== window.location.hash) history.replaceState(null, "", window.location.pathname + window.location.search + propre);
+} catch { /* adresse laissée telle quelle */ }
 
 // 17 nov. 2026 : lien de parrainage (?parrain=...) garde 60 jours sur ce telephone
 try {

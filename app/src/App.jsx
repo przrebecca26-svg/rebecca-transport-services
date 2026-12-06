@@ -40,7 +40,8 @@ import { useVitrineRestos } from "./vitrineRestosBase.js";
 const RestosVitrine = lazy(() => import("./components/RestosVitrine.jsx")); // 25 nov. 2026 : #/restaurants
 const ProsAnnuaire = lazy(() => import("./components/ProsAnnuaire.jsx")); // 25 nov. 2026 : #/pros (caché jusqu'à l'accord de Rebecca)
 const ProInscription = lazy(() => import("./components/ProInscription.jsx"));
-const LaisserAvis = lazy(() => import("./components/LaisserAvis.jsx")); // 26 nov. 2026 : #/avis (QR dans la voiture) // 25 nov. 2026 : #/pro
+const LaisserAvis = lazy(() => import("./components/LaisserAvis.jsx"));
+const Connexion = lazy(() => import("./components/Connexion.jsx")); // 6 déc. 2026 : #/connexion (une seule appli pour tous) // 26 nov. 2026 : #/avis (QR dans la voiture) // 25 nov. 2026 : #/pro
 const DevenirRestoPartenaire = lazy(() => import("./components/DevenirRestoPartenaire.jsx")); // 19 nov. 2026 : #/restaurant-partenaire
 const ContratRestoVue = lazy(() => import("./components/ContratRestoVue.jsx")); // 19 nov. 2026 : #/contrat-resto/ID
 const lireContratResto = (h) => { const m = /^#\/contrat-resto\/([A-Za-z0-9]{10,40})$/.exec(h || ""); return m ? m[1] : ""; };
@@ -506,6 +507,7 @@ export default function App() {
   const [lienResto, setLienResto] = useState(() => lireLienResto(window.location.hash));
   const [lienAssistance, setLienAssistance] = useState(() => lireLienAssistance(window.location.hash));
   const [lienAvis, setLienAvis] = useState(() => window.location.hash === "#/avis");
+  const [lienConnexion, setLienConnexion] = useState(() => window.location.hash === "#/connexion");
   const [lienInscriptionResto, setLienInscriptionResto] = useState(() => window.location.hash === "#/restaurant-partenaire");
   const [lienVitrine, setLienVitrine] = useState(() => window.location.hash === "#/restaurants");
   const lirePros = (h) => (/^#\/pros(\/[A-Za-z0-9_-]{2,30})?$/.test(h) ? "annuaire" : /^#\/pro(\?parrain=[A-Za-z0-9-]{4,16})?$/.test(h) ? "inscription" : ""); // 3 déc. 2026 : lien de parrainage du Club
@@ -534,6 +536,7 @@ export default function App() {
       setLienPros(lirePros(window.location.hash));
       setLienAssistance(lireLienAssistance(window.location.hash));
       setLienAvis(window.location.hash === "#/avis");
+      setLienConnexion(window.location.hash === "#/connexion");
       setLienContratResto(lireContratResto(window.location.hash));
       if (lireRS(window.location.hash)) setLienRS(lireRS(window.location.hash));
       if (window.location.hash === "#/nouvel-accueil" || window.location.hash === "#/ancien-accueil") { setModeNouveau(lireModeNouveau()); setEcran({ nom: "accueil" }); }
@@ -625,6 +628,16 @@ export default function App() {
       </div>
     );
   const quitterResto = () => { window.location.hash = ""; setLienInscriptionResto(false); setLienContratResto(""); aller({ nom: "accueil" }); };
+  if (lienConnexion)
+    return (
+      <div className="appli theme-site">
+        <main>
+          <Suspense fallback={chargement}>
+            <Connexion onAccueil={() => { window.location.hash = ""; setLienConnexion(false); aller({ nom: "accueil" }); }} onCompte={() => { window.location.hash = ""; setLienConnexion(false); versCompte(); }} />
+          </Suspense>
+        </main>
+      </div>
+    );
   if (lienAvis)
     return (
       <div className="appli theme-site">
@@ -869,6 +882,8 @@ export default function App() {
         <small>{NOM} · Prestations Rebecca Services fermées pendant Chabbat et les fêtes. Les partenaires indépendants restent joignables selon leurs propres horaires.</small>
         <br />
         <a className="lien" href="#/assistance" style={{ display: "inline-block", textDecoration: "none" }}>💬 Assistance</a>
+        <br />
+        <a className="lien" href="#/connexion" style={{ display: "inline-block", textDecoration: "none" }}>🔑 Se connecter (clientes, pros, restaurants, équipe)</a>
         <br />
         <a className="lien" href={LIEN_INSTAGRAM} target="_blank" rel="noopener noreferrer" style={{ display: "inline-block", textDecoration: "none" }}>
           Instagram @{INSTAGRAM}

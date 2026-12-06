@@ -147,7 +147,7 @@ const NOMS_PAGES = {
   accueil: "Accueil", pros: "Annuaire des professionnels", restaurants: "Restaurants partenaires", "restaurant-partenaire": "Inscription restaurant",
   partenaire: "Devenir partenaire", pro: "Inscription des pros", ramassage: "Ramassage scolaire", cadeau: "Carte cadeau", avis: "Laisser un avis",
   compte: "Espace client", "rs-nails": "Nails Prestige", "rs-hair": "Prestige Hair", "rs-regenx": "RegenX", "rs-slim": "Slim & Lift",
-  "rs-epoxy": "Boutique Epoxy", "rs-digital": "Digital & Applications", "rs-transport": "Transport & livraison", legal: "Mentions légales",
+  "rs-epoxy": "Boutique Epoxy", "rs-digital": "Digital & Applications", "rs-transport": "Transport & livraison", legal: "Mentions légales", connexion: "Se connecter",
 };
 export const nomPage = (k) => NOMS_PAGES[k] || (String(k).startsWith("p-") ? `Vitrine /p/${String(k).slice(2)}` : `#/${k}`);
 // Résumé du site : visites (une par visiteur et par visite), pages vues, clics, provenance des visites, pages, jours

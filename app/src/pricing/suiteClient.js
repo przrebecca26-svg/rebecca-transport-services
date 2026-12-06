@@ -85,7 +85,8 @@ export function lireParrain(url) {
   return m ? m[1] : "";
 }
 export function messageParrainage(uid, prenom = "") {
-  return [`${prenom ? prenom + " te" : "Je te"} conseille Rebecca Services (transport, aéroport, livraisons, beauté…) à Netanya 😊`, `Réserve avec ce lien : ${lienParrainage(uid)}`].join("\n");
+  // 6 déc. 2026 : nouveau parrainage (10 ₪ offerts à l'amie sur sa 1re prestation dès 40 ₪)
+  return [`${prenom ? prenom + " te" : "Je te"} conseille Rebecca Services (transport, aéroport, livraisons, beauté…) à Netanya 😊`, `Réserve avec ce lien, tu as 10 ₪ de réduction sur ta 1re prestation (dès 40 ₪) : ${lienParrainage(uid)}`].join("\n");
 }
 // La demande doit-elle donner un cadeau a sa marraine ? (pas a soi-meme, une seule fois, course terminee)
 export const cadeauAOffrir = (d) => !!(d && d.details && d.details.parrain && d.details.parrain !== d.uid && d.statut === "terminee" && !d.parrainageOffertLe);

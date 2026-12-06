@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import { fideliteDuJour, nomNiveau } from "../pricing/programmesClients.js";
 import { collection, doc, getDoc, getDocs, onSnapshot, query, serverTimestamp, setDoc, updateDoc, where, writeBatch } from "firebase/firestore";
 import { db } from "../firebase.js";
 import AddressField from "./AddressField.jsx";
@@ -231,6 +232,7 @@ function CarteCommande({ c, resto, maintenant, reste, membres, aller, commandes 
   return (
     <div className="tdb-bloc" role="alertdialog" aria-label="Nouvelle commande restaurant" style={{ position: "fixed", left: 8, right: 8, bottom: 8, zIndex: 1000, maxHeight: "85vh", overflow: "auto", boxShadow: "0 8px 30px rgba(0,0,0,.6)" }}>
       {c.prioritaire && <p className="rp-alerte">⚡ Commande prioritaire</p>}
+      {fideliteDuJour(resto, c.jour) && <p className="rp-type">🏅 {nomNiveau(resto.fidelite.niveau)} : −{resto.fidelite.remise} % déjà compris dans le prix{resto.fidelite.prioritaire ? " · créneaux prioritaires" : ""}</p>}
       {surMonChemin(demandes, resto, c.adresse) && <p className="tdb-note" style={{ color: "#239b68", fontWeight: 700 }}>🛵 Sur ton chemin : {surMonChemin(demandes, resto, c.adresse)}</p>}
       <p className="rp-type">🍕 {resto.nom} · {numeroCommande(c)} · {c.programmee ? `📅 programmée le ${String(c.jour).split("-").reverse().join("/")}` : `réponds dans ${compteARebours(s)}`}{reste > 0 ? ` · +${reste} autre(s)` : ""}</p>
       <p><strong>Prête à {h(c.pretA)}</strong>{trajet ? ` · ${trajet.km} km · ${trajet.minutes} min` : ""}</p>

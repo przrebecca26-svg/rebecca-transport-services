@@ -7,6 +7,7 @@ import { avancementDe } from "./suiteClient.js";
 //  - « En ligne » : Accepter (la livraison va dans le Calendrier) / Refuser / Passer a Jeremy ou a un coursier.
 // Les courses du site restent prioritaires : la carte previent quand une course est deja prevue a cette heure-la.
 import { avecCreneaux, contratDe, grilleA, prixPro, semaineDe } from "./commercants.js";
+import { prixAvecFidelite } from "./programmesClients.js";
 import { creneauDe, dansCreneau } from "./creneauxResto.js";
 import { duDe, encaisseDe } from "./finCourse.js";
 import { telNormalise } from "./clients.js";
@@ -55,6 +56,8 @@ export function restoDepuisFiche(f) {
     moyen: c.moyen,
     ficheId: String((f && f.id) || "").slice(0, 40),
     actif: true,
+    // 6 déc. 2026 : niveau de fidélité validé par Rebecca pour un mois (règles v51)
+    ...(c.fidelite && /^\d{4}-\d{2}$/.test(c.fidelite.mois || "") ? { fidelite: { mois: c.fidelite.mois, niveau: String(c.fidelite.niveau || "").slice(0, 20), remise: Math.max(0, Math.min(50, Number(c.fidelite.remise) || 0)), prioritaire: c.fidelite.prioritaire === true } } : {}),
   };
 }
 
@@ -205,9 +208,10 @@ export function rangDansCreneau(resto, commandes = [], jour, heure, sauf = null)
 }
 export function prixCommandeResto(resto, jour, heure, km, tresLourds = 0, commandes = [], sauf = null) {
   const base = prixCommande(tarifsResto(resto, jour, heure), km, tresLourds);
-  if (base == null || !(Number(km) <= 6) || rangDansCreneau(resto, commandes, jour, heure, sauf) < PALIER_VOLUME.aPartirDe) return base;
+  // 6 déc. 2026 : fidélité du mois (Silver / Gold / VIP) ; non cumulable avec le palier volume -> le plus favorable
+  if (base == null || !(Number(km) <= 6) || rangDansCreneau(resto, commandes, jour, heure, sauf) < PALIER_VOLUME.aPartirDe) return prixAvecFidelite(base, base, resto, jour);
   const tl = Math.max(0, Math.round(Number(tresLourds) || 0)) * (Number((resto.tarifs || {}).tresLourd) || 0);
-  return cents(Math.min(base, (Number(km) <= 3 ? PALIER_VOLUME.jusqua3 : PALIER_VOLUME.de3a6) + tl));
+  return prixAvecFidelite(cents(Math.min(base, (Number(km) <= 3 ? PALIER_VOLUME.jusqua3 : PALIER_VOLUME.de3a6) + tl)), base, resto, jour);
 }
 
 // La livraison qui entre dans le Calendrier (meme forme qu'une course ajoutee a la main, source « manuel »).

@@ -1,0 +1,21 @@
+{
+  "name": "rebecca-services-appli",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Appli Rebecca Services pour l'App Store et Google Play (Capacitor) : elle ouvre rebeccaservices.com, la même version que le site.",
+  "scripts": {
+    "sync": "cap sync",
+    "icones": "capacitor-assets generate --iconBackgroundColor '#0b0809' --splashBackgroundColor '#0b0809'"
+  },
+  "dependencies": {
+    "@capacitor/android": "^7.6.11",
+    "@capacitor/core": "^7.6.11",
+    "@capacitor/ios": "^7.6.11",
+    "@capacitor/splash-screen": "^7.0.5",
+    "@capacitor/status-bar": "^7.0.6"
+  },
+  "devDependencies": {
+    "@capacitor/assets": "^3.0.5",
+    "@capacitor/cli": "^7.6.11"
+  }
+}

@@ -22,7 +22,7 @@ Légende : ✅ déployé et vérifié · ⬜ à faire · 🟡 geste ou essai de 
 7. Essais réels : agenda iPhone (exemples si anomalie), un vrai Android et une tablette.
 
 ### Rebecca — appli mobile
-- 🟡 Jérémy : appli installée par fichier sur son Samsung (6 déc.) — dire si l'installation et la connexion marchent.
+- ✅ Jérémy : appli installée sur son Samsung et connexion par e-mail et mot de passe qui marche (6 déc. 22 h 01, après PR #384).
 - ⬜ Google Play : créer le compte développeur (25 $), puis réunir 12 testeurs avec une adresse Gmail pour le test fermé de 14 jours.
 - ⬜ App Store : compte Apple Developer (99 $/an), le mois prochain.
 

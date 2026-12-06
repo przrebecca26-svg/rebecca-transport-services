@@ -1,0 +1,21 @@
+// Test des règles v50 (statistiques de tout le site) — depuis app/ : node ../outils/regles-v50-emulateur.mjs
+import { initializeTestEnvironment, assertFails, assertSucceeds } from "@firebase/rules-unit-testing";
+import { readFileSync } from "fs";
+import { addDoc, collection, getDocs, serverTimestamp } from "firebase/firestore";
+const env = await initializeTestEnvironment({ projectId: "demo-v50", firestore: { rules: readFileSync("../firestore.rules", "utf8"), host: "127.0.0.1", port: 8089 } });
+await env.clearFirestore();
+const admin = env.authenticatedContext("adm", { email: "przrebecca26@gmail.com", email_verified: true }).firestore();
+const anonyme = env.unauthenticatedContext().firestore();
+const e = (x = {}) => ({ lieu: "site", ref: "site", type: "visite", source: "insta", jour: "2026-12-06", creeLe: serverTimestamp(), ...x });
+let ok = 0, ko = 0; const t = async (n, p) => { try { await p; ok++; } catch (err) { ko++; console.log("✗", n, String(err.message).slice(0, 120)); } };
+const c = (db) => collection(db, "statsEvenements");
+await t("un visiteur note une visite du site", assertSucceeds(addDoc(c(anonyme), e())));
+await t("un visiteur note une page vue", assertSucceeds(addDoc(c(anonyme), e({ ref: "rs-nails", type: "page", source: "direct" }))));
+await t("un clic WhatsApp sur le site", assertSucceeds(addDoc(c(anonyme), e({ ref: "accueil", type: "whatsapp" }))));
+await t("vitrine : toujours possible (v47)", assertSucceeds(addDoc(c(anonyme), e({ lieu: "vitrine", ref: "lola", type: "vue" }))));
+await t("lieu inventé refusé", assertFails(addDoc(c(anonyme), e({ lieu: "ailleurs" }))));
+await t("type inventé refusé", assertFails(addDoc(c(anonyme), e({ type: "achat" }))));
+await t("champ en plus refusé (nom du visiteur)", assertFails(addDoc(c(anonyme), e({ nom: "x" }))));
+await t("un visiteur ne lit pas les statistiques", assertFails(getDocs(c(anonyme))));
+await t("Rebecca lit les statistiques", assertSucceeds(getDocs(c(admin))));
+console.log(`v50 : ${ok} réussis, ${ko} échoués`); process.exit(0);

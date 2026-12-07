@@ -156,6 +156,10 @@ export const SOURCES_SITE = [
   { collection: "menusRestos", champ: "majLe", texte: (d) => (d.statut === "a_valider" ? { titre: "🍽️ Menu de restaurant à valider", corps: "Un restaurant partenaire a proposé son menu" } : null) },
   // 4 déc. 2026 (point 9 bis) : un pro Business ou Pack Pro a publié lui-même des changements sur sa vitrine
   { collection: "pagesProEdition", champ: "majLe", texte: (d) => ({ titre: "✏️ Vitrine modifiée par un professionnel", corps: `${court(d.auteur || "Un professionnel", 40)} a publié des changements sur sa vitrine (déjà en ligne)` }) },
+  // 7 déc. 2026 (Rebecca : « elle s'est inscrite en nouvelle cliente, je n'ai pas eu de notification ») : chaque
+  // compte client créé sur le site (e-mail ou Google). Le robot lit déjà « clients » (règles : estRobot). Une pro qui
+  // s'est trompée de page (compte client au lieu de l'annuaire) se repère ainsi tout de suite.
+  { collection: "clients", texte: (d) => ({ titre: "👤 Nouveau compte client", corps: [court([d.prenom, d.nom].filter(Boolean).join(" "), 40), court(d.telephone, 20)].filter(Boolean).join(" · ") || "Une nouvelle cliente vient de créer son compte" }) },
   { collection: "listeAttente", texte: (d) => ({ titre: "⏳ Inscription sur liste d'attente", corps: `${court(d.prenom, 30)} · ${court(d.service, 20)} · ${String(d.date || "").split("-").reverse().slice(0, 2).join("/")}` }) },
   { collection: "cartesCadeaux", champ: "annonceLe", cle: "cartesCadeauxPaye", texte: (d) => ({ titre: "💰 Carte cadeau payée (à confirmer)", corps: `${d.montant} ₪ par ${d.moyen} · ${court(d.acheteurNom, 30)} pour ${court(d.pourNom, 30)}` }) },
 ];

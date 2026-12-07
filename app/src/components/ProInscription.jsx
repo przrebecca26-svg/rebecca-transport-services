@@ -13,6 +13,9 @@ import "../partenariat.css";
 // JAMAIS publié sans la décision de Rebecca. Si l'enregistrement en ligne échoue, le dossier complet part à Rebecca
 // par WhatsApp (toujours en français, pour elle) : rien n'est perdu.
 
+// champs repliés dans l'étape 2 (facultative) : on la déplie si l'un d'eux est en erreur
+const ETAPE2 = ["metier", "prestations", "tarifs", "zone", "horaires", "telephone", "email", "osek", "instagram", "facebook", "tiktok", "siteWeb", "parrain"];
+
 function Champ({ label, k, f, setF, e, type = "text", aide, multi, requis }) {
   return (
     <label className="champ">
@@ -35,9 +38,13 @@ export default function ProInscription({ onAccueil }) {
   const [f, setF] = useState(() => ({ ...inscriptionVide(), parrain: typeof window !== "undefined" ? lireCodeAdresse(window.location.hash, window.location.search) : "" }));
   const [eBrut, setE] = useState({});
   const [etat, setEtat] = useState({ fait: false, lien: "", enCours: false });
+  const [plus, setPlus] = useState(false); // étape 2 (facultative) dépliée ou non
   // erreurs (écrites en français dans la logique) traduites à l'affichage
   const e = Object.fromEntries(Object.entries(eBrut).map(([k, v]) => [k, (t.erreurs && t.erreurs[v]) || v]));
   const conditions = t.conditions || CONDITIONS_ANNUAIRE;
+  // noms des champs à corriger, rappelés juste au-dessus du bouton (le message était seul, tout en bas)
+  const NOMS = { nomCommercial: t.nomCommercial, prenom: t.prenom, categorie: t.metier, description: t.presentation, villes: t.villes, whatsapp: t.whatsapp, email: t.email, osek: t.osek, independant: "✔", conditions: "✔" };
+  const manquants = [...new Set(Object.keys(eBrut).filter((k) => NOMS[k] && NOMS[k] !== "✔").map((k) => NOMS[k]))];
   const formule = (v) => (t.formules && t.formules[v]) || [FORMULES_PRO.find((x) => x.v === v).l, FORMULES_PRO.find((x) => x.v === v).detail];
   const changerLangue = (l) => {
     setLangue(l);
@@ -46,7 +53,12 @@ export default function ProInscription({ onAccueil }) {
   const envoyer = async () => {
     const err = erreursInscription(f);
     setE(err);
-    if (Object.keys(err).length) return;
+    if (Object.keys(err).length) {
+      // une erreur dans l'étape 2 (e-mail, osek, téléphone) : on la déplie ; puis on remonte au premier champ signalé
+      if (Object.keys(err).some((k) => ETAPE2.includes(k))) setPlus(true);
+      setTimeout(() => { try { const x = document.querySelector(".pp-inscription .erreur"); if (x) x.scrollIntoView({ behavior: "smooth", block: "center" }); } catch { /* rien */ } }, 60);
+      return;
+    }
     setEtat({ fait: false, lien: "", enCours: true });
     const lien = lienWhatsApp(WHATSAPP, messageInscriptionWhatsApp(f, categories || []));
     try {
@@ -95,6 +107,8 @@ export default function ProInscription({ onAccueil }) {
       </div>
       <div className="pp-bloc">
         <h3>{t.insVotre}</h3>
+        {/* 7 déc. 2026 (24 visites, 0 inscription) : ÉTAPE 1 = l'essentiel seulement ; le reste est replié en étape 2 facultative. */}
+        <p className="tb-note" style={{ marginTop: 0 }}>{langueVue === "he" ? "שלב 1 מתוך 2 : רק החיוני (כדקה אחת)." : "Étape 1 sur 2 : l'essentiel seulement (environ 1 minute)."}</p>
         <Champ label={t.nomCommercial} k="nomCommercial" f={f} setF={setF} e={e} requis />
         <Champ label={t.prenom} k="prenom" f={f} setF={setF} e={e} requis />
         <Champ label={t.nom} k="nom" f={f} setF={setF} e={e} requis />
@@ -106,52 +120,56 @@ export default function ProInscription({ onAccueil }) {
           </select>
           {e.categorie && <span className="erreur" role="alert">{e.categorie}</span>}
         </label>
-        <Champ label={t.specialite} k="metier" f={f} setF={setF} e={e} aide={t.exSpecialite} />
         <Champ label={t.presentation} k="description" f={f} setF={setF} e={e} multi requis />
-        <Champ label={t.prestationsProposees} k="prestations" f={f} setF={setF} e={e} multi />
-        <Champ label={t.tarifsIndicatifs} k="tarifs" f={f} setF={setF} e={e} aide={t.aideTarifs} />
         <Champ label={t.villes} k="villes" f={f} setF={setF} e={e} aide={t.aideVilles} requis />
-        <Champ label={t.zone} k="zone" f={f} setF={setF} e={e} aide={t.aideZone} />
-        <fieldset className="champ">
-          <legend>{t.langues}</legend>
-          <div className="pp-deux-colonnes">
-          {LANGUES.map((l) => (
-            <label key={l} className="case">
-              <input type="checkbox" checked={f.langues.includes(l)} onChange={() => setF({ ...f, langues: f.langues.includes(l) ? f.langues.filter((x) => x !== l) : [...f.langues, l] })} />
-              <span>{(t.nomsLangues && t.nomsLangues[l]) || l}</span>
-            </label>
-          ))}
-          </div>
-        </fieldset>
-        <Champ label={t.horaires} k="horaires" f={f} setF={setF} e={e} />
-        <Champ label={t.telephone} k="telephone" f={f} setF={setF} e={e} type="tel" />
-        <Champ label={t.whatsapp} k="whatsapp" f={f} setF={setF} e={e} type="tel" />
+        <Champ label={t.whatsapp} k="whatsapp" f={f} setF={setF} e={e} type="tel" requis />
         <label className="case"><input type="checkbox" checked={f.whatsappPublic} onChange={() => cocher("whatsappPublic")} /><span>{t.afficherNumero}</span></label>
-        <Champ label={t.email} k="email" f={f} setF={setF} e={e} type="email" />
-        <Champ label={`${t.osek} ${t.message.includes("לא חובה") ? "(לא חובה)" : "(facultatif)"}`} k="osek" f={f} setF={setF} e={e} aide="Facultatif. Demandé seulement pour le badge « Partenaire vérifié »." />
-        <Champ label={t.instagram} k="instagram" f={f} setF={setF} e={e} aide="@compte" />
-        <Champ label={t.facebook} k="facebook" f={f} setF={setF} e={e} />
-        <Champ label={t.tiktok} k="tiktok" f={f} setF={setF} e={e} />
-        <Champ label={t.siteWeb} k="siteWeb" f={f} setF={setF} e={e} aide="https://…" />
-        <p className="tb-note">📸 {t.logoPhotos}</p>
         <fieldset className="champ">
           <legend>{t.formuleSouhaitee}</legend>
           {FORMULES_PRO.map((x) => (
             <label key={x.v} className="case"><input type="radio" checked={f.formule === x.v} onChange={() => setF({ ...f, formule: x.v })} /><span>{formule(x.v)[0]}</span></label>
           ))}
         </fieldset>
-        <fieldset className="champ">
-          <legend>Plus tard, qu'est-ce qui pourrait vous intéresser ? (facultatif)</legend>
-          {INTERETS_PRO.map((x) => (
-            <label key={x.v} className="case"><input type="checkbox" checked={(f.interets || []).includes(x.v)} onChange={() => setF({ ...f, interets: (f.interets || []).includes(x.v) ? f.interets.filter((y) => y !== x.v) : [...(f.interets || []), x.v] })} /><span>{x.l}</span></label>
-          ))}
-        </fieldset>
-        <label className="champ">
-          <span>{langueVue === "he" ? "קוד המלצה של שותף (לא חובה)" : "Code de parrainage d'un partenaire (facultatif)"}</span>
-          <input value={f.parrain} maxLength={12} autoCapitalize="characters" placeholder="RS…" onChange={(x) => setF({ ...f, parrain: normaliserCode(x.target.value) })} />
-          {f.parrain && !codeValide(f.parrain) && <span className="aide">Code incomplet : il commence par RS et compte 8 caractères.</span>}
-          {f.parrain && codeValide(f.parrain) && <span className="aide">✓ Recommandé par un partenaire du Club Rebecca Services.</span>}
-        </label>
+        <details className="champ pp-etape2" open={plus} onToggle={(x) => setPlus(x.currentTarget.open)}>
+          <summary style={{ cursor: "pointer", fontWeight: 600 }}>{langueVue === "he" ? "שלב 2 (לא חובה) : להשלים את הכרטיס" : "Étape 2 (facultatif) : compléter ma fiche"}</summary>
+          <p className="tb-note">{langueVue === "he" ? "אפשר לדלג : רבקה תשלים איתכם את השאר לפני הפרסום." : "Vous pouvez passer cette étape : Rebecca complète le reste avec vous avant la publication."}</p>
+          <Champ label={t.specialite} k="metier" f={f} setF={setF} e={e} aide={t.exSpecialite} />
+          <Champ label={t.prestationsProposees} k="prestations" f={f} setF={setF} e={e} multi />
+          <Champ label={t.tarifsIndicatifs} k="tarifs" f={f} setF={setF} e={e} aide={t.aideTarifs} />
+          <Champ label={t.zone} k="zone" f={f} setF={setF} e={e} aide={t.aideZone} />
+          <fieldset className="champ">
+            <legend>{t.langues}</legend>
+            <div className="pp-deux-colonnes">
+            {LANGUES.map((l) => (
+              <label key={l} className="case">
+                <input type="checkbox" checked={f.langues.includes(l)} onChange={() => setF({ ...f, langues: f.langues.includes(l) ? f.langues.filter((x) => x !== l) : [...f.langues, l] })} />
+                <span>{(t.nomsLangues && t.nomsLangues[l]) || l}</span>
+              </label>
+            ))}
+            </div>
+          </fieldset>
+          <Champ label={t.horaires} k="horaires" f={f} setF={setF} e={e} />
+          <Champ label={t.telephone} k="telephone" f={f} setF={setF} e={e} type="tel" />
+          <Champ label={t.email} k="email" f={f} setF={setF} e={e} type="email" />
+          <Champ label={`${t.osek} ${t.message.includes("לא חובה") ? "(לא חובה)" : "(facultatif)"}`} k="osek" f={f} setF={setF} e={e} aide="Facultatif. Demandé seulement pour le badge « Partenaire vérifié »." />
+          <Champ label={t.instagram} k="instagram" f={f} setF={setF} e={e} aide="@compte" />
+          <Champ label={t.facebook} k="facebook" f={f} setF={setF} e={e} />
+          <Champ label={t.tiktok} k="tiktok" f={f} setF={setF} e={e} />
+          <Champ label={t.siteWeb} k="siteWeb" f={f} setF={setF} e={e} aide="https://…" />
+          <p className="tb-note">📸 {t.logoPhotos}</p>
+          <fieldset className="champ">
+            <legend>Plus tard, qu'est-ce qui pourrait vous intéresser ? (facultatif)</legend>
+            {INTERETS_PRO.map((x) => (
+              <label key={x.v} className="case"><input type="checkbox" checked={(f.interets || []).includes(x.v)} onChange={() => setF({ ...f, interets: (f.interets || []).includes(x.v) ? f.interets.filter((y) => y !== x.v) : [...(f.interets || []), x.v] })} /><span>{x.l}</span></label>
+            ))}
+          </fieldset>
+          <label className="champ">
+            <span>{langueVue === "he" ? "קוד המלצה של שותף (לא חובה)" : "Code de parrainage d'un partenaire (facultatif)"}</span>
+            <input value={f.parrain} maxLength={12} autoCapitalize="characters" placeholder="RS…" onChange={(x) => setF({ ...f, parrain: normaliserCode(x.target.value) })} />
+            {f.parrain && !codeValide(f.parrain) && <span className="aide">Code incomplet : il commence par RS et compte 8 caractères.</span>}
+            {f.parrain && codeValide(f.parrain) && <span className="aide">✓ Recommandé par un partenaire du Club Rebecca Services.</span>}
+          </label>
+        </details>
         <details className="champ">
           <summary style={{ cursor: "pointer", fontWeight: 600 }}>{t.lireConditions} ({conditions.length})</summary>
           <ul className="tb-note">{conditions.map((c) => <li key={c}>{c}</li>)}</ul>
@@ -160,7 +178,7 @@ export default function ProInscription({ onAccueil }) {
         {e.independant && <span className="erreur" role="alert">{e.independant}</span>}
         <label className="case"><input type="checkbox" checked={f.conditions} onChange={() => cocher("conditions")} /><span>{t.jAccepte} *</span></label>
         {e.conditions && <span className="erreur" role="alert">{e.conditions}</span>}
-        {Object.keys(e).length > 0 && <p className="erreur" role="alert">{t.verifiez}</p>}
+        {Object.keys(e).length > 0 && <p className="erreur" role="alert">{t.verifiez}{manquants.length ? ` (${manquants.join(", ")})` : ""}</p>}
         <button type="button" className="pp-bouton pp-large" disabled={etat.enCours} onClick={envoyer}>{etat.enCours ? t.envoi : t.envoyerInscription}</button>
       </div>
     </section>

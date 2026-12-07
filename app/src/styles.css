@@ -210,6 +210,8 @@ footer { text-align: center; color: var(--gris); padding-top: 8px; }
   box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45); cursor: pointer;
 }
 body:has(.na-barre) .rs-accueil-flottant { bottom: calc(env(safe-area-inset-bottom) + 84px); }
+/* 7 déc. 2026 : le bouton flottant ne doit jamais cacher « Envoyer mon inscription » (bas du formulaire des pros) */
+body:has(.rs-accueil-flottant) .pp-inscription { padding-bottom: calc(env(safe-area-inset-bottom) + 80px); }
 
 /* 4 déc. 2026 : texte affiché seulement quand le site est en hébreu */
 .seulement-he { display: none; }

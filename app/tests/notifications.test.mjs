@@ -76,6 +76,10 @@ test("heure d'Israël", () => egal(maintenantIsrael(Date.parse("2026-11-19T17:00
 test("alertes du site", () => {
   vrai(messageSite("paiementsDeclares", { id: "x", montant: 120, moyen: "Bit", sorte: "acompte", prenom: "Sarah" }).corps.includes("120 ₪ par Bit"));
   egal(messageSite("demandes", { source: "manuel" }), null);
+  // 7 déc. 2026 : nouveau compte client
+  egal(messageSite("clients", { id: "u1", prenom: "Caroline", nom: "D", telephone: "0541234567" }).titre, "👤 Nouveau compte client");
+  vrai(messageSite("clients", { id: "u1", prenom: "Caroline", nom: "D", telephone: "0541234567" }).corps.includes("Caroline D · 0541234567"));
+  vrai(messageSite("clients", { id: "u2" }).corps.length > 0);
   vrai(messageSite("demandes", { service: "nails", serviceTitre: "Nails" }).titre.includes("rendez-vous"));
 });
 test("ramassage : une seule notification, avec les familles", () => {

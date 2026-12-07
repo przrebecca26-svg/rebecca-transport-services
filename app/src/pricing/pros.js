@@ -722,3 +722,32 @@ export function vueCommerciale(dossiers) {
     statut: d.statut, actif: d.actif, source: d.source, activiteRS: d.activiteRS, creeLeMs: d.creeLeMs,
   }));
 }
+
+// 7 déc. 2026 (Rebecca : « un bouton sur la fiche Client du répertoire qui envoie le message pour s'inscrire dans
+// l'annuaire ») : invitation WhatsApp pour une cliente que Rebecca sait professionnelle, reprise du message envoyé
+// à Caroline (Royal Street 26). Prix de la Vitrine lus dans la grille Digital (Réglages), jamais écrits ici.
+export const LIEN_INSCRIPTION_PRO = "https://rebeccaservices.com/#/pro?s=whatsapp";
+export function prenomDe(nom = "") {
+  return String(nom || "").trim().split(/\s+/)[0] || "";
+}
+export function messageInvitationAnnuaire({ nom = "", vitrine = {} } = {}) {
+  const prenom = prenomDe(nom);
+  const creation = Number(vitrine.creation);
+  const mois = Number(vitrine.mois);
+  const prix = creation > 0 && mois > 0 ? `, la création est à ${creation} ₪, puis ${mois} ₪ par mois` : "";
+  return [
+    `${prenom ? `Coucou ${prenom}` : "Coucou"} ❤️`,
+    "",
+    `Voici le lien direct pour t'inscrire dans l'annuaire des professionnels : ${LIEN_INSCRIPTION_PRO}`,
+    "",
+    "⚠️ C'est un formulaire à part, différent du compte client du site.",
+    "",
+    "Choisis la formule « Référencement », c'est entièrement gratuit et sans engagement.",
+    "",
+    `Si tu souhaites ensuite avoir ta propre vitrine personnalisée, avec tes prestations, tes photos, tes réseaux sociaux et tes coordonnées${prix}.`,
+    "",
+    "Cela te permettra de gagner en visibilité, de présenter ton univers et de toucher une nouvelle clientèle.",
+    "",
+    "Commence déjà par le référencement gratuit et je m'occuperai de valider ta fiche. 😘",
+  ].join("\n");
+}

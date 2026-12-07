@@ -26,6 +26,8 @@ import { releveDuMois } from "./pricing/suiteClient.js";
 import { SUJETS, envoyerMailClient } from "./mailClient.js";
 import { encaisseBrut } from "./pricing/comptes.js";
 import { lienWhatsApp } from "./pricing/navigation.js";
+import { messageInvitationAnnuaire } from "./pricing/pros.js";
+import { useGrilleDigitalPro } from "./pagesProBase.js";
 import { addDoc, serverTimestamp } from "firebase/firestore";
 import ChoixJoursHeures from "./components/ChoixJoursHeures.jsx";
 import { avecCreneaux, grilleA, clientsDuResto, ficheMaCliente, restosDuClient, FORMULES, contratDe, messageReleve, paiementsSemaine, prixPro, releveSemaine, semaineDe, semaineDecalee } from "./pricing/commercants.js";
@@ -69,6 +71,27 @@ const LIENS_RESTO = ["Responsable", "Caisse", "Cuisine", "Livreur", "Autre"];
 const STATUTS = { terminee: "faite", acceptee: "à venir", "en attente": "en attente", refusee: "refusée", annulee: "annulée" };
 const shekels = (n) => `${(Math.round(Number(n || 0) * 100) / 100).toLocaleString("fr-FR")} ₪`;
 const jj = (d) => (/^\d{4}-\d{2}-\d{2}$/.test(d || "") ? `${d.slice(8, 10)}/${d.slice(5, 7)}/${d.slice(2, 4)}` : "");
+
+// 7 déc. 2026 (Rebecca) : une cliente que je sais professionnelle et qui n'est pas dans l'annuaire → je lui envoie,
+// en un geste, le message d'inscription (référencement gratuit + vitrine avec les prix de la grille Digital).
+function InvitationAnnuaire({ nom, telephone }) {
+  const grille = useGrilleDigitalPro();
+  const [voir, setVoir] = useState(false);
+  const texte = messageInvitationAnnuaire({ nom, vitrine: (grille && grille.vitrine) || {} });
+  const lien = lienWhatsApp(telephone, texte);
+  if (!lien) return null;
+  return (
+    <div className="bloc">
+      <p className="rp-type">C'est une professionnelle ?</p>
+      <p className="tdb-note">Envoie-lui le lien d'inscription à l'annuaire : référencement gratuit, ou vitrine avec la formule de ta grille.</p>
+      <div className="tb-actions">
+        <a className="tdb-bouton" href={lien} target="_blank" rel="noopener noreferrer">📇 Inviter dans l'annuaire (WhatsApp)</a>
+        <button type="button" className="bouton-secondaire" onClick={() => setVoir(!voir)}>{voir ? "Masquer le message" : "Voir le message"}</button>
+      </div>
+      {voir && <p className="tdb-note" style={{ whiteSpace: "pre-wrap" }}>{texte}</p>}
+    </div>
+  );
+}
 
 export default function FicheRepertoire({ entree, demandes, mouvements, estAdmin, moi = ADMIN_ID, categorie, changerCategorie, retour, ouvrirFicheCliente, connues }) {
   const rep = useRepertoire();
@@ -204,6 +227,7 @@ export default function FicheRepertoire({ entree, demandes, mouvements, estAdmin
               </div>
             </>
           )}
+          {estAdmin && !estResto && entree.telephone && <InvitationAnnuaire nom={(f && f.nom) || entree.nom} telephone={entree.telephone} />}
           {entree.clients.length > 0 && (
             <div className="bloc">
               <p className="rp-type">Compte sur le site</p>
